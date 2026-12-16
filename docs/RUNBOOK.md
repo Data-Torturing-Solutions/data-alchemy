@@ -45,8 +45,8 @@ To use newer source data first: `make live` (polite fetch, about 10 minutes), ch
 ## T-1 day
 
 - [ ] `git pull && make setup && make test`
-- [ ] `make deck-refresh`. Check `reports/assay.md` says PASS and skim `deck/dist/screens/*.png` (all 29 slides).
-- [ ] Read the match pairs in the notes of slide 18 (`match:m1`, `m3`; `m5` spare) and the answer on slide 24
+- [ ] `make deck-refresh`. Check `reports/assay.md` says PASS and skim `deck/dist/screens/*.png` (all 30 slides).
+- [ ] Read the match pairs in the notes of slide 19 (`match:m1`, `m3`; `m5` spare) and the answer on slide 25
       (`assay:a1`). They come from `worker/content/activities.json`, which `make replay` regenerates.
 - [ ] Deploy the worker (it bundles `worker/content/activities.json`, so deploy after the replay):
       ```bash
@@ -87,22 +87,25 @@ The times are also in each slide's speaker notes (`[mm:ss, duration]`).
 | 1:00 | 3 | join: QR + `/screen/join` | | |
 | 2:00 | 4-5 | the lead: real messy records (60 s each) | | |
 | 4:00 | 6 | poll | `poll:messy-format` live, then close | |
-| 4:45 | 7-8 | the opus; stack on a laptop | | |
-| 6:45 | 9-11 | **Nigredo**: polite scraping, manifest | | `make replay` (8:30) |
-| 9:45 | 12-14 | **Albedo**: before/after, dates, units, unpivot | | |
-| 12:30 | 15-17 | **Citrinitas**: dedupe, blocking, Fellegi-Sunter | | |
-| 15:15 | 18 | match game, 90 s | `match:m1`, `match:m3`: live, close, reveal each (`match:m5` spare) | |
-| 16:45 | 19 | threshold, precision/recall (no poll: the time goes to Q&A) | | |
-| 17:45 | 20-22 | **Rubedo**: dbt DAG, Iceberg, DuckDB | | `make history`, `make explore ...` (19:15) |
-| 20:45 | 23-24 | **Assay**: the guess | `assay:a1` live, close, reveal | |
-| 22:15 | 25-26 | reconciliation, assay report | | `make assay` (23:45) |
-| 25:45 | 27 | when the assay fails | `poll:assay-fails` live, close | (`make demo-assay-fail` only if ahead) |
-| 26:45 | 28 | takeaways | | |
-| 27:45 | 29 | thanks, links, Q&A (about 2 min) | `qa_open`; `/screen/qa` on the slide | |
+| 4:45 | 7 | the opus (30 s) | | |
+| 5:15 | 8 | why now: DuckDB went mainstream (45 s; photo from Big Data LDN 2026) | | |
+| 6:00 | 9 | stack on a laptop (45 s) | | |
+| 6:45 | 10-12 | **Nigredo**: polite scraping, manifest | | `make replay` (8:30) |
+| 9:45 | 13-15 | **Albedo**: before/after, dates, units, unpivot | | |
+| 12:30 | 16-18 | **Citrinitas**: dedupe, blocking, Fellegi-Sunter | | |
+| 15:15 | 19 | match game, 90 s | `match:m1`, `match:m3`: live, close, reveal each (`match:m5` spare) | |
+| 16:45 | 20 | threshold, precision/recall (no poll: the time goes to Q&A) | | |
+| 17:45 | 21-23 | **Rubedo**: dbt DAG, Iceberg, DuckDB | | `make history`, `make explore ...` (19:15) |
+| 20:45 | 24-25 | **Assay**: the guess | `assay:a1` live, close, reveal | |
+| 22:15 | 26-27 | reconciliation, assay report | | `make assay` (23:45) |
+| 25:45 | 28 | when the assay fails | `poll:assay-fails` live, close | (`make demo-assay-fail` only if ahead) |
+| 26:45 | 29 | takeaways | | |
+| 27:45 | 30 | thanks, links, Q&A (about 2 min) | `qa_open`; `/screen/qa` on the slide | |
 
 The speaker slide's 30 s came out of the two "lead" slides (75 s to 60 s each), so everything from the poll on
-keeps its time. The plan banks about 2 minutes for Q&A: the threshold poll is gone, the match game plays two pairs, and
-`make demo-assay-fail` is optional. `poll:threshold` and `match:m5` are still in the worker content if you are ahead.
+keeps its time. The "why now" slide's 45 s came out of the opus (45 s to 30 s) and the stack slide (75 s to 45 s),
+so Nigredo still starts at 6:45 and nothing after it moves. The plan banks about 2 minutes for Q&A: the threshold
+poll is gone, the match game plays two pairs, and `make demo-assay-fail` is optional. `poll:threshold` and `match:m5` are still in the worker content if you are ahead.
 If you are more than 60 s behind at 15:15, play only `match:m1`. If you are behind at 23:45, show the report table
 and skip `make assay`; the slide has the result. Never cut the Q&A below a minute.
 
@@ -110,10 +113,10 @@ and skip `make assay`; the slide has the result. Never cut the Q&A below a minut
 
 Run from the repo root. Each one is also shown on its slide in a "LIVE" box with the command.
 
-1. **Slide 11, `make replay`** (about 23 s). Talk over the stage banners as they scroll. Expect
+1. **Slide 12, `make replay`** (about 23 s). Talk over the stage banners as they scroll. Expect
    `[assay] PASS: no error-severity check failed; 3 warning(s): ...` followed by the `[export] ...activities.json`
    line, which is the last line. (`Verdict: PASS` is only inside `reports/assay.md`.)
-2. **Slide 22, Iceberg time travel**
+2. **Slide 23, Iceberg time travel**
    ```bash
    make history
    make explore SQL="select * from assay_police_vs_ons"
@@ -122,8 +125,8 @@ Run from the repo root. Each one is also shown on its slide in a "LIVE" box with
    used) and reads the previous run's snapshot with DuckDB. It shows a difference only if `make demo-time-travel`
    ran recently (959 rows at threshold 0.5 vs 735 at 0.9 in the current figures). `make history HISTORY_ARGS=`
    prints every table and every run.
-3. **Slide 26, `make assay`**. Exit code 0; open `reports/assay.md` to show the table if there is time.
-4. **Slide 27, `make demo-assay-fail`**. Copies `alchemy.toml` with the total tolerance tightened to 10% (the
+3. **Slide 27, `make assay`**. Exit code 0; open `reports/assay.md` to show the table if there is time.
+4. **Slide 28, `make demo-assay-fail`**. Copies `alchemy.toml` with the total tolerance tightened to 10% (the
    aligned gap is -11.7%), runs the assay into `deck/dist/assay-demo-fail/` and prints
    `alchemy assay exit code: 1 (expected 1)`. `alchemy.toml` and `reports/` are not touched.
 5. Optional (Q&A), **`make demo-time-travel`** (about 40 s): two Iceberg runs at thresholds 0.9 and 0.5, then the
@@ -145,14 +148,16 @@ fallbacks show, and use hands. The override is remembered in localStorage: switc
 **A demo command fails.**
 - `make replay` fails: say so, and show the result from the last run (`reports/assay.md`, the gold tables are still
   there). Do not run `make clean`.
-- `make explore` fails (DuckDB file locked): close other DuckDB sessions, or show the result table on slide 25.
+- `make explore` fails (DuckDB file locked): close other DuckDB sessions, or show the result table on slide 26.
 - `make history` shows one snapshot: the time-travel slide has the numbers from `make demo-time-travel`.
 - Something hangs: Ctrl-C, "this is why we have a snapshot", move on. Every demo slide has its result printed on it.
 
 **Laptop or Slidev dies.** Open `deck/dist/data-alchemy.pdf` (or the PPTX, which has the speaker notes) from the
 USB stick on the venue machine. The PDF shows the offline fallbacks on every worker slide.
 
-**Projector resolution is odd.** The deck is 16:9 at 980 px canvas width and scales; check slide 21 (dbt DAG) is
+**Event photos.** Slide 8 shows Rose's photo from Big Data LDN 2026 (`deck/public/img/events/`, CC BY-NC 4.0 with the rest of the talk). If the file is missing, the web deck, PDF and PPTX show a "Big Data LDN 2026, Olympia" text panel instead.
+
+**Projector resolution is odd.** The deck is 16:9 at 980 px canvas width and scales; check slide 22 (dbt DAG) is
 readable.
 
 ## After the talk

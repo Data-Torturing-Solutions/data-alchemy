@@ -4,7 +4,9 @@ slides.md is parsed by Slidev's own parser (scripts/slides_json.mjs), figures ar
 figures.json, and every slide becomes real, editable PowerPoint text: titles, bullets, tables, code
 and speaker notes. Mermaid diagrams are placed as pictures captured from the built Slidev deck
 (dist/diagrams/, made by `npm run screenshots`); without them the diagram source is shown as text.
-Audience-screen embeds become their static fallback text plus the live URL.
+Audience-screen embeds become their static fallback text plus the live URL. <EventPhoto> pictures (cropped as on the
+slide) come from deck/public/img/events/: if a photo is missing, a text panel with the component's `label` takes
+its place, as on the web deck.
 
 Branding (Assize Data, https://assizedata.co.uk): navy/gold palette, the tangram logo as PNG (rendered from
 public/assize-logo-*.svg by scripts/brand_assets.mjs into dist/brand/), and the font "Jost". The font is only
@@ -33,6 +35,7 @@ from pathlib import Path
 
 from pptx import Presentation
 from pptx.dml.color import RGBColor
+from pptx.enum.dml import MSO_LINE
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.util import Emu, Inches, Pt
@@ -78,7 +81,7 @@ STAGES = [("nigredo", C["slate"]), ("albedo", C["white"]), ("citrinitas", C["gol
 # ---------------------------------------------------------------- markdown -> blocks
 @dataclass
 class Block:
-    kind: str                      # h1 h2 h3 p ul ol table code diagram live screen big cite image qr
+    kind: str                      # h1 h2 h3 p ul ol table code diagram live screen big cite image qr photo
     text: str = ""
     items: list = field(default_factory=list)
     rows: list = field(default_factory=list)
@@ -201,6 +204,10 @@ def parse_blocks(md: str, figures: dict) -> list[Block]:
             blocks.append(Block("qr"))
             i += 1
             continue
+        if s.startswith("<EventPhoto"):
+            blocks.append(Block("photo", extra=attrs(s)))
+            i += 1
+            continue
         if s.startswith("<img"):
             blocks.append(Block("image", attrs(s).get("src", "")))
             i += 1
@@ -228,7 +235,8 @@ def parse_blocks(md: str, figures: dict) -> list[Block]:
             continue
         m = re.match(r'^<p class="([^"]*)">(.*)</p>$', s)
         if m:
-            blocks.append(Block("p", inline(m.group(2)), extra={"small": "small" in m.group(1)}))
+            blocks.append(Block("p", inline(m.group(2)), extra={"small": "small" in m.group(1),
+                                                                "punch": "punchline" in m.group(1)}))
             i += 1
             continue
         # paragraph: until blank line or a block start
@@ -272,6 +280,23 @@ LIVE_TAG_W = 1.2   # width of the red LIVE DEMO tag + gap; the command text star
 LIVE_MONO_PT = 12
 
 
+PHOTO_MAX_H = 3.7  # inches; a 4:3 photo at full column width would push the caption off the slide
+PHOTO_CAPTION_H = 0.28
+
+
+def photo_crop(b: Block) -> tuple[float, float, float, float]:
+    l, t, r, bt = (float(v) for v in b.extra.get("crop", "0,0,1,1").split(","))
+    return l, t, r, bt
+
+
+def photo_size(b: Block, w: float) -> tuple[float, float]:
+    """(width, height) of the cropped photo box in inches: the crop's aspect ratio, at most PHOTO_MAX_H tall."""
+    l, t, r, bt = photo_crop(b)
+    aspect = (r - l) * float(b.extra.get("ratio", 4 / 3)) / (bt - t)
+    ph = min(w / aspect, PHOTO_MAX_H)
+    return ph * aspect, ph
+
+
 def live_height(b: Block, w: float) -> float:
     """LIVE DEMO box: the command (monospace, may wrap) and the caption on its own line under it, with padding."""
     lines = est_lines(f"$ {b.text}", w - LIVE_TAG_W - 0.15, LIVE_MONO_PT, mono=True)
@@ -285,8 +310,10 @@ def block_height(b: Block, w: float, f: float) -> float:
     if b.kind == "h3":
         return est_lines(b.text, w, 16 * f) * lh(16 * f) + 0.08
     if b.kind == "p":
-        pt = (12 if b.extra.get("small") else 16) * f
-        return est_lines(b.text, w, pt) * lh(pt) + 0.1
+        pt = (12 if b.extra.get("small") else 19 if b.extra.get("punch") else 16) * f
+        return est_lines(b.text, w, pt) * lh(pt) + (0.2 if b.extra.get("punch") else 0.1)
+    if b.kind == "photo":
+        return photo_size(b, w)[1] + PHOTO_CAPTION_H + 0.05
     if b.kind in ("ul", "ol"):
         return sum(est_lines(x, w - 0.3, 16 * f) for x in b.items) * lh(16 * f) + 0.1 + 0.04 * len(b.items)
     if b.kind == "table":
@@ -432,9 +459,36 @@ def render_block(slide, b: Block, x: float, y: float, w: float, f: float, ctx: d
         add_text(slide, x, y, w, h, b.text, size=22 * f, color=fg)
     elif b.kind == "h3":
         add_text(slide, x, y, w, h, b.text, size=16 * f, color=C["goldlight"] if not ctx["section"] else fg, bold=True)
+    elif b.kind == "p" and b.extra.get("punch"):
+        # the slide's one-line takeaway: gold bar on the left, light gold bold text (.punchline in index.css)
+        rect(slide, x, y + 0.06, 0.06, h - 0.2, C["gold"])
+        add_text(slide, x + 0.18, y + 0.02, w - 0.18, h - 0.1, b.text, size=19 * f, color=C["goldlight"], bold=True)
     elif b.kind == "p":
         small = b.extra.get("small")
         add_text(slide, x, y, w, h, b.text, size=(12 if small else 16) * f, color=C["muted"] if small else fg)
+    elif b.kind == "photo":
+        pw, ph = photo_size(b, w)
+        src = DECK / "public" / b.extra.get("src", "").lstrip("/")
+        if src.is_file():
+            pic = slide.shapes.add_picture(str(src), Inches(x), Inches(y), Inches(pw), Inches(ph))
+            pic.crop_left, pic.crop_top, pic.crop_right, pic.crop_bottom = (
+                lambda l, t, r, bt: (l, t, 1 - r, 1 - bt))(*photo_crop(b))
+            pic.line.color.rgb = C["line"]
+            pic.line.width = Pt(1)
+            if b.extra.get("alt"):
+                pic._element.nvPicPr.cNvPr.set("descr", b.extra["alt"])
+            if b.extra.get("caption"):
+                add_text(slide, x, y + ph + 0.02, pw, PHOTO_CAPTION_H, b.extra["caption"], size=10,
+                         color=C["muted"], align=PP_ALIGN.RIGHT)
+        else:
+            # photo not in this checkout: a text panel, like EventPhoto.vue
+            panel = rect(slide, x, y, pw, ph, C["raised"], C["gold"])
+            panel.line.dash_style = MSO_LINE.DASH
+            add_text(slide, x, y + ph / 2 - 0.45, pw, 0.9,
+                     [(b.extra.get("label", ""), {"size": 22, "bold": True, "color": C["goldlight"]}),
+                      ("photo not included in this copy of the deck", {"size": 11, "color": C["muted"]})],
+                     align=PP_ALIGN.CENTER)
+            print(f"  slide {ctx['no']}: {src.relative_to(DECK)} missing; using a text panel")
     elif b.kind == "brand":
         lockup(slide, x, y, 0.62, tagline=b.extra.get("tagline"))
     elif b.kind in ("ul", "ol"):
@@ -536,13 +590,13 @@ def split_columns(blocks):
     """Return (header, [col blocks...], ratio, after) for '::left::/::right::' or <div class=da-*>."""
     kinds = [b.kind for b in blocks]
     if "slot" in kinds:
-        head, cols, cur = [], [[], []], None
+        head, cols, after, cur = [], [[], []], [], None
         for b in blocks:
             if b.kind == "slot":
-                cur = {"left": 0, "right": 1}.get(b.text, 1)
+                cur = {"left": 0, "right": 1, "bottom": 2}.get(b.text, 1)
                 continue
-            (head if cur is None else cols[cur]).append(b)
-        return head, cols, (1, 1), []
+            (head if cur is None else after if cur == 2 else cols[cur]).append(b)
+        return head, cols, (1, 1), after  # ::bottom:: spans both columns under them
     if "cols" in kinds:
         k = kinds.index("cols")
         ratio = {"da-cols": (1, 1), "da-wideleft": (1.5, 1), "da-wideright": (1, 1.3)}[blocks[k].text]

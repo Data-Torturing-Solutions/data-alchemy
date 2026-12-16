@@ -38,7 +38,7 @@ brand: large
 
 <div class="cover-brand assize-lockup"><img src="/assize-logo-dark.svg" alt="Assize Data logo" /><div><div class="wordmark">Assize Data</div><div class="tagline">Data analysis for the UK legal sector, built on primary sources.</div></div></div>
 
-<div class="cite">Open UK data under the Open Government Licence v3.0 &middot; data fetched %{fetched_on} &middot; every number on these slides comes from the pipeline in the repo</div>
+<div class="cite">Open UK data under the Open Government Licence v3.0 &middot; data fetched %{fetched_on} &middot; every number on these slides comes from the pipeline in the repo &middot; talk &copy; 2026 Rose Traviss, CC BY-NC 4.0 &middot; code MIT</div>
 
 <!--
 [0:00, 30 s] Hello. This talk is about the unglamorous part of working with public data: getting it from the shape it arrives in to tables you'd trust.
@@ -255,9 +255,49 @@ stage: nigredo
 | **Assay** | test our numbers against published official statistics | `src/alchemy/assay/` |
 
 <!--
-[4:45, 45 s] Here's the whole recipe. Each stage is a folder in the repo and a make target. The whole thing replays offline from a committed snapshot, so you can run exactly what I'm about to show.
+[4:45, 30 s] Here's the whole recipe. Each stage is a folder in the repo and a make target, and it all replays offline from a committed snapshot, so you can run exactly what I'm about to show.
 
-The point of the alchemy framing: each stage removes one kind of impurity, and the assay at the end tells you whether you made gold or just yellow lead.
+Each stage removes one kind of impurity; the assay at the end tells you whether you made gold or just yellow lead.
+-->
+
+---
+layout: two-cols-header
+stage: nigredo
+class: why-now
+---
+
+# Why now: DuckDB went mainstream
+
+::left::
+
+- **26 Aug 2026:** AWS agrees to acquire DuckLabs, the Amsterdam company behind DuckDB. DuckDB itself stays MIT-licensed, under the independent DuckDB Foundation.
+- **1 Dec 2026, re:Invent:** Amazon Athena powered by DuckDB (preview; GA planned 2027), the first AWS analytics service built on DuckDB. DuckDB is coming to EMR and built into Redshift.
+- AWS: "DuckDB SQL is also becoming the universal language for AWS analytics."
+- **DuckDB Scales:** an extension to scale DuckDB out beyond 100 TB. In Athena first; open-source release planned H1 2027.
+- **Keynote:** Hannes Mühleisen queried 3 billion rows of boat-tracking data on a MacBook in about two seconds.
+
+::right::
+
+### How I first heard of it
+
+MotherDuck at Big Data LDN 2026, Olympia, 23&ndash;24 Sept
+
+<EventPhoto src="/img/events/bigdataldn-2026-motherduck.jpg" alt="Big Data LDN 2026 exhibition hall at Olympia: the MotherDuck stand bottom centre, the event banner top right" label="Big Data LDN 2026, Olympia" caption="Photo: Rose Traviss" crop="0.25,0.27,0.95,0.985" />
+
+::bottom::
+
+<p class="punchline">The engine this demo runs on a laptop is the engine AWS now runs Athena on.</p>
+
+<div class="cite">Sources: aboutamazon.com/news/company-news/aws-ducklabs (26 Aug 2026); aboutamazon.com, re:Invent 2026 news; duckdb.org/2026/12/01/duckdb-scales.html; TechTarget, 3 Dec 2026.</div>
+
+<!--
+[5:15, 45 s] Why DuckDB, and why now? I first heard of it in September at Big Data LDN, at Olympia, at the MotherDuck stand. That's my photo: the stand is bottom centre.
+
+Since then it has gone mainstream. In August AWS agreed to acquire DuckLabs, the Amsterdam company behind DuckDB. At re:Invent on 1 December, Athena powered by DuckDB went into preview: the first AWS analytics service built on it.
+
+The bit that matters for this talk: DuckDB itself stays MIT-licensed, under the independent DuckDB Foundation. So the free laptop stack you're about to see is unaffected, whoever employs the team. Two honest caveats: Athena on DuckDB is still a preview, and the scale-out extension, DuckDB Scales, isn't open source yet; that's planned for the first half of 2027.
+
+(If ahead: in the keynote Hannes Mühleisen queried three billion rows on a MacBook in about two seconds.)
 -->
 
 ---
@@ -293,11 +333,11 @@ Measured on a clean `make replay` pinned to %{bench_cpus} CPUs (%{bench_platform
 <p class="small muted">It fits a 2 vCPU / 4 GB VM. The only bill is the laptop you already have.</p>
 
 <!--
-[5:30, 75 s] This is the slide for whoever signs the invoices. The whole pipeline, from the committed snapshot to tested gold tables, took %{bench_seconds} on two CPUs with a peak of %{bench_peak_mb}. All of the data, every layer, is %{bench_disk_mb}.
+[6:00, 45 s] For whoever signs the invoices: the whole pipeline, from the committed snapshot to tested gold tables, took %{bench_seconds} on two CPUs with a peak of %{bench_peak_mb}. Every layer of data together is %{bench_disk_mb}.
 
-Everything in the stack is open source. I'm not going to quote a cloud warehouse price: I didn't measure one, and pricing pages change. The honest comparison is: if your data fits on a laptop, and a lot of public-sector analytical data does, you can start here and move to a warehouse when you outgrow it, because Parquet and Iceberg are open formats.
+Everything in the stack is open source. I'm not quoting a cloud warehouse price: I didn't measure one. If your data fits on a laptop, start here and move to a warehouse when you outgrow it, because Parquet and Iceberg are open formats.
 
-Numbers refresh with `make deck-benchmark` (see the runbook).
+(Numbers refresh with `make deck-benchmark`; see the runbook.)
 -->
 
 ---
@@ -1071,7 +1111,7 @@ brand: large
 
 data.police.uk &middot; Food Standards Agency FHRS open data &middot; Companies House Free Company Data Product &middot; ONS Crime in England and Wales: Police Force Area data tables (YE June 2026) &middot; MoJ Knife and Offensive Weapon Sentencing Statistics (Apr-Jun 2026)
 
-<p class="small">Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>. Source: Office for National Statistics licensed under the Open Government Licence v3.0. Code: MIT.</p>
+<p class="small">Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>. Source: Office for National Statistics licensed under the Open Government Licence v3.0. This talk: &copy; 2026 Rose Traviss, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Code: MIT.</p>
 
 ::right::
 

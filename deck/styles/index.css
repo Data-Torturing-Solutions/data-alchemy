@@ -166,3 +166,13 @@
 /* lists: keep markers inside the column (they used to hang into the gap / the left margin), in brand gold */
 .slidev-layout ul, .slidev-layout ol { padding-left: .55em; }
 .slidev-layout li::marker { color: var(--da-gold); }
+
+/* "Why now: DuckDB went mainstream": a compact timeline on the left, the event photo on the right,
+   the punchline above the citation line */
+.col-left.why-now ul { font-size: .8rem; line-height: 1.35; }
+.col-left.why-now li { margin: 0 0 .45rem; }
+.col-right.why-now h3 { margin-top: 0; }
+.col-right.why-now p { font-size: .8rem; margin: 0 0 .3rem; color: var(--da-muted); }
+.col-bottom.why-now { margin-bottom: 1.5rem; }
+.punchline { font-size: 1.05rem; font-weight: 600; color: var(--da-gold-light) !important; margin: .3rem 0 0 !important;
+  border-left: 4px solid var(--da-gold); padding-left: .7rem; }

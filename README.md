@@ -106,7 +106,7 @@ For the talk it is hosted at **https://devdottalk.assizedata.co.uk** (join link
 
 ## Deck
 
-[deck/](deck/) is a Slidev deck with 29 slides and speaker notes on every slide, in Assize Data branding (navy and
+[deck/](deck/) is a Slidev deck with 30 slides and speaker notes on every slide, in Assize Data branding (navy and
 gold from the Assize tangram logo, font Jost bundled from npm so it renders offline; slide 2 introduces the
 speaker). Every pipeline-derived number on a
 slide (counts, rates, precision/recall, run ids, the thresholds of the time-travel runs) is a `%{key}` token filled
@@ -137,9 +137,14 @@ between the parts: [docs/CONTRACT.md](docs/CONTRACT.md).
 
 ## Licence and attribution
 
-Code is under the [MIT licence](LICENSE).
+- **Code** (pipeline, dbt project, tests, Worker, deploy and build scripts): [MIT](LICENSE).
+- **The talk** (slide text, speaker notes, photographs, exported PDF and PPTX): © 2026 Rose Traviss,
+  [CC BY-NC 4.0](deck/LICENSE). Reuse and adapt it for non-commercial purposes with attribution:
+  "Data Alchemy: Turning Lead into Gold" by Rose Traviss, Assize Data, licensed under CC BY-NC 4.0.
+- **The Assize Data name and logo** are trade marks of Assize Data Ltd and are not licensed for reuse.
+- **Fonts:** Jost, SIL Open Font License 1.1.
 
-The data is not covered by the MIT licence. It is public sector information:
+[LICENSING.md](LICENSING.md) has the full map. The data is covered by neither licence above. It is public sector information:
 
 > Contains public sector information licensed under the Open Government Licence v3.0.
 > https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
