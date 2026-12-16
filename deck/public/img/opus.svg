@@ -1,21 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 200" role="img" aria-label="Lead to gold: nigredo, albedo, citrinitas, rubedo, assay">
+  <!-- Assize palette: navy ink #12203c, red #8e2827, gold #c9992c, light #ecebe7.
+       public/img/opus.png is rendered from this file by scripts/brand_assets.mjs (with Jost loaded). -->
   <defs>
-    <linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#5a5f66"/><stop offset="1" stop-color="#e8b931"/></linearGradient>
+    <linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#4b5874"/><stop offset="1" stop-color="#c9992c"/></linearGradient>
   </defs>
   <rect x="40" y="96" width="820" height="8" rx="4" fill="url(#lg)"/>
   <g font-family="Georgia, 'Times New Roman', serif" text-anchor="middle">
-    <circle cx="90" cy="100" r="58" fill="#0b0b0c" stroke="#8a9099" stroke-width="4"/>
-    <text x="90" y="118" font-size="54" fill="#f4f1ea">&#x2644;</text>
-    <circle cx="270" cy="100" r="58" fill="#f4f1ea" stroke="#8a9099" stroke-width="4"/>
-    <text x="270" y="118" font-size="50" fill="#111">&#x263D;</text>
-    <circle cx="450" cy="100" r="58" fill="#f2c230" stroke="#8a9099" stroke-width="4"/>
-    <text x="450" y="118" font-size="50" fill="#111">&#x2641;</text>
-    <circle cx="630" cy="100" r="58" fill="#b3261e" stroke="#8a9099" stroke-width="4"/>
-    <text x="630" y="118" font-size="50" fill="#fff">&#x2640;</text>
-    <circle cx="810" cy="100" r="58" fill="#e8b931" stroke="#fff3c4" stroke-width="4"/>
-    <text x="810" y="118" font-size="54" fill="#111">&#x2609;</text>
+    <circle cx="90" cy="100" r="58" fill="#070d19" stroke="#7d89a3" stroke-width="4"/>
+    <text x="90" y="118" font-size="54" fill="#ecebe7">&#x2644;</text>
+    <circle cx="270" cy="100" r="58" fill="#ecebe7" stroke="#7d89a3" stroke-width="4"/>
+    <text x="270" y="118" font-size="50" fill="#12203c">&#x263D;</text>
+    <circle cx="450" cy="100" r="58" fill="#c9992c" stroke="#7d89a3" stroke-width="4"/>
+    <text x="450" y="118" font-size="50" fill="#12203c">&#x2641;</text>
+    <circle cx="630" cy="100" r="58" fill="#8e2827" stroke="#7d89a3" stroke-width="4"/>
+    <text x="630" y="118" font-size="50" fill="#ecebe7">&#x2640;</text>
+    <circle cx="810" cy="100" r="58" fill="#c9992c" stroke="#ecebe7" stroke-width="6"/>
+    <circle cx="810" cy="100" r="47" fill="none" stroke="#12203c" stroke-width="2" stroke-dasharray="4 5"/>
+    <text x="810" y="118" font-size="54" fill="#12203c">&#x2609;</text>
   </g>
-  <g font-family="Helvetica, Arial, sans-serif" font-size="20" text-anchor="middle" fill="#eceae4">
+  <g font-family="Jost, 'Century Gothic', 'Avenir Next', system-ui, sans-serif" font-size="21" font-weight="500" text-anchor="middle" fill="#ecebe7">
     <text x="90" y="190">Nigredo</text><text x="270" y="190">Albedo</text><text x="450" y="190">Citrinitas</text>
     <text x="630" y="190">Rubedo</text><text x="810" y="190">Assay</text>
   </g>

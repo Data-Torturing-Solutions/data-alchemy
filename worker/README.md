@@ -26,7 +26,7 @@ laptop ──/admin─────────┘   (cookie, auth)        SQLite
 | `/api/admin/state`, `/api/admin/action` | presenter API, `Authorization: Bearer $ADMIN_TOKEN` |
 
 Every route takes `?room=CODE` (3 to 24 characters: A-Z, 0-9, -). Without it, the room is `DEFAULT_ROOM` (`GOLD`).
-Screens also take `&theme=dark|light|transparent`.
+Screens also take `&theme=dark|light|transparent` and `&brand=0` (hide the corner logo).
 
 ## Content
 
@@ -155,20 +155,40 @@ Admin actions (`POST /api/admin/action`, JSON `{action, activity?, question?}`):
 
 ## Deploy (Cloudflare Workers Free plan)
 
-```sh
-cd worker
-npx wrangler login                       # opens a browser once
-npx wrangler secret put ADMIN_TOKEN      # paste a long random string, e.g. from: openssl rand -hex 24
-npx wrangler deploy                      # or: make worker-deploy
+The talk's worker lives at **<https://devdottalk.assizedata.co.uk>**, a Workers
+[Custom Domain](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/) on the
+`assizedata.co.uk` zone. `wrangler.jsonc` already has the route:
+
+```jsonc
+"routes": [{ "pattern": "devdottalk.assizedata.co.uk", "custom_domain": true }],
+"workers_dev": true,   // the workers.dev URL stays up for testing
 ```
 
-That gives you `https://data-alchemy-audience.<your-subdomain>.workers.dev`. A short custom domain is optional
-but nicer on a QR code:
+```sh
+cd worker
+npx wrangler login                       # opens a browser once; log in to the account that holds assizedata.co.uk
+npx wrangler secret put ADMIN_TOKEN      # paste a long random string, e.g. from: openssl rand -hex 24
+npx wrangler deploy                      # or: make worker-deploy
+curl -s https://devdottalk.assizedata.co.uk/api/health    # {"ok":true}
+```
 
-- Add a `"routes": [{ "pattern": "alchemy.example.org", "custom_domain": true }]` entry to `wrangler.jsonc` (the
-  zone must be on your Cloudflare account), or add the domain in the dashboard under Worker → Settings → Domains.
-- Set `PUBLIC_URL` (in `vars`) to that origin, so that the join screen and QR code print it even when the deck
-  embeds a `workers.dev` URL.
+- The `assizedata.co.uk` zone must be active on the **same Cloudflare account** as the Worker. `wrangler deploy`
+  then creates the proxied DNS record for `devdottalk` and issues the certificate itself. Do not create a DNS record
+  for `devdottalk` by hand first: an existing CNAME with that name blocks the custom domain (delete it, then deploy).
+  The first certificate can take a few minutes; until then, test on
+  `https://data-alchemy-audience.<your-subdomain>.workers.dev`.
+- `ADMIN_TOKEN` is a secret, not a `var`, so it is never in the repo. Without it `/admin` answers 503.
+- Before the talk, set `ROOM_CODES` (e.g. `"GOLD,REHEARSAL"`) in `vars` so strangers cannot create rooms.
+- The join screen and QR code use the host the screen was loaded from, so
+  `https://devdottalk.assizedata.co.uk/screen/join?room=GOLD` shows and encodes
+  `https://devdottalk.assizedata.co.uk/?room=GOLD`. Point the deck at that host
+  (`VITE_WORKER_URL=https://devdottalk.assizedata.co.uk`). Set `PUBLIC_URL` only if the deck has to embed the
+  workers.dev URL but the QR should still print the custom domain.
+- Writes check that `Origin` equals the request's own origin, so the audience page and its API must be on the same
+  host (they always are: both are served by this Worker).
+- Local dev: with a route in the config, `wrangler dev` would present every request as coming from the route's
+  host, so `dev.host` pins it to `localhost:8787` (QR shows `http://localhost:8787/?room=…`). For another port or a
+  LAN IP (phones on the same wifi): `npx wrangler dev --ip 0.0.0.0 --port 8788 --host 192.168.1.20:8788`.
 
 The migration `{ "tag": "v1", "new_sqlite_classes": ["Room"] }` creates the SQLite-backed Durable Object class,
 which is the only kind the Free plan allows. Keep the migration as it is. Add new tags only if you rename or
@@ -195,18 +215,33 @@ after a rehearsal. For a very large audience, use the Workers Paid plan.
 
 ## Embedding screens in the deck
 
-The screens are plain pages meant for iframes. They send `frame-ancestors *` and no `X-Frame-Options`. The
+The screens are plain pages meant for iframes. The Worker sends them `frame-ancestors *` and no `X-Frame-Options`, so
+the Slidev dev server on localhost, the built deck wherever it is hosted, and the Worker's own host can all frame them. The
 audience and admin pages refuse framing. In Slidev:
 
 ```html
-<iframe src="https://alchemy.example.org/screen/poll?room=GOLD" style="width:100%;height:100%;border:0"
+<iframe src="https://devdottalk.assizedata.co.uk/screen/poll?room=GOLD" style="width:100%;height:100%;border:0"
         title="Live poll results" loading="eager"></iframe>
 ```
 
-Use `theme=light` on a light slide or `theme=transparent` to sit on the slide background. The type scales with the
+Use `theme=light` on a light slide or `theme=transparent` to sit on the slide background. Each screen carries a small
+Assize Data mark in the bottom-right corner; add `&brand=0` on a slide whose own footer already shows the logo. The type scales with the
 iframe width, so a full-slide 16:9 frame and a half-slide frame both work. Each `/screen/<kind>` shows the
 activity of that kind most recently made live (or opened, revealed or reset) from the console. You only drive
 the console; the deck needs no per-slide configuration.
+
+## Branding
+
+The pages use [Assize Data](https://assizedata.co.uk) branding: the tangram logo, the Jost typeface and the logo's
+palette (navy ink `#12203c`, gold `#c9992c` as the accent, red `#8e2827`, blue `#1f54a2`, purple `#60469c`, green
+`#187453`, orange `#dc762b`, light `#ecebe7`). Text colours are lightened or darkened variants checked for WCAG AA
+(4.5:1) against the panels they sit on.
+
+- `public/img/assize-logo.svg` (navy ink, for light backgrounds) and `public/img/assize-logo-dark.svg` (ink piece
+  `#ecebe7`, for dark backgrounds). `public/favicon.svg` is the site favicon (switches with `prefers-color-scheme`).
+- Jost is self-hosted from `public/fonts/` (latin + latin-ext variable woff2 from `@fontsource-variable/jost`, SIL
+  OFL 1.1, licence in `public/fonts/OFL.txt`); no font CDN, so the CSP stays `'self'`. `npm run fonts` re-copies the
+  files after a package update. Fallback stack: "Century Gothic", "Avenir Next", system-ui, sans-serif.
 
 ## Files
 
@@ -216,7 +251,8 @@ src/index.ts              routing, cookie, admin auth, CSRF/size checks, QR + sc
 src/room.ts               Durable Object: SQLite schema, voting/Q&A rules, reveal, broadcast, expiry alarm
 src/content.ts            loads + validates content/activities.json
 src/qr.ts, src/http.ts    QR SVG (qrcode-generator, MIT), JSON helpers
-public/                   index.html, admin.html, screen-view.html, css/, js/, _headers (CSP)
+public/                   index.html, admin.html, screen-view.html, css/, js/, img/ (Assize logo), fonts/ (Jost),
+                          favicon.svg, _headers (CSP)
 test/                     vitest suite (runs in workerd)
 scripts/smoke.cjs         Playwright end-to-end + screenshots
 content/activities.json   generated by the pipeline (committed copy = output for the committed snapshot)

@@ -352,6 +352,30 @@ describe("expiry and helpers", () => {
     expect((await SELF.fetch(`${ORIGIN}/screen/nope`)).status).toBe(404);
   });
 
+  it("on the custom domain the QR, join link and same-origin writes all use the request host", async () => {
+    const HOST = "https://devdottalk.assizedata.co.uk";
+    expect(await (await SELF.fetch(`${HOST}/api/qr.svg?room=GOLD`)).text()).toContain(`${HOST}/?room=GOLD`);
+    expect(await (await SELF.fetch(`${HOST}/api/join?room=GOLD`)).json()).toEqual({ room: "GOLD", url: `${HOST}/?room=GOLD` });
+    const room = newRoom();
+    await new Admin(room).action("live", { activity: POLL });
+    const s = await SELF.fetch(`${HOST}/api/state?room=${room}`);
+    const cookie = (s.headers.get("Set-Cookie") ?? "").split(";")[0];
+    expect(s.headers.get("Set-Cookie")).toContain("Secure");
+    const vote = (origin: string) => SELF.fetch(`${HOST}/api/vote?room=${room}`, {
+      method: "POST", headers: { "Content-Type": "application/json", Cookie: cookie, Origin: origin }, body: JSON.stringify({ activity: POLL, choice: 0 }),
+    });
+    expect((await vote(HOST)).status).toBe(200);
+    // the workers.dev host is a different origin: a page there must call its own host, not the custom domain
+    expect((await vote("https://data-alchemy-audience.example.workers.dev")).status).toBe(403);
+  });
+
+  it("screens may be framed by any origin; the other pages may not", async () => {
+    const screen = await SELF.fetch(`${ORIGIN}/screen/join?room=GOLD`);
+    expect(screen.headers.get("X-Frame-Options")).toBeNull();
+    expect(screen.headers.get("Content-Security-Policy")).toContain("frame-ancestors *");
+    expect(screen.headers.get("Content-Security-Policy")).toContain("script-src 'self'");
+  });
+
   it("median, text cleaning and catalogue validation", () => {
     expect(median([])).toBeNull();
     expect(median([1, 2, 3])).toBe(2);

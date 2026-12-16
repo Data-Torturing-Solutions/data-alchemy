@@ -158,7 +158,7 @@ Activities: `poll`, `match` (match-or-not game: two messy records, vote same/dif
 `assay` (guess an official figure, reveal pipeline vs official), `qa` (questions + upvotes, moderation).
 Activity content is loaded from `worker/content/activities.json`, generated from real pipeline output by
 `alchemy export-worker-content` (falls back to the committed file).
-Room code via `?room=CODE` (default `GOLD`, var `DEFAULT_ROOM`). Screens: `/screen/{join,poll,match,assay,qa}?room=CODE[&theme=dark|light|transparent]`.
+Room code via `?room=CODE` (default `GOLD`, var `DEFAULT_ROOM`). Screens: `/screen/{join,poll,match,assay,qa}?room=CODE[&theme=dark|light|transparent][&brand=0]` (`brand=0` hides the corner Assize mark; the deck always sends it because its slide footer carries the logo).
 `worker/content/activities.json` schema (details in worker/README.md):
 `{"version":1,"generated_at","area","sample"?:bool,"notice"?:str,"polls":[{"id","question","options"}],"match":[{"id","left":{"source","text"},"right":{"source","text"},"truth":"same"|"different","matcher_probability","explanation"}],"assay":[{"id","question","unit","official":{"value","source","url"},"pipeline":{"value","note"},"min","max"}]}`.
 The committed `worker/content/activities.json` is the exporter's real output for the committed snapshot (no `sample` key;

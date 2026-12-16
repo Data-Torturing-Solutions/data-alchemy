@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { definePreparserSetup } from '@slidev/types'
+import { workerValues } from '../scripts/worker_values.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const TOKEN = /%\{([a-z0-9_]+)\}/g
@@ -13,8 +14,9 @@ const TOKEN = /%\{([a-z0-9_]+)\}/g
 export default definePreparserSetup(() => {
   const figures = JSON.parse(readFileSync(join(here, '..', 'figures.json'), 'utf8'))
   const values: Record<string, string> = figures.values
-  // the worker base URL is configurable at build time: VITE_WORKER_URL=https://... npx slidev build
-  values.worker_url = (process.env.VITE_WORKER_URL || process.env.WORKER_URL || '').replace(/\/$/, '')
+  // worker_url, worker_room, worker_join, worker_join_display: default https://devdottalk.assizedata.co.uk
+  // (worker.config.json), overridable at build time with VITE_WORKER_URL=... npx slidev build
+  Object.assign(values, workerValues())
   return [
     {
       name: 'figures',

@@ -72,7 +72,7 @@ test: ## pytest, offline (pipeline-output tests skip until `make replay` has run
 # Every figure on the slides comes from deck/figures.json, built from pipeline output.
 DECK_NPM = cd deck && ( [ -d node_modules ] || $(NPM) install ) &&
 
-deck: ## Slidev dev server (http://localhost:3030); VITE_WORKER_URL=https://... for the audience worker
+deck: ## Slidev dev server (http://localhost:3030); worker devdottalk.assizedata.co.uk (VITE_WORKER_URL= to override)
 	$(DECK_NPM) $(NPM) run dev
 
 deck-figures: ## rebuild deck/figures.json from reports/ + data/ (run after make replay AND make demo-time-travel)
@@ -84,17 +84,21 @@ deck-benchmark: ## clean `make replay` on 2 CPUs -> deck/data/benchmark.json (co
 deck-build: ## static deck in deck/dist/site + 1x screenshots/overflow check in deck/dist/screens
 	$(DECK_NPM) $(NPM) run check
 
-WORKER_URL_WARNING = @[ -n "$$VITE_WORKER_URL$$WORKER_URL" ] || echo "*** WARNING: VITE_WORKER_URL is not set: the exported join slide shows 'join link announced on stage' instead of a QR. Use VITE_WORKER_URL=https://<worker-host> make $@ ***" >&2
+# The audience worker defaults to https://devdottalk.assizedata.co.uk (deck/worker.config.json), so the join QR in
+# the PDF/PPTX is the real one. VITE_WORKER_URL overrides it (e.g. http://localhost:8787 with `make worker-dev`);
+# only an explicit localhost URL gets this warning, because no phone in the audience can open it.
+WORKER_URL_WARNING = @if printf '%s' "$${VITE_WORKER_URL:-$$WORKER_URL}" | grep -Eq '^https?://(localhost|127\.0\.0\.1|\[::1\]|[^/]*\.localhost)([:/]|$$)'; then \
+  echo "*** WARNING: worker URL is $${VITE_WORKER_URL:-$$WORKER_URL}: the exported join slide shows a placeholder, not a QR. Unset VITE_WORKER_URL to use the public worker ***" >&2; fi
 
-deck-pdf: ## export deck/dist/data-alchemy.pdf (Playwright Chromium); VITE_WORKER_URL=https://... for the join QR
+deck-pdf: ## export deck/dist/data-alchemy.pdf (join QR: devdottalk.assizedata.co.uk unless VITE_WORKER_URL is set)
 	$(WORKER_URL_WARNING)
 	$(DECK_NPM) $(NPM) run export:pdf
 
-deck-pptx: ## build deck/dist/data-alchemy.pptx (editable text + speaker notes); VITE_WORKER_URL=https://... for the QR
+deck-pptx: ## build deck/dist/data-alchemy.pptx (editable text, speaker notes, Assize branding, font Jost)
 	$(WORKER_URL_WARNING)
 	$(DECK_NPM) $(NPM) run export:pptx
 
-deck-refresh: ## before the talk: replay, benchmark, time-travel demo, figures, PDF + PPTX (set VITE_WORKER_URL)
+deck-refresh: ## before the talk: replay, benchmark, time-travel demo, figures, PDF + PPTX
 	$(WORKER_URL_WARNING)
 	$(MAKE) replay
 	$(MAKE) deck-benchmark

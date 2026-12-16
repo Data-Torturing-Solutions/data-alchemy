@@ -10,10 +10,12 @@
     "types": "wrangler types --strict-vars=false",
     "smoke": "node scripts/smoke.cjs",
     "check": "wrangler deploy --dry-run --outdir dist",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "fonts": "node -e \"const fs=require('fs');for(const s of ['latin','latin-ext'])fs.copyFileSync('node_modules/@fontsource-variable/jost/files/jost-'+s+'-wght-normal.woff2','public/fonts/jost-'+s+'-wght-normal.woff2');fs.copyFileSync('node_modules/@fontsource-variable/jost/LICENSE','public/fonts/OFL.txt')\""
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.12.0",
+    "@fontsource-variable/jost": "^5.3.1",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2",
     "wrangler": "^4.174.0"

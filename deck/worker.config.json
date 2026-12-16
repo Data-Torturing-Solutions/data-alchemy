@@ -1,0 +1,5 @@
+{
+  "_comment": "Default audience worker for the deck, PDF and PPTX (Cloudflare Worker custom domain). Override with VITE_WORKER_URL / WORKER_URL at build time or ?worker=...&room=... on the deck URL. Read by components/workerConfig.ts, setup/preparser.ts, scripts/slides_json.mjs, scripts/screenshots.mjs and scripts/build_pptx.py.",
+  "url": "https://devdottalk.assizedata.co.uk",
+  "room": "GOLD"
+}

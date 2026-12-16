@@ -1,6 +1,6 @@
 // Serve the built deck (dist/site) and screenshot every slide at 1x (1280x720), plus each
 // mermaid diagram at 2x for the PPTX builder. Usage: node scripts/screenshots.mjs [--slides 1,5,9]
-// Env: WORKER_URL to point the embeds at a running worker (default: the deck's default).
+// Env: WORKER_URL to point the embeds at another worker (default: worker.config.json, devdottalk.assizedata.co.uk).
 import { createServer } from 'node:http'
 import { createReadStream, existsSync, mkdirSync, statSync } from 'node:fs'
 import { extname, join, resolve } from 'node:path'

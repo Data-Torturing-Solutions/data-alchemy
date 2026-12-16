@@ -2,9 +2,10 @@
 // preparser does, then print JSON [{no, frontmatter, content, note}] for the PPTX builder.
 import { readFileSync } from 'node:fs'
 import { parse } from '@slidev/parser'
+import { workerValues } from './worker_values.mjs'
 
 const values = JSON.parse(readFileSync('figures.json', 'utf8')).values
-values.worker_url = (process.env.VITE_WORKER_URL || process.env.WORKER_URL || '').replace(/\/$/, '')
+Object.assign(values, workerValues())
 const sub = (s, where) => (s || '').replace(/%\{([a-z0-9_]+)\}/g, (_m, k) => {
   if (!(k in values)) throw new Error(`${where}: unknown figure %{${k}}`)
   return values[k]

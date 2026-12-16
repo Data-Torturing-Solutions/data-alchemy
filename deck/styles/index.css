@@ -1,44 +1,54 @@
-/* Data Alchemy theme on top of @slidev/theme-default.
-   Palette: lead grey -> gold, plus the four stage colours (nigredo black, albedo white,
-   citrinitas yellow, rubedo red). Text/background pairs below are >= 4.5:1 (WCAG AA). */
+/* Data Alchemy theme on top of @slidev/theme-default, in Assize Data colours (https://assizedata.co.uk).
+   Palette from the Assize tangram logo: navy ink #12203c, red #8e2827, blue #1f54a2, purple #60469c,
+   green #187453, orange #dc762b, gold #c9992c, light #ecebe7. The alchemy stages keep their meaning:
+   Nigredo = near-black navy, Albedo = #ecebe7, Citrinitas = gold, Rubedo = Assize red.
+   Font: Jost (SIL OFL), bundled from npm @fontsource-variable/jost so the deck works offline.
+   Text/background pairs below are >= 4.5:1 (WCAG AA); ratios are against --da-lead-0 unless noted. */
+@import '@fontsource-variable/jost';
+
 :root {
-  --da-lead-0: #16181b;   /* slide background (lead, darkest) */
-  --da-lead-1: #1f2226;
-  --da-lead-2: #2b2f35;
-  --da-lead-3: #4a5059;
-  --da-text: #eceae4;     /* 14.9:1 on lead-0 */
-  --da-muted: #b7b3a8;    /* 8.6:1 on lead-0 */
-  --da-gold: #e8b931;     /* 9.9:1 on lead-0 */
-  --da-gold-deep: #b8860b;
-  --da-nigredo: #0b0b0c;
-  --da-albedo: #f4f1ea;
-  --da-citrinitas: #f2c230;
-  --da-rubedo: #b3261e;   /* white text on it: 6.6:1 */
-  --da-rubedo-text: #ff8a80; /* red text on lead-0: 7.4:1 */
-  --da-pass: #7bd389;     /* 10.4:1 on lead-0 */
-  --da-fail: #ff8a80;
+  --da-font: 'Jost Variable', 'Jost', 'Century Gothic', 'Avenir Next', system-ui, sans-serif;
+  --da-lead-0: #12203c;   /* slide background: Assize navy ink */
+  --da-lead-1: #1b2d50;   /* raised panel */
+  --da-lead-2: #26395f;   /* rules, inline-code background */
+  --da-lead-3: #4b5874;   /* borders */
+  --da-panel: #0a1326;    /* code blocks, audience-screen frames */
+  --da-text: #ecebe7;     /* Assize light: 13.6:1 */
+  --da-muted: #b9bfcc;    /* 8.8:1 */
+  --da-gold: #c9992c;     /* Assize gold: 6.2:1 (5.3:1 on lead-1) */
+  --da-gold-light: #e0b54a; /* 8.4:1, small gold text */
+  --da-gold-deep: #9c7620;
+  --da-nigredo: #070d19;
+  --da-albedo: #ecebe7;
+  --da-citrinitas: #c9992c;
+  --da-rubedo: #8e2827;   /* Assize red; light text on it: 7.1:1 */
+  --da-rubedo-text: #f4978e; /* red text on navy: 7.5:1 */
+  --da-blue: #1f54a2; --da-purple: #60469c; --da-green: #187453; --da-orange: #dc762b;
+  --da-pass: #6fd3a4;     /* 8.9:1 */
+  --da-fail: #f4978e;     /* 7.5:1 */
+  --da-code: #f2d58a;     /* 11.3:1 */
   --slidev-theme-primary: var(--da-gold);
 }
 
 .slidev-layout {
   background: var(--da-lead-0);
   color: var(--da-text);
-  font-family: 'Inter', 'Segoe UI', 'Helvetica Neue', Arial, system-ui, sans-serif;
+  font-family: var(--da-font);
   font-size: 1.05rem;
   padding: 1.6rem 2.6rem;
 }
-.slidev-layout h1 { color: var(--da-gold); font-weight: 700; font-size: 2.05rem; line-height: 1.15; margin-bottom: .7rem; }
+.slidev-layout h1 { color: var(--da-gold); font-weight: 600; font-size: 2.05rem; line-height: 1.15; margin-bottom: .7rem; letter-spacing: -.005em; }
 .slidev-layout h1 + p { opacity: 1; color: var(--da-muted); margin-top: -.3rem; }
-.slidev-layout h2 { color: var(--da-text); font-size: 1.25rem; }
-.slidev-layout h3 { color: var(--da-gold); font-size: 1rem; margin: .2rem 0 .3rem; }
-.slidev-layout a { color: var(--da-gold); border-bottom: 1px dotted var(--da-gold); }
+.slidev-layout h2 { color: var(--da-text); font-size: 1.25rem; font-weight: 500; }
+.slidev-layout h3 { color: var(--da-gold-light); font-size: 1rem; font-weight: 600; margin: .2rem 0 .3rem; }
+.slidev-layout a { color: var(--da-gold-light); border-bottom: 1px dotted var(--da-gold); }
 .slidev-layout strong { color: #fff; }
 .slidev-layout li { margin: .15rem 0; }
 .slidev-layout p { margin: .4rem 0; }
-.slidev-layout code { color: #ffe08a; background: var(--da-lead-2); border-radius: 3px; padding: 0 .2em; }
-.slidev-layout pre, .slidev-code-wrapper .slidev-code { font-size: .74rem !important; line-height: 1.4 !important; border-radius: 6px; background: #0f1113 !important; }
+.slidev-layout code { color: var(--da-code); background: var(--da-lead-2); border-radius: 3px; padding: 0 .2em; }
+.slidev-layout pre, .slidev-code-wrapper .slidev-code { font-size: .74rem !important; line-height: 1.4 !important; border-radius: 6px; background: var(--da-panel) !important; }
 .slidev-layout table { width: 100%; font-size: .78rem; border-collapse: collapse; }
-.slidev-layout th { color: var(--da-gold); text-align: left; border-bottom: 2px solid var(--da-gold-deep); padding: .25rem .4rem; }
+.slidev-layout th { color: var(--da-gold-light); text-align: left; border-bottom: 2px solid var(--da-gold-deep); padding: .25rem .4rem; }
 .slidev-layout td { border-bottom: 1px solid var(--da-lead-2); padding: .22rem .4rem; }
 .slidev-layout blockquote { border-left: 4px solid var(--da-gold); background: var(--da-lead-1); color: var(--da-text); padding: .4rem .8rem; font-size: .85rem; }
 .slidev-layout .mermaid svg { max-height: 330px; }
@@ -46,42 +56,44 @@
 /* stage strip in the footer: shows where we are in the opus */
 .stage-strip { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; display: flex; }
 .stage-strip span { flex: 1; opacity: .25; }
-.stage-strip .n { background: #5a5f66; } .stage-strip .a { background: var(--da-albedo); }
-.stage-strip .c { background: var(--da-citrinitas); } .stage-strip .r { background: var(--da-rubedo); } .stage-strip .g { background: var(--da-gold); }
+.stage-strip .n { background: #7d89a3; } .stage-strip .a { background: var(--da-albedo); }
+.stage-strip .c { background: var(--da-citrinitas); } .stage-strip .r { background: #b8403e; } .stage-strip .g { background: var(--da-green); }
 
 /* small print / citations */
-.cite { position: absolute; bottom: 14px; left: 2.6rem; right: 2.6rem; font-size: .58rem; color: var(--da-muted); line-height: 1.3; }
+.cite { position: absolute; bottom: 14px; left: 2.6rem; right: 8.6rem; font-size: .58rem; color: var(--da-muted); line-height: 1.3; }
 .small { font-size: .8rem; }
 .muted { color: var(--da-muted); }
 .gold { color: var(--da-gold); }
 .pass { color: var(--da-pass); font-weight: 700; }
 .fail { color: var(--da-fail); font-weight: 700; }
-.big { font-size: 2.6rem; font-weight: 800; color: var(--da-gold); line-height: 1.05; }
+.big { font-size: 2.6rem; font-weight: 700; color: var(--da-gold); line-height: 1.05; }
 
 /* section dividers: one per stage, using the stage colour */
 .slidev-layout.section { display: flex; flex-direction: column; justify-content: center; }
 .slidev-layout.section h1 { font-size: 3.2rem; margin-bottom: .2rem; }
 .slidev-layout.section p { font-size: 1.15rem; }
-.slidev-layout.nigredo { background: radial-gradient(circle at 80% 30%, #26292e 0, var(--da-nigredo) 60%); color: #f4f1ea; }
-.slidev-layout.nigredo h1 { color: #f4f1ea; }
-.slidev-layout.albedo { background: var(--da-albedo); color: #1b1b1b; }
-.slidev-layout.albedo h1 { color: #1b1b1b; }
-.slidev-layout.albedo p, .slidev-layout.albedo h1 + p { color: #3a3a3a; }
-.slidev-layout.albedo strong { color: #000; }
-.slidev-layout.citrinitas { background: var(--da-citrinitas); color: #111; }
-.slidev-layout.citrinitas h1 { color: #111; }
-.slidev-layout.citrinitas p, .slidev-layout.citrinitas h1 + p { color: #222; }
-.slidev-layout.citrinitas strong { color: #000; }
+.slidev-layout.nigredo { background: radial-gradient(circle at 80% 30%, #1b2d50 0, var(--da-nigredo) 60%); color: var(--da-text); }
+.slidev-layout.nigredo h1 { color: var(--da-text); }
+.slidev-layout.albedo { background: var(--da-albedo); color: #12203c; }
+.slidev-layout.albedo h1 { color: #12203c; }
+.slidev-layout.albedo p, .slidev-layout.albedo h1 + p { color: #2c3a57; }
+.slidev-layout.albedo strong { color: #12203c; }
+.slidev-layout.citrinitas { background: var(--da-citrinitas); color: #12203c; }
+.slidev-layout.citrinitas h1 { color: #12203c; }
+.slidev-layout.citrinitas p, .slidev-layout.citrinitas h1 + p { color: #12203c; }
+.slidev-layout.citrinitas strong { color: #12203c; }
 .slidev-layout.rubedo { background: var(--da-rubedo); color: #fff; }
-.slidev-layout.rubedo h1, .slidev-layout.rubedo p, .slidev-layout.rubedo h1 + p { color: #fff; }
-.slidev-layout.assay { background: linear-gradient(135deg, #4a5059 0%, #8a6d1c 55%, var(--da-gold) 100%); color: #111; }
-.slidev-layout.assay h1 { color: #111; }
-.slidev-layout.assay p, .slidev-layout.assay h1 + p { color: #111; }
+.slidev-layout.rubedo h1, .slidev-layout.rubedo p, .slidev-layout.rubedo h1 + p { color: #fff; }  /* 8.5:1 */
+/* the assay tests the gold: navy with a gold touchstone glow, gold title, light text */
+.slidev-layout.assay { background: radial-gradient(circle at 78% 35%, rgba(201,153,44,.38) 0, rgba(201,153,44,0) 45%), var(--da-nigredo); color: var(--da-text); }
+.slidev-layout.assay h1 { color: var(--da-gold-light); }
+.slidev-layout.assay p, .slidev-layout.assay h1 + p { color: var(--da-text); }
+.slidev-layout.assay .glyph { color: var(--da-gold-light); }
 .slidev-layout.section .glyph { font-size: 4rem; line-height: 1; margin-bottom: .6rem; }
 
 /* cover */
-.slidev-layout.cover { background: linear-gradient(120deg, #2b2f35 0%, #16181b 45%, #3a2e0c 100%); }
-.slidev-layout.cover h1 { font-size: 3rem; color: var(--da-gold); }
+.slidev-layout.cover { background: linear-gradient(120deg, #1b2d50 0%, #12203c 45%, #2e2a1d 100%); }
+.slidev-layout.cover h1 { font-size: 3rem; color: var(--da-gold); font-weight: 600; }
 
 /* two-column helper used in markdown (kept simple so the PPTX builder can parse it) */
 .da-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; align-items: start; }
@@ -95,3 +107,62 @@
 .da-wideright { display: grid; grid-template-columns: 1fr 1.3fr; gap: 1.2rem; align-items: start; }
 .da-wideright > div { min-width: 0; }
 .two-cols-header .col-right { padding-left: 1.1rem; }
+
+.slidev-layout { font-feature-settings: "kern"; }
+.slidev-layout th, .slidev-layout td { font-variant-numeric: tabular-nums; }
+
+/* ---- Assize Data branding --------------------------------------------------------------------------- */
+/* small mark in the bottom-right corner of content slides (global-bottom.vue) */
+.assize-mark { position: absolute; right: 14px; bottom: 11px; display: flex; align-items: center; gap: 6px;
+  font-family: var(--da-font); font-size: 11px; font-weight: 500; letter-spacing: .02em; color: var(--da-muted);
+  pointer-events: none; z-index: 5; }
+.assize-mark img { width: 18px; height: 18px; }
+.assize-mark.on-light { color: #2c3a57; }
+.assize-mark.on-gold { color: #12203c; }
+.assize-mark.on-red { color: #fff; }
+
+/* wordmark lock-up for the title, speaker and closing slides */
+.assize-lockup { display: flex; align-items: center; gap: .8rem; }
+.assize-lockup img { width: 3.2rem; height: 3.2rem; }
+.assize-lockup .wordmark { font-size: 1.55rem; font-weight: 500; color: var(--da-text); line-height: 1.1; letter-spacing: .01em; }
+.assize-lockup .tagline { font-size: .72rem; color: var(--da-muted); line-height: 1.3; max-width: 22rem; }
+.cover-byline { font-size: 1.15rem; margin-top: .3rem; }
+.cover-byline strong { color: var(--da-text); font-weight: 600; }
+.slidev-layout.cover h2 { color: var(--da-text); font-weight: 400; font-size: 1.5rem; margin-top: -.2rem; }
+.cover-brand { position: absolute; right: 3.2rem; top: 46%; transform: translateY(-50%); flex-direction: column;
+  text-align: center; width: 14rem; gap: .9rem; }
+.cover-brand img { width: 8.5rem; height: 8.5rem; }
+.cover-brand .wordmark { font-size: 1.7rem; }
+.cover-brand .tagline { font-size: .78rem; margin-top: .3rem; }
+
+/* speaker slide */
+.slidev-layout.speaker { background: linear-gradient(120deg, #12203c 0%, #12203c 55%, #1b2d50 100%); }
+.speaker-grid { display: grid; grid-template-columns: 13rem 1fr; gap: 2.2rem; align-items: center; height: 100%; }
+.speaker-grid > div { min-width: 0; }
+.speaker-side { display: flex; flex-direction: column; align-items: center; gap: 1.1rem; }
+.monogram { width: 11rem; height: 11rem; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: var(--da-lead-1); border: 4px solid var(--da-gold); color: var(--da-gold-light);
+  font-size: 4rem; font-weight: 500; letter-spacing: .04em; box-shadow: 0 0 0 10px rgba(201,153,44,.12); }
+.speaker-side .assize-lockup img { width: 2.4rem; height: 2.4rem; }
+.speaker-side .assize-lockup .wordmark { font-size: 1.15rem; }
+.slidev-layout.speaker h1 { font-size: 2.5rem; margin-bottom: .1rem; }
+.speaker-role { font-size: 1.2rem; color: var(--da-text) !important; margin: 0 0 .7rem !important; }
+.pronouns { font-size: .8rem; color: var(--da-muted); margin-left: .6rem; border: 1px solid var(--da-lead-3); border-radius: 999px; padding: .05rem .55rem; vertical-align: middle; }
+.slidev-layout.speaker ul { font-size: .98rem; line-height: 1.4; padding-left: 1.1rem; }
+.slidev-layout.speaker li::marker { color: var(--da-gold); }
+.speaker-links { margin-top: .9rem !important; font-size: .9rem; color: var(--da-gold-light); letter-spacing: .01em; }
+
+/* closing slide: brand block + links + sources, compact */
+.col-left.closing { font-size: .8rem; line-height: 1.4; }
+.col-left.closing li { margin: .05rem 0; }
+.col-left.closing h3 { margin-top: .5rem; }
+.col-left.closing p.small { font-size: .66rem; color: var(--da-muted); }
+.closing .closing-brand { margin: .2rem 0 .4rem; }
+.closing .closing-brand img { width: 2.8rem; height: 2.8rem; }
+.closing .speaker-links { margin: 0 0 .4rem !important; font-size: .8rem; }
+
+/* code blocks: the inline-code background must not paint every line of a <pre> */
+.slidev-layout pre code, .slidev-layout .slidev-code code { background: transparent !important; padding: 0; border-radius: 0; }
+/* lists: keep markers inside the column (they used to hang into the gap / the left margin), in brand gold */
+.slidev-layout ul, .slidev-layout ol { padding-left: .55em; }
+.slidev-layout li::marker { color: var(--da-gold); }

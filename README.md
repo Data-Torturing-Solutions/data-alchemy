@@ -101,25 +101,36 @@ any number downstream.
 "same business or not?" match game, the assay guessing game and moderated Q&A. Its content
 (`worker/content/activities.json`) is generated from pipeline output by `make replay`. See
 [worker/README.md](worker/README.md). Run it with `make worker-dev` and deploy it with `make worker-deploy`.
+For the talk it is hosted at **https://devdottalk.assizedata.co.uk** (join link
+`https://devdottalk.assizedata.co.uk/?room=GOLD`).
 
 ## Deck
 
-[deck/](deck/) is a Slidev deck with 28 slides and speaker notes on every slide. Every pipeline-derived number on a
+[deck/](deck/) is a Slidev deck with 29 slides and speaker notes on every slide, in Assize Data branding (navy and
+gold from the Assize tangram logo, font Jost bundled from npm so it renders offline; slide 2 introduces the
+speaker). Every pipeline-derived number on a
 slide (counts, rates, precision/recall, run ids, the thresholds of the time-travel runs) is a `%{key}` token filled
 from `deck/figures.json`, which `make deck-figures` builds from the pipeline outputs; the build fails on an unknown
 key. Numbers still typed into `slides.md` are settings and labels (rate limits, the sweep's threshold column, cited
 facts such as the two 429s in docs/SOURCES.md). `make deck-figures` needs `make replay` and then
 `make demo-time-travel` (which records a threshold-0.9 run for the time-travel slide); if anything is missing it
 says so and keeps the previous `deck/figures.json`.
-Worker screens are embedded as iframes from `VITE_WORKER_URL` (or `?worker=` on the deck URL), with a join QR code
-and an offline fallback on each.
+Worker screens are embedded as iframes from https://devdottalk.assizedata.co.uk (the default in
+`deck/worker.config.json`), with a join QR code and an offline fallback on each; the PDF and PPTX carry the same QR
+and link. `VITE_WORKER_URL` (or `?worker=` on the deck URL) overrides it, e.g. `http://localhost:8787` against
+`make worker-dev`; only such a localhost URL makes the exports show a placeholder and print a warning.
 
 ```bash
-make deck                    # http://localhost:3030 (VITE_WORKER_URL=https://... to use a deployed worker)
+make deck                    # http://localhost:3030, audience worker https://devdottalk.assizedata.co.uk
+VITE_WORKER_URL=http://localhost:8787 make deck   # rehearse against `make worker-dev`
 make deck-pdf                # deck/dist/data-alchemy.pdf
 make deck-pptx               # deck/dist/data-alchemy.pptx: editable text + speaker notes, from the same slides.md
-make deck-refresh            # replay, benchmark, time-travel demo, figures, PDF, PPTX (set VITE_WORKER_URL for the QR)
+make deck-refresh            # replay, benchmark, time-travel demo, figures, PDF, PPTX
 ```
+
+The PPTX names the font Jost but does not embed it; install `deck/public/fonts/*.ttf` (SIL OFL) where it is opened,
+or PowerPoint falls back to its default sans font. Logos for the PPTX are rendered from the SVGs in `deck/public/` by
+`deck/scripts/brand_assets.mjs` (Playwright, run by `make deck-pptx`).
 
 Running the talk, including live demo commands and fallbacks: [docs/RUNBOOK.md](docs/RUNBOOK.md). Interfaces
 between the parts: [docs/CONTRACT.md](docs/CONTRACT.md).

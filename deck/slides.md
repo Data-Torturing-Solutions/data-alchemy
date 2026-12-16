@@ -9,9 +9,11 @@ author: Rose Traviss
 colorSchema: dark
 aspectRatio: 16/9
 canvasWidth: 980
+favicon: /assize-logo.svg
 fonts:
+  # Jost is bundled from npm (@fontsource-variable/jost, imported in styles/index.css): works offline
   provider: none
-  sans: Inter, Segoe UI, Helvetica Neue, Arial
+  sans: Jost Variable, Jost, Century Gothic, Avenir Next, system-ui, sans-serif
   mono: JetBrains Mono, Fira Code, Menlo, Consolas, monospace
 highlighter: shiki
 lineNumbers: false
@@ -23,15 +25,18 @@ exportFilename: data-alchemy
 download: false
 layout: cover
 class: cover
+brand: large
 ---
 
 # Data Alchemy
 
 ## Turning lead into gold
 
-Rose Traviss
+<p class="cover-byline"><strong>Rose Traviss</strong> &middot; Assize Data</p>
 
-<img src="/img/opus.png" alt="Nigredo, Albedo, Citrinitas, Rubedo, Assay" style="width:70%;margin-top:1.6rem" />
+<img src="/img/opus.png" alt="Nigredo, Albedo, Citrinitas, Rubedo, Assay" style="width:66%;margin-top:1.6rem" />
+
+<div class="cover-brand assize-lockup"><img src="/assize-logo-dark.svg" alt="Assize Data logo" /><div><div class="wordmark">Assize Data</div><div class="tagline">Data analysis for the UK legal sector, built on primary sources.</div></div></div>
 
 <div class="cite">Open UK data under the Open Government Licence v3.0 &middot; data fetched %{fetched_on} &middot; every number on these slides comes from the pipeline in the repo</div>
 
@@ -41,6 +46,41 @@ Rose Traviss
 The alchemists had four stages for turning lead into gold. Nigredo, the blackening. Albedo, the whitening. Citrinitas, the yellowing. Rubedo, the reddening. I've borrowed them for four stages of a data pipeline, and added a fifth that alchemists would have hated: the assay, where you test whether you actually made gold.
 
 Everything is real: Dorset, fetched on %{fetched_on}, all open data under the OGL. The code is public, link at the end.
+-->
+
+---
+class: speaker
+brand: large
+---
+
+<div class="speaker-grid">
+<div class="speaker-side">
+<div class="monogram" aria-hidden="true">RT</div>
+<div class="assize-lockup"><img src="/assize-logo-dark.svg" alt="Assize Data logo" /><div><div class="wordmark">Assize Data</div></div></div>
+</div>
+<div>
+
+# Rose Traviss
+
+<p class="speaker-role">Founder and Director, Assize Data <span class="pronouns">she/her</span></p>
+
+- Founded Assize Data in 2026: data analysis for the UK legal sector, built on primary sources
+- Edits the Assize News publications and writes the research, working from registers, statistics and legislation
+- Cloud engineer by background: AWS, Python, Terraform and database automation in UK financial services
+- Technology Degree Apprenticeship graduate, University of Exeter
+- Usually found climbing or out hiking
+
+<p class="speaker-links">assizedata.co.uk &middot; rosetraviss.uk &middot; linkedin.com/in/rose-traviss</p>
+
+</div>
+</div>
+
+<!--
+[0:30, 30 s] I'm Rose. I founded Assize Data this year: we do data analysis for the UK legal sector, and we build it on primary sources. I edit the Assize News publications and write the research, which means a lot of time in registers, statistics and legislation.
+
+Before that I was a cloud engineer in UK financial services: AWS, Python, Terraform, automating databases. And when I'm not at a keyboard I'm climbing or out hiking.
+
+Why this talk: building on primary sources means the raw material always arrives as lead. Today is how we turn it into something you can trust.
 -->
 
 ---
@@ -62,7 +102,7 @@ No login, no name, no email. An anonymous cookie, one vote per activity, and the
 </WorkerScreen>
 
 <!--
-[0:30, 60 s] Scan the code. No login, nothing personal stored: an anonymous cookie id, hashed on the server. Room data deletes itself 7 days later.
+[1:00, 60 s] Scan the code. No login, nothing personal stored: an anonymous cookie id, hashed on the server. Room data deletes itself 7 days later.
 
 While people join: the audience app is one Cloudflare Worker with a Durable Object per room. It's in the repo under worker/.
 
@@ -113,11 +153,11 @@ Dorset, four publishers, five sources. All of it is free, all of it is useful, a
 <div class="cite">Counts from the committed snapshot (data/silver). Sources: data.police.uk, Companies House BasicCompanyData %{ch_product_date}, FSA FHRS open data. OGL v3.0.</div>
 
 <!--
-[1:30, 75 s] This is the lead. Three real examples from the snapshot.
+[2:00, 60 s] This is the lead, straight from the snapshot.
 
 police.uk: anti-social behaviour arrives in the same feed as crime, but it isn't recorded crime and it has an empty persistent id. If you count rows, you count ASB.
 
-Companies House: the county field is free text. %{county_dorest} companies are in "DOREST". %{county_select} are in "SELECT", the placeholder from a web form dropdown. Hampshire is spelled two ways.
+Companies House: the county field is free text. %{county_dorest} companies are in "DOREST". %{county_select} are in "SELECT", the placeholder from a web form dropdown.
 
 FSA: the rating field mixes numbers and words. And %{fsa_no_postcode} establishments have no postcode at all, mostly mobile caterers and home businesses.
 -->
@@ -160,11 +200,11 @@ No shared ID: FHRSID, company number, crime id, ONS area code.
 <div class="cite">Name pairs share a postcode in the snapshot. Sources: FSA FHRS; Companies House; ONS Police Force Area data tables YE June 2026; MoJ Knife and Offensive Weapon Sentencing Statistics Apr-Jun 2026. OGL v3.0.</div>
 
 <!--
-[2:45, 75 s] The same business, spelled by two publishers. Ltd vs LIMITED, ampersands, full stops, brackets, a curly apostrophe. There is no common key between the food hygiene register and the company register, so joining them is a matching problem, not a join.
+[3:00, 60 s] The same business, spelled by two publishers: Ltd vs LIMITED, ampersands, brackets, a curly apostrophe. There is no common key between the food hygiene register and the company register, so joining them is a matching problem, not a join.
 
 And the official statistics are spreadsheets designed for people: headers with newlines, note markers inside names, two dimensions packed into one header row, "years ending June" only mentioned in the title.
 
-Companies House publishes the whole register as seven zips: %{ch_scanned} rows; we keep %{ch_kept} with a DT or BH registered office.
+(If short of time, skip the Companies House line: %{ch_scanned} rows scanned, %{ch_kept} kept with a DT or BH registered office.)
 -->
 
 ---
@@ -717,6 +757,14 @@ flowchart TB
   sc --> m3
   m3 --> m4
   sm --> m5
+  classDef seed fill:#187453,stroke:#ecebe7,color:#ecebe7
+  classDef stg fill:#1f54a2,stroke:#8fb4ea,color:#ecebe7
+  classDef int fill:#60469c,stroke:#b9a6e6,color:#ecebe7
+  classDef mart fill:#c9992c,stroke:#ecebe7,color:#12203c
+  class k seed
+  class sp,so,sf,sc,sm stg
+  class i1,i2,i3 int
+  class m1,m2,m3,m4,m5 mart
 ```
 
 <p class="small">silver Parquet &rarr; <code>stg_*</code> views &rarr; <code>int_*</code> &rarr; gold marts (cylinders; also written to Iceberg). Tests: <code>unique</code>, <code>not_null</code>, custom <code>valid_uk_postcode</code>, <code>value_between</code>, <code>unique_combination</code>; last build <strong>%{dbt_status}</strong>.</p>
@@ -1002,12 +1050,18 @@ Scrape politely and keep the raw files, so you can replay. Match with a model yo
 
 ---
 layout: two-cols-header
+class: closing
 stage: assay
+brand: large
 ---
 
 # Thank you. Questions?
 
 ::left::
+
+<div class="assize-lockup closing-brand"><img src="/assize-logo-dark.svg" alt="Assize Data logo" /><div><div class="wordmark">Assize Data</div><div class="tagline">Data analysis for the UK legal sector, built on primary sources.</div></div></div>
+
+<p class="speaker-links">Rose Traviss &middot; assizedata.co.uk &middot; rosetraviss.uk &middot; linkedin.com/in/rose-traviss</p>
 
 - **code, data snapshot, this deck**: github.com/Data-Torturing-Solutions/data-alchemy
 - run it: `make setup && make replay && make assay`
@@ -1022,7 +1076,7 @@ data.police.uk &middot; Food Standards Agency FHRS open data &middot; Companies 
 ::right::
 
 <WorkerScreen widget="qa" height="330px" extra="&n=5">
-Ask on your phone (same QR as earlier), or find me afterwards.
+Ask on your phone at <strong class="gold">%{worker_join_display}</strong> (same QR as earlier), or find me afterwards.
 </WorkerScreen>
 
 <!--

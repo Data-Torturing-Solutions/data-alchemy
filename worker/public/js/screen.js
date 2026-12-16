@@ -1,4 +1,4 @@
-// Big-screen widgets for iframes in the deck: /screen/<poll|match|assay|qa|join>?room=CODE&theme=dark|light|transparent
+// Big-screen widgets for iframes in the deck: /screen/<poll|match|assay|qa|join>?room=CODE&theme=dark|light|transparent[&brand=0]
 import { api, apiUrl, connect, fmt, h, OGL, pct, room } from "./common.js";
 
 const widget = location.pathname.split("/")[2] || "join";
@@ -9,6 +9,11 @@ document.body.classList.add(`theme-${theme}`, `w-${widget}`);
 // also on <html>: the root element's color-scheme decides whether the iframe canvas can be transparent
 document.documentElement.classList.add(`theme-${theme}`);
 const root = document.getElementById("screen");
+// small Assize mark in the corner; &brand=0 hides it (e.g. on a slide whose footer already carries the logo)
+if (params.get("brand") !== "0") {
+  if (theme === "light") document.getElementById("s-brand-logo").src = "/img/assize-logo.svg";
+  document.getElementById("s-brand").hidden = false;
+}
 let joinUrl = "";
 let lastState = null;
 
@@ -109,10 +114,11 @@ function qa(s) {
 function join(s) {
   const code = s.room || roomCode;
   return [h("div", { class: "join" },
-    h("img", { class: "qr", src: apiUrl(`/api/qr.svg?fg=%23000000&bg=%23ffffff`, roomCode), alt: `QR code linking to ${joinUrl}`, width: 320, height: 320 }),
+    h("img", { class: "qr", src: apiUrl(`/api/qr.svg?fg=%2312203c&bg=%23ffffff`, roomCode), alt: `QR code linking to ${joinUrl}`, width: 320, height: 320 }),
     h("div", {},
       h("p", { class: "join-kicker" }, "Join in on your phone"),
-      h("p", { class: "join-url" }, joinUrl.replace(/^https?:\/\//, "")),
+      // host and "/?room=" on separate unbreakable chunks, so a long host never splits mid-word
+      h("p", { class: "join-url" }, ...joinUrl.replace(/^https?:\/\//, "").split(/(?=\/)/).map((part, i) => h("span", { class: i ? "join-path" : "join-host" }, part))),
       h("p", { class: "join-code" }, "Room ", h("strong", {}, code)),
       h("p", { class: "join-count" }, `${s.audience} connected`)))];
 }

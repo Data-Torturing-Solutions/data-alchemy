@@ -5,6 +5,15 @@
   "name": "data-alchemy-audience",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
+  // Production host for the talk: a Custom Domain on the assizedata.co.uk zone (same Cloudflare account).
+  // `wrangler deploy` creates the proxied DNS record and the certificate; no manual DNS entry needed.
+  "routes": [{ "pattern": "devdottalk.assizedata.co.uk", "custom_domain": true }],
+  // keep https://data-alchemy-audience.<subdomain>.workers.dev as well, for testing before the domain is live
+  "workers_dev": true,
+  // With a route configured, `wrangler dev` would otherwise rewrite request.url and Host to the route's hostname, so
+  // the local join screen / QR would print http://devdottalk.assizedata.co.uk. Pin the local origin instead.
+  // (Running on another port or LAN IP: `npx wrangler dev --port 8788 --host localhost:8788`.)
+  "dev": { "port": 8787, "host": "localhost:8787" },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
@@ -22,7 +31,9 @@
     "DEFAULT_ROOM": "GOLD",
     // room data (votes, questions) is deleted this many days after the last write
     "ROOM_TTL_DAYS": "7",
-    // optional: absolute URL printed on the join screen / QR code, e.g. "https://alchemy.example.org"
+    // optional: absolute URL printed on the join screen / QR code. Empty = the host the screen was loaded from,
+    // so https://devdottalk.assizedata.co.uk/screen/join shows https://devdottalk.assizedata.co.uk/?room=GOLD.
+    // Set it to "https://devdottalk.assizedata.co.uk" only if the deck embeds the workers.dev URL instead.
     "PUBLIC_URL": "",
     // optional allow-list of room codes, comma-separated (DEFAULT_ROOM is always allowed), e.g. "GOLD,REHEARSAL".
     // Empty = any code, which lets anyone create rooms; set it for the talk.

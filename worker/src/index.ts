@@ -8,6 +8,8 @@ export const ROOM_RE = /^[A-Z0-9-]{3,24}$/;
 export const WIDGETS = ["poll", "match", "assay", "qa", "join"] as const;
 const COOKIE = "da_pid";
 const MAX_BODY = 4096;
+/** CSP for /screen/*: same-origin everything, but any page may frame it (the other pages send frame-ancestors 'none'). */
+const SCREEN_CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors *";
 
 export function roomFrom(url: URL, env: Env): string | null {
   const room = (url.searchParams.get("room") || env.DEFAULT_ROOM || "GOLD").trim().toUpperCase();
@@ -77,8 +79,10 @@ export default {
       if (!(WIDGETS as readonly string[]).includes(widget)) return problem(404, "unknown widget");
       const asset = await env.ASSETS.fetch(new Request(new URL("/screen-view", url), request));
       const res = new Response(asset.body, asset);
-      // screens are meant to be embedded in the deck (any origin may iframe them)
+      // Screens are meant to be embedded in the deck from any origin: the Slidev dev server on localhost, the
+      // built deck wherever it is hosted, or this worker's own host. Set here rather than relying on _headers.
       res.headers.delete("X-Frame-Options");
+      res.headers.set("Content-Security-Policy", SCREEN_CSP);
       return res;
     }
 

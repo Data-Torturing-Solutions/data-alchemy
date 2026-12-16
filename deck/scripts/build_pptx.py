@@ -6,6 +6,16 @@ and speaker notes. Mermaid diagrams are placed as pictures captured from the bui
 (dist/diagrams/, made by `npm run screenshots`); without them the diagram source is shown as text.
 Audience-screen embeds become their static fallback text plus the live URL.
 
+Branding (Assize Data, https://assizedata.co.uk): navy/gold palette, the tangram logo as PNG (rendered from
+public/assize-logo-*.svg by scripts/brand_assets.mjs into dist/brand/), and the font "Jost". The font is only
+named, not embedded: PowerPoint and LibreOffice fall back to a default sans font if Jost is not installed. To
+see the intended look, install the TTFs in deck/public/fonts/ (double-click each, or copy them to
+~/Library/Fonts on macOS, Settings > Fonts on Windows, ~/.local/share/fonts on Linux) before opening the file.
+
+The join QR and links use the public worker (deck/worker.config.json: https://devdottalk.assizedata.co.uk, room
+GOLD). WORKER_URL / VITE_WORKER_URL and VITE_WORKER_ROOM override it; an explicit localhost URL gets a warning
+and a placeholder instead of a QR.
+
 Run from the repo root (or `make deck-pptx`):
     uv run --with python-pptx==1.0.2 --with segno==1.6.6 python deck/scripts/build_pptx.py
 """
@@ -32,22 +42,37 @@ OUT = DECK / "dist" / "data-alchemy.pptx"
 
 W, H = 13.333, 7.5
 MARGIN = 0.55
-FONT = "Inter"
+FONT = "Jost"       # Assize brand font (SIL OFL); named only, PowerPoint falls back if it is not installed
 MONO = "Consolas"
+BRAND = DECK / "dist" / "brand"   # assize-logo-dark.png / -light.png from scripts/brand_assets.mjs
+WORKER_CFG = json.loads((DECK / "worker.config.json").read_text())
+TAGLINE = "Data analysis for the UK legal sector, built on primary sources."
+# Characters used in slides.md that Jost has no glyph for. PowerPoint/LibreOffice would substitute a font chosen
+# by the machine (U+2194 even comes out as a colour emoji), so text set in Jost gets plain ASCII instead.
+# (Section-slide planet glyphs are set in Segoe UI Symbol on purpose and are not touched.)
+JOST_MISSING = {"\u2194": "<->", "\u2192": "->", "\u2265": ">=", "\u2264": "<="}
 
+
+def jost_safe(s: str) -> str:
+    for ch, rep in JOST_MISSING.items():
+        s = s.replace(ch, rep)
+    return s
+
+# Assize palette (same values as styles/index.css; text/background pairs >= 4.5:1)
 C = {
-    "bg": RGBColor(0x16, 0x18, 0x1B), "panel": RGBColor(0x0F, 0x11, 0x13), "text": RGBColor(0xEC, 0xEA, 0xE4),
-    "muted": RGBColor(0xB7, 0xB3, 0xA8), "gold": RGBColor(0xE8, 0xB9, 0x31), "code": RGBColor(0xFF, 0xE0, 0x8A),
-    "line": RGBColor(0x4A, 0x50, 0x59), "red": RGBColor(0xB3, 0x26, 0x1E), "redtext": RGBColor(0xFF, 0x8A, 0x80),
-    "pass": RGBColor(0x7B, 0xD3, 0x89), "black": RGBColor(0x0B, 0x0B, 0x0C), "white": RGBColor(0xF4, 0xF1, 0xEA),
-    "yellow": RGBColor(0xF2, 0xC2, 0x30), "ink": RGBColor(0x11, 0x11, 0x11),
+    "bg": RGBColor(0x12, 0x20, 0x3C), "panel": RGBColor(0x0A, 0x13, 0x26), "text": RGBColor(0xEC, 0xEB, 0xE7),
+    "muted": RGBColor(0xB9, 0xBF, 0xCC), "gold": RGBColor(0xC9, 0x99, 0x2C), "goldlight": RGBColor(0xE0, 0xB5, 0x4A),
+    "code": RGBColor(0xF2, 0xD5, 0x8A), "line": RGBColor(0x4B, 0x58, 0x74), "raised": RGBColor(0x1B, 0x2D, 0x50),
+    "red": RGBColor(0x8E, 0x28, 0x27), "redtext": RGBColor(0xF4, 0x97, 0x8E), "pass": RGBColor(0x6F, 0xD3, 0xA4),
+    "black": RGBColor(0x07, 0x0D, 0x19), "white": RGBColor(0xEC, 0xEB, 0xE7), "ink": RGBColor(0x12, 0x20, 0x3C),
+    "green": RGBColor(0x18, 0x74, 0x53), "slate": RGBColor(0x7D, 0x89, 0xA3), "redbar": RGBColor(0xB8, 0x40, 0x3E),
 }
 SECTION = {  # class -> (background, text colour)
-    "nigredo": (C["black"], C["white"]), "albedo": (C["white"], C["ink"]), "citrinitas": (C["yellow"], C["ink"]),
-    "rubedo": (C["red"], RGBColor(0xFF, 0xFF, 0xFF)), "assay": (C["gold"], C["ink"]),
+    "nigredo": (C["black"], C["white"]), "albedo": (C["white"], C["ink"]), "citrinitas": (C["gold"], C["ink"]),
+    "rubedo": (C["red"], RGBColor(0xFF, 0xFF, 0xFF)), "assay": (C["black"], C["goldlight"]),
 }
-STAGES = [("nigredo", RGBColor(0x5A, 0x5F, 0x66)), ("albedo", C["white"]), ("citrinitas", C["yellow"]),
-          ("rubedo", C["red"]), ("assay", C["gold"])]
+STAGES = [("nigredo", C["slate"]), ("albedo", C["white"]), ("citrinitas", C["gold"]),
+          ("rubedo", C["redbar"]), ("assay", C["green"])]
 
 
 # ---------------------------------------------------------------- markdown -> blocks
@@ -65,6 +90,7 @@ def inline(s: str) -> str:
     s = re.sub(r"<br\s*/?>", " ", s)
     s = re.sub(r"<[^>]+>", "", s)
     s = s.replace("**", "").replace("`", "")
+    s = re.sub(r"(?<![\w*])\*(\S[^*]*?\S|\S)\*(?![\w*])", r"\1", s)  # *italic*
     s = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r"\1 (\2)", s)
     return html.unescape(s).strip()
 
@@ -179,6 +205,10 @@ def parse_blocks(md: str, figures: dict) -> list[Block]:
             blocks.append(Block("image", attrs(s).get("src", "")))
             i += 1
             continue
+        if re.match(r'^<div class="[^"]*\bassize-lockup\b', s):
+            blocks.append(Block("brand", extra={"tagline": "tagline" in s}))
+            i += 1
+            continue
         m = re.match(r'^<div class="(da-cols|da-wideleft|da-wideright)">', s)
         if m:
             blocks.append(Block("cols", m.group(1)))
@@ -207,7 +237,9 @@ def parse_blocks(md: str, figures: dict) -> list[Block]:
         while i < len(lines) and lines[i].strip() and not re.match(r"^(\||```|#|-\s|\d+\.\s|<|::)", lines[i].strip()):
             para.append(lines[i].strip())
             i += 1
-        blocks.append(Block("p", inline(" ".join(para))))
+        text = inline(" ".join(para))
+        if text:  # wrapper-only HTML lines (<div class="...">) carry no text
+            blocks.append(Block("p", text))
     return blocks
 
 
@@ -216,6 +248,34 @@ def est_lines(text: str, width_in: float, pt: float, mono: bool = False) -> int:
     cw = pt * (0.6 if mono else 0.5) / 72
     per = max(8, int(width_in / cw))
     return sum(max(1, -(-len(line) // per)) for line in (text.splitlines() or [""]))
+
+
+def col_widths(rows: list, w: float) -> list[float]:
+    """Column widths (inches) proportional to the longest cell in each column, capped.
+
+    The cap keeps one very long column from squeezing the others to nothing; at 60 characters a prose column
+    (e.g. "what it means here" on the opus slide) still gets more room than a short path column beside it."""
+    ncol = max(len(r) for r in rows)
+    need = [min(60, max(4, max(len(r[c]) if c < len(r) else 0 for r in rows))) for c in range(ncol)]
+    return [w * n / sum(need) for n in need]
+
+
+def row_heights(rows: list, w: float, f: float) -> list[float]:
+    """Row heights (inches) from the wrapped line count of the tallest cell, so a wrapped row grows instead of
+    spilling into the next one (LibreOffice keeps the height python-pptx sets)."""
+    cw = col_widths(rows, w)
+    lh = 12 * f * 1.25 / 72
+    return [max(est_lines(c, cw[k] - 0.15, 13 * f) for k, c in enumerate(r)) * lh + 0.12 for r in rows]
+
+
+LIVE_TAG_W = 1.2   # width of the red LIVE DEMO tag + gap; the command text starts after it
+LIVE_MONO_PT = 12
+
+
+def live_height(b: Block, w: float) -> float:
+    """LIVE DEMO box: the command (monospace, may wrap) and the caption on its own line under it, with padding."""
+    lines = est_lines(f"$ {b.text}", w - LIVE_TAG_W - 0.15, LIVE_MONO_PT, mono=True)
+    return max(0.44, 0.16 + lines * 0.22 + (0.24 if b.extra.get("note") else 0.0))
 
 
 def block_height(b: Block, w: float, f: float) -> float:
@@ -230,22 +290,23 @@ def block_height(b: Block, w: float, f: float) -> float:
     if b.kind in ("ul", "ol"):
         return sum(est_lines(x, w - 0.3, 16 * f) for x in b.items) * lh(16 * f) + 0.1 + 0.04 * len(b.items)
     if b.kind == "table":
-        ncol = max(len(r) for r in b.rows)
-        return sum(max(est_lines(c, w / ncol - 0.25, 13 * f) for c in r) * lh(12 * f) + 0.12 for r in b.rows) + 0.3
+        return sum(row_heights(b.rows, w, f)) + 0.3
     if b.kind == "code":
         return len(b.text.splitlines()) * lh(11 * f) + 0.25
     if b.kind == "diagram":
         return 3.9
     if b.kind == "screen":
-        return max(1.0, est_lines(b.text, w - 0.3, 12 * f) * lh(12 * f) + 0.55)
+        return max(1.0, est_lines(b.text, w - 0.3, 12 * f) * lh(12 * f) + 0.75)
     if b.kind == "live":
-        return 0.5
+        return live_height(b, w) + 0.08
     if b.kind == "big":
         return 0.75
     if b.kind == "qr":
         return 3.0
     if b.kind == "image":
         return w * 200 / 900 + 0.1
+    if b.kind == "brand":
+        return 0.95 if b.extra.get("tagline") else 0.75
     return 0.0
 
 
@@ -265,10 +326,24 @@ def add_text(slide, x, y, w, h, paras, *, size=16, color=None, font=FONT, bold=F
             txt, opts = p
         else:
             txt, opts = p, {}
+        if opts.get("marker"):
+            # list marker in brand gold with a hanging indent, so wrapped lines align with the text
+            pt = opts.get("size", size)
+            hang = Emu(Inches(0.3 if len(opts["marker"]) < 3 else 0.4))
+            ppr = para._p.get_or_add_pPr()
+            ppr.set("marL", str(hang))
+            ppr.set("indent", str(-hang))
+            mrun = para.add_run()
+            square = opts["marker"] == "•"  # drawn as a small square, like the deck's list markers
+            mrun.text = ("\u25a0" if square else opts["marker"]) + "\t"
+            mrun.font.size = Pt(pt * (0.6 if square else 1.0))
+            mrun.font.name = "Arial" if square else opts.get("font", font)  # Jost has no U+25A0
+            mrun.font.bold = not square
+            mrun.font.color.rgb = C["gold"]
         run = para.add_run()
-        run.text = txt
-        run.font.size = Pt(opts.get("size", size))
         run.font.name = opts.get("font", font)
+        run.text = jost_safe(txt) if run.font.name == FONT else txt
+        run.font.size = Pt(opts.get("size", size))
         run.font.bold = opts.get("bold", bold)
         run.font.color.rgb = opts.get("color", color or C["text"])
         if align or opts.get("align"):
@@ -290,26 +365,97 @@ def rect(slide, x, y, w, h, fill, line=None):
     return shp
 
 
+def logo(slide, x, y, size, *, light_bg=False):
+    """The Assize tangram (PNG rendered from the SVG; the navy piece is drawn light on dark backgrounds)."""
+    png = BRAND / ("assize-logo-light.png" if light_bg else "assize-logo-dark.png")
+    if png.exists():
+        slide.shapes.add_picture(str(png), Inches(x), Inches(y), Inches(size), Inches(size))
+    else:
+        print(f"build_pptx: {png.name} missing (run `node scripts/brand_assets.mjs`)", file=sys.stderr)
+
+
+def lockup(slide, x, y, size, *, tagline=False, word_pt=None):
+    """Logo + "Assize Data" wordmark in Jost (+ optional tagline)."""
+    logo(slide, x, y, size)
+    word_pt = word_pt or size * 34
+    paras = [("Assize Data", {"size": word_pt, "color": C["text"]})]
+    if tagline:
+        paras.append((TAGLINE, {"size": max(10, word_pt * 0.5), "color": C["muted"]}))
+    add_text(slide, x + size + 0.15, y + (0.0 if tagline else size * 0.12), 5.2, size + 0.4, paras,
+             anchor=MSO_ANCHOR.TOP)
+
+
+def corner_mark(slide):
+    """Small, unobtrusive logo + name in the bottom-right corner of content slides."""
+    logo(slide, W - 1.62, H - 0.42, 0.24)
+    add_text(slide, W - 1.34, H - 0.45, 1.25, 0.3, "Assize Data", size=10, color=C["muted"])
+
+
+def speaker_slide(slide, s: dict, blocks: list[Block]):
+    """Speaker introduction: monogram circle + lock-up on the left, name, role and bio on the right."""
+    raw = s["content"]
+    mono = re.search(r'class="monogram"[^>]*>([^<]+)<', raw)
+    role = re.search(r'<p class="speaker-role">(.*?)<span class="pronouns">(.*?)</span>', raw, re.S)
+    links = re.search(r'<p class="speaker-links">(.*?)</p>', raw, re.S)
+    title = next((b.text for b in blocks if b.kind == "h1"), "")
+    bullets = next((b.items for b in blocks if b.kind == "ul"), [])
+    d = 2.9
+    circ = slide.shapes.add_shape(MSO_SHAPE.OVAL, Inches(1.0), Inches(1.55), Inches(d), Inches(d))
+    circ.fill.solid()
+    circ.fill.fore_color.rgb = C["raised"]
+    circ.line.color.rgb = C["gold"]
+    circ.line.width = Pt(4)
+    circ.shadow.inherit = False
+    tf = circ.text_frame
+    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+    tf.paragraphs[0].alignment = PP_ALIGN.CENTER
+    run = tf.paragraphs[0].add_run()
+    run.text = mono.group(1).strip() if mono else ""
+    run.font.size, run.font.name, run.font.color.rgb = Pt(66), FONT, C["goldlight"]
+    lockup(slide, 1.15, 4.85, 0.55, word_pt=19)
+    x, w = 4.75, W - 4.75 - MARGIN
+    add_text(slide, x, 1.05, w, 0.8, title, size=40, color=C["gold"], bold=True)
+    if role:
+        tb = add_text(slide, x, 1.85, w, 0.5, inline(role.group(1)), size=20, color=C["text"])
+        r = tb.text_frame.paragraphs[0].add_run()
+        r.text = "   " + inline(role.group(2))
+        r.font.size, r.font.name, r.font.color.rgb = Pt(13), FONT, C["muted"]
+    add_text(slide, x, 2.55, w, 3.4, [(t, {"space": 8, "marker": "•"}) for t in bullets], size=17, color=C["text"])
+    if links:
+        add_text(slide, x, 6.0, w, 0.4, inline(links.group(1)), size=14, color=C["goldlight"])
+
+
 def render_block(slide, b: Block, x: float, y: float, w: float, f: float, ctx: dict) -> float:
     h = block_height(b, w, f)
     fg = ctx["fg"]
     if b.kind == "h2":
         add_text(slide, x, y, w, h, b.text, size=22 * f, color=fg)
     elif b.kind == "h3":
-        add_text(slide, x, y, w, h, b.text, size=16 * f, color=C["gold"] if not ctx["section"] else fg, bold=True)
+        add_text(slide, x, y, w, h, b.text, size=16 * f, color=C["goldlight"] if not ctx["section"] else fg, bold=True)
     elif b.kind == "p":
         small = b.extra.get("small")
         add_text(slide, x, y, w, h, b.text, size=(12 if small else 16) * f, color=C["muted"] if small else fg)
+    elif b.kind == "brand":
+        lockup(slide, x, y, 0.62, tagline=b.extra.get("tagline"))
     elif b.kind in ("ul", "ol"):
-        paras = [(("•  " if b.kind == "ul" else f"{n}. ") + t, {}) for n, t in enumerate(b.items, 1)]
+        paras = [(t, {"marker": "•" if b.kind == "ul" else f"{n}."}) for n, t in enumerate(b.items, 1)]
         add_text(slide, x, y, w, h, paras, size=16 * f, color=fg)
     elif b.kind == "table":
         rows, ncol = b.rows, max(len(r) for r in b.rows)
-        gt = slide.shapes.add_table(len(rows), ncol, Inches(x), Inches(y), Inches(w), Inches(h)).table
+        gshape = slide.shapes.add_table(len(rows), ncol, Inches(x), Inches(y), Inches(w), Inches(h - 0.3))
+        gshape._element.graphic.graphicData.tbl.tblPr.find(  # "No Style, No Grid": no white default borders
+            "{http://schemas.openxmlformats.org/drawingml/2006/main}tableStyleId").text = \
+            "{2D5ABB26-0587-4C30-8999-92F81FD0307C}"
+        gt = gshape.table
+        # column widths follow the longest cell (capped), so a long label column does not wrap into the next row
+        for c, cw in enumerate(col_widths(rows, w)):
+            gt.columns[c].width = Inches(cw)
+        for r, rh in enumerate(row_heights(rows, w, f)):
+            gt.rows[r].height = Inches(rh)
         for r, row in enumerate(rows):
             for c in range(ncol):
                 cell = gt.cell(r, c)
-                cell.text = row[c] if c < len(row) else ""
+                cell.text = jost_safe(row[c]) if c < len(row) else ""
                 cell.fill.solid()
                 cell.fill.fore_color.rgb = C["panel"] if r == 0 else C["bg"]
                 cell.margin_left = cell.margin_right = Inches(0.05)
@@ -319,7 +465,7 @@ def render_block(slide, b: Block, x: float, y: float, w: float, f: float, ctx: d
                         run.font.size = Pt(12 * f)
                         run.font.name = FONT
                         val = cell.text.strip().upper()
-                        run.font.color.rgb = (C["gold"] if r == 0 else C["pass"] if val == "PASS"
+                        run.font.color.rgb = (C["goldlight"] if r == 0 else C["pass"] if val == "PASS"
                                               else C["redtext"] if val == "FAIL" else C["text"])
                         run.font.bold = r == 0
     elif b.kind == "code":
@@ -337,30 +483,36 @@ def render_block(slide, b: Block, x: float, y: float, w: float, f: float, ctx: d
             print(f"  slide {ctx['no']}: no captured diagram (run `npm run screenshots`); using source text")
     elif b.kind == "screen":
         rect(slide, x, y, w, h - 0.05, C["panel"], C["line"])
-        url = f": {ctx['worker']}/screen/{b.extra['widget']}?room=GOLD" if ctx["worker"] else ""
+        url = f": {ctx['worker']}/screen/{b.extra['widget']}?room={ctx['room']}" if ctx["worker"] else ""
         add_text(slide, x + 0.1, y + 0.05, w - 0.2, 0.3, f"AUDIENCE SCREEN (live in the talk){url}", size=9,
                  color=C["muted"])
         add_text(slide, x + 0.1, y + 0.35, w - 0.2, h - 0.45, b.text.splitlines(), size=12 * f, color=C["text"])
     elif b.kind == "live":
-        rect(slide, x, y, w, 0.44, RGBColor(0x2A, 0x15, 0x14), C["redtext"])
+        # command in monospace (wraps if long), caption on its own line below; the box height follows both
+        bh = live_height(b, w)
+        rect(slide, x, y, w, bh, RGBColor(0x2A, 0x1A, 0x2C), C["redtext"])
         tag = rect(slide, x + 0.08, y + 0.09, 1.05, 0.26, C["red"])
         tag.text_frame.text = "LIVE DEMO"
         for r in tag.text_frame.paragraphs[0].runs:
             r.font.size, r.font.bold, r.font.color.rgb, r.font.name = Pt(10), True, RGBColor(255, 255, 255), FONT
-        note = f"   {b.extra['note']}" if b.extra.get("note") else ""
-        add_text(slide, x + 1.2, y + 0.05, w - 1.3, 0.36, [(f"$ {b.text}{note}", {"font": MONO})], size=12,
-                 color=RGBColor(255, 255, 255), anchor=MSO_ANCHOR.MIDDLE)
+        paras = [(f"$ {b.text}", {"font": MONO, "space": 2})]
+        if b.extra.get("note"):
+            paras.append((b.extra["note"], {"size": 11, "color": C["muted"]}))
+        add_text(slide, x + LIVE_TAG_W, y + 0.06, w - LIVE_TAG_W - 0.1, bh - 0.12, paras, size=LIVE_MONO_PT,
+                 color=RGBColor(255, 255, 255), anchor=MSO_ANCHOR.TOP)
     elif b.kind == "big":
         add_text(slide, x, y, w, h, b.text, size=34, color=C["gold"], bold=True)
     elif b.kind == "qr" and ctx["qr"]:
         slide.shapes.add_picture(ctx["qr"], Inches(x + (w - 2.5) / 2), Inches(y), Inches(2.5))
-        add_text(slide, x, y + 2.55, w, 0.4, ctx["join"].split("//", 1)[-1], size=12, color=C["gold"],
-                 font=MONO, align=PP_ALIGN.CENTER)
+        add_text(slide, x, y + 2.55, w, 0.4, [(ctx["join"].split("//", 1)[-1], {"color": C["goldlight"], "font": MONO}),
+                                             (f"room {ctx['room']}", {"color": C["text"]})],
+                 size=12, align=PP_ALIGN.CENTER)
     elif b.kind == "qr":
         rect(slide, x + (w - 2.5) / 2, y, 2.5, 2.5, RGBColor(255, 255, 255), C["line"])
-        add_text(slide, x + (w - 2.5) / 2, y + 1.0, 2.5, 0.5, "join link announced on stage", size=12,
-                 color=RGBColor(0x11, 0x11, 0x11), align=PP_ALIGN.CENTER)
-        add_text(slide, x, y + 2.55, w, 0.4, "room GOLD", size=12, color=C["gold"], font=MONO, align=PP_ALIGN.CENTER)
+        add_text(slide, x + (w - 2.5) / 2, y + 1.0, 2.5, 0.5, "local rehearsal build: no public join link", size=12,
+                 color=C["ink"], align=PP_ALIGN.CENTER)
+        add_text(slide, x, y + 2.55, w, 0.4, f"room {ctx['room']}", size=12, color=C["goldlight"], font=MONO,
+                 align=PP_ALIGN.CENTER)
     elif b.kind == "image":
         p = DECK / "public" / b.text.lstrip("/")
         png = p.with_suffix(".png")
@@ -411,18 +563,20 @@ def build(slides: list[dict], figures: dict) -> Presentation:
     prs = Presentation()
     prs.slide_width, prs.slide_height = Inches(W), Inches(H)
     blank = prs.slide_layouts[6]
-    worker = (os.environ.get("WORKER_URL") or os.environ.get("VITE_WORKER_URL") or "").rstrip("/")
-    host = worker.split("//", 1)[-1].split("/", 1)[0].split(":", 1)[0]
-    if not worker or host in ("localhost", "127.0.0.1", "::1", "[::1]") or host.endswith(".localhost"):
-        # a localhost join link is useless to an audience: no QR, no URL in a shared file
-        print("build_pptx: WARNING no public worker URL (set WORKER_URL or VITE_WORKER_URL=https://<worker-host>): "
-              "the join slide shows 'join link announced on stage' instead of a QR code", file=sys.stderr)
+    # same precedence as scripts/worker_values.mjs: VITE_WORKER_URL, WORKER_URL, then worker.config.json
+    worker = (os.environ.get("VITE_WORKER_URL") or os.environ.get("WORKER_URL") or WORKER_CFG["url"]).rstrip("/")
+    room = (os.environ.get("VITE_WORKER_ROOM") or WORKER_CFG["room"]).upper()
+    host = worker.split("//", 1)[-1].split("/", 1)[0].rsplit(":", 1)[0] if "[" not in worker else "[::1]"
+    if host in ("localhost", "127.0.0.1", "::1", "[::1]") or host.endswith(".localhost"):
+        # only when a localhost worker was set explicitly: a localhost join link is useless to an audience
+        print(f"build_pptx: WARNING worker URL {worker} is localhost: the join slide shows a placeholder instead "
+              "of a QR code. Unset VITE_WORKER_URL / WORKER_URL to use the public worker", file=sys.stderr)
         worker, join, qr_path = "", "", None
     else:
-        join = f"{worker}/?room=GOLD"
+        join = f"{worker}/?room={room}"
         import segno
         qr_path = Path(tempfile.mkdtemp()) / "join-qr.png"
-        segno.make(join, error="m").save(str(qr_path), scale=10, border=2)
+        segno.make(join, error="m").save(str(qr_path), scale=10, border=2, dark="#12203c", light="#ffffff")
 
     for s in slides:
         fm = s["frontmatter"] or {}
@@ -430,11 +584,10 @@ def build(slides: list[dict], figures: dict) -> Presentation:
         slide = prs.slides.add_slide(blank)
         section = layout == "section"
         bg, fg = SECTION.get(cls, (C["bg"], C["text"])) if section else (C["bg"], C["text"])
-        if cls == "cover":
-            bg = RGBColor(0x1F, 0x22, 0x26)
         slide.background.fill.solid()
         slide.background.fill.fore_color.rgb = bg
-        ctx = {"fg": fg, "section": section, "no": s["no"], "worker": worker, "qr": str(qr_path) if qr_path else None, "join": join}
+        ctx = {"fg": fg, "section": section, "no": s["no"], "worker": worker, "room": room,
+               "qr": str(qr_path) if qr_path else None, "join": join}
         blocks = parse_blocks(s["content"], figures)
         cites = [b for b in blocks if b.kind == "cite"]
         blocks = [b for b in blocks if b.kind != "cite"]
@@ -448,19 +601,28 @@ def build(slides: list[dict], figures: dict) -> Presentation:
             add_text(slide, 0, 2.7, W, 1.2, title.text if title else "", size=60, color=fg, bold=True,
                      align=PP_ALIGN.CENTER)
             add_text(slide, 1, 4.0, W - 2, 1.0, [b.text for b in body], size=22, color=fg, align=PP_ALIGN.CENTER)
+        elif cls == "speaker":
+            speaker_slide(slide, s, [title] + blocks if title else blocks)
         elif cls == "cover":
-            add_text(slide, MARGIN + 0.2, 1.3, W, 1.2, title.text if title else "", size=60, color=C["gold"], bold=True)
+            add_text(slide, MARGIN + 0.2, 1.3, 8.4, 1.2, title.text if title else "", size=60, color=C["gold"], bold=True)
             rest = [b for b in blocks if b.kind in ("h2", "p")]
             add_text(slide, MARGIN + 0.25, 2.6, 8, 1.2, [(b.text, {"size": 24 if b.kind == "h2" else 18}) for b in rest])
             img = next((b for b in blocks if b.kind == "image"), None)
             if img:
                 slide.shapes.add_picture(str(DECK / "public" / "img" / "opus.png"), Inches(MARGIN + 0.25), Inches(3.9),
-                                         Inches(8.5))
+                                         Inches(8.0))
+            if any(b.kind == "brand" for b in blocks):  # large lock-up on the right
+                logo(slide, W - 3.35, 1.25, 2.1)
+                add_text(slide, W - 4.15, 3.45, 3.7, 1.3, [("Assize Data", {"size": 26, "color": C["text"]}),
+                                                          (TAGLINE, {"size": 12, "color": C["muted"]})],
+                         align=PP_ALIGN.CENTER)
         else:
             if title:
                 add_text(slide, MARGIN, 0.3, W - 2 * MARGIN, 0.8, title.text, size=30, color=C["gold"], bold=True)
             top = 1.15
-            bottom = H - (0.65 if cites else 0.35)
+            # leave room for the citation line and the corner mark
+            mark = fm.get("brand") not in ("large", False)
+            bottom = H - (0.65 if cites else 0.5 if mark else 0.35)
             head, cols, ratio, after = split_columns(blocks)
             if head:
                 hh = sum(block_height(b, W - 2 * MARGIN, 1.0) for b in head)
@@ -470,9 +632,10 @@ def build(slides: list[dict], figures: dict) -> Presentation:
                     top = layout_flow(slide, head, MARGIN, top, W - 2 * MARGIN, hh, ctx) + 0.05
             if cols:
                 if after:
-                    bottom -= 0.55
+                    bottom -= sum(block_height(b, W - 2 * MARGIN, 1.0) for b in after) + 0.05
+                    yy = bottom + 0.05
                     for b in after:
-                        render_block(slide, b, MARGIN, bottom + 0.05, W - 2 * MARGIN, 1.0, ctx)
+                        yy += render_block(slide, b, MARGIN, yy, W - 2 * MARGIN, 1.0, ctx)
                 gap = 0.35
                 total = W - 2 * MARGIN - gap * (len(cols) - 1)
                 xs = MARGIN
@@ -480,15 +643,18 @@ def build(slides: list[dict], figures: dict) -> Presentation:
                     cw = total * ratio[min(k, 1)] / sum(ratio[: len(cols)])
                     layout_flow(slide, col, xs, top, cw, bottom - top, ctx)
                     xs += cw + gap
+        mark = not section and fm.get("brand") not in ("large", False)
         for cb in cites:
-            add_text(slide, MARGIN, H - 0.6, W - 2 * MARGIN, 0.4, cb.text, size=9,
+            add_text(slide, MARGIN, H - 0.6, W - 2 * MARGIN - (1.3 if mark else 0), 0.4, cb.text, size=9,
                      color=C["muted"] if not section else fg)
+        if mark:
+            corner_mark(slide)
         if stage:
             seg = W / len(STAGES)
             for k, (name, col) in enumerate(STAGES):
                 r = rect(slide, k * seg, H - 0.08, seg, 0.08, col)
                 if name != stage:
-                    r.fill.fore_color.brightness = -0.6 if name != "nigredo" else 0
+                    r.fill.fore_color.brightness = -0.6
         slide.notes_slide.notes_text_frame.text = (s.get("note") or "").strip()
     return prs
 
