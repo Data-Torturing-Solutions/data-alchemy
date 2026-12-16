@@ -4,10 +4,11 @@ import { buildCatalogue } from "../src/content";
 import { cookieMaxAge, roomAllowed } from "../src/index";
 import { cleanText, IP_WINDOW_MS, IP_WRITES_PER_MINUTE, median, QA_MAX, QA_PER_MINUTE, Room, ROOM_MAX_DAYS } from "../src/room";
 import wranglerConfig from "../wrangler.jsonc?raw";
-import { Admin, content, firstKey, newRoom, ORIGIN, Participant, TOKEN } from "./helpers";
+import { Admin, content, firstKey, maybeKey, newRoom, ORIGIN, Participant, TOKEN } from "./helpers";
 
 const POLL = firstKey("poll");
-const MATCH = firstKey("match");
+// the exported talk content has no match pairs any more: match-only tests run when content has them
+const MATCH = maybeKey("match");
 const ASSAY = firstKey("assay");
 
 describe("admin auth", () => {
@@ -22,6 +23,7 @@ describe("admin auth", () => {
     const ok = await admin.adminState();
     expect(ok.status).toBe(200);
     expect(ok.data.activities.length).toBeGreaterThan(0);
+    expect(ok.data.activities.every((a: any) => a.slide === null || Number.isInteger(a.slide))).toBe(true);
   });
 
   it("locks a network out after 5 wrong tokens, even for the right one; other networks are unaffected", async () => {
@@ -87,10 +89,12 @@ describe("voting rules", () => {
     const room = newRoom();
     const admin = new Admin(room);
     const p = new Participant(room);
-    await admin.action("open", { activity: MATCH });
     await admin.action("open", { activity: ASSAY });
-    expect((await p.vote(MATCH, "maybe")).status).toBe(400);
-    expect((await p.vote(MATCH, "same")).status).toBe(200);
+    if (MATCH) {
+      await admin.action("open", { activity: MATCH });
+      expect((await p.vote(MATCH, "maybe")).status).toBe(400);
+      expect((await p.vote(MATCH, "same")).status).toBe(200);
+    }
     const a = content(ASSAY);
     expect((await p.vote(ASSAY, a.max + 1)).status).toBe(400);
     expect((await p.vote(ASSAY, a.min - 1)).status).toBe(400);
@@ -189,30 +193,31 @@ describe("abuse resistance", () => {
 });
 
 describe("reveal flow", () => {
-  it("hides the truth until reveal, then shows truth + matcher probability and closes voting", async () => {
+  it.skipIf(!MATCH)("hides the truth until reveal, then shows truth + matcher probability and closes voting", async () => {
+    const MATCH_KEY = MATCH!;
     const room = newRoom();
     const admin = new Admin(room);
     const p = new Participant(room);
-    await admin.action("live", { activity: MATCH });
-    await p.vote(MATCH, "different");
+    await admin.action("live", { activity: MATCH_KEY });
+    await p.vote(MATCH_KEY, "different");
     let s = (await p.state()).data;
     expect(s.live.truth).toBeUndefined();
     expect(s.live.matcher_probability).toBeUndefined();
     expect(s.latest.match.truth).toBeUndefined();
     // admin always sees the answer
     const as = (await admin.adminState()).data;
-    expect(as.activities.find((a: any) => a.key === MATCH).truth).toBe(content(MATCH).truth);
+    expect(as.activities.find((a: any) => a.key === MATCH_KEY).truth).toBe(content(MATCH_KEY).truth);
 
-    await admin.action("reveal", { activity: MATCH });
+    await admin.action("reveal", { activity: MATCH_KEY });
     s = (await p.state()).data;
     expect(s.live.revealed).toBe(true);
     expect(s.live.status).toBe("closed");
-    expect(s.live.truth).toBe(content(MATCH).truth);
-    expect(s.live.matcher_probability).toBe(content(MATCH).matcher_probability);
+    expect(s.live.truth).toBe(content(MATCH_KEY).truth);
+    expect(s.live.matcher_probability).toBe(content(MATCH_KEY).matcher_probability);
     expect(s.live.counts.different).toBe(1);
-    expect((await p.vote(MATCH, "same")).status).toBe(409);
+    expect((await p.vote(MATCH_KEY, "same")).status).toBe(409);
 
-    await admin.action("reset", { activity: MATCH });
+    await admin.action("reset", { activity: MATCH_KEY });
     s = (await p.state()).data;
     expect(s.live.total).toBe(0);
     expect(s.live.revealed).toBe(false);
@@ -421,12 +426,15 @@ describe("expiry and helpers", () => {
     expect(median([1, 2, 3, 10])).toBe(2.5);
     expect(cleanText(" a‮ b\n\tc ")).toBe("a b c");
     const c = buildCatalogue({
-      polls: [{ id: "ok", question: "q", options: ["a", "b"] }, { id: "bad", question: "q", options: ["one"] }],
+      polls: [{ id: "ok", question: "q", options: ["a", "b"], slide: 6 }, { id: "bad", question: "q", options: ["one"] }],
       match: [{ id: "m", left: {}, right: {}, truth: "maybe" }],
-      assay: [{ id: "a", question: "q", unit: "u", official: { value: 1, url: "javascript:alert(1)" }, pipeline: { value: 2 }, min: 0, max: 10 }],
+      assay: [{ id: "a", question: "q", unit: "u", official: { value: 1, url: "javascript:alert(1)" }, pipeline: { value: 2 }, min: 0, max: 10, slide: "7" }],
     });
     expect([...c.activities.keys()]).toEqual(["poll:ok", "assay:a"]);
     expect((c.activities.get("assay:a")!.content as any).official.url).toBe("");
+    // the slide each activity is on (for the admin console); anything but a positive integer means "spare"
+    expect(c.activities.get("poll:ok")!.slide).toBe(6);
+    expect(c.activities.get("assay:a")!.slide).toBeNull();
   });
 });
 

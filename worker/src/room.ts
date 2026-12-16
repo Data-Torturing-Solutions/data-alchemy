@@ -193,7 +193,7 @@ export class Room extends DurableObject<Env> {
     const revealed = row.revealed === 1;
     const show = revealed || forceReveal;
     const total = this.count("SELECT COUNT(*) AS n FROM votes WHERE activity = ?", key);
-    const base: ActivityView = { key, kind: a.kind, id: a.content.id, status: row.status, revealed, total };
+    const base: ActivityView = { key, kind: a.kind, id: a.content.id, slide: a.slide, status: row.status, revealed, total };
     if (a.kind === "poll") {
       const c = a.content as PollContent;
       const counts = c.options.map(() => 0);

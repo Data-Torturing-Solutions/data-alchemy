@@ -57,11 +57,13 @@ function render(s) {
   $("sample-note").hidden = !s.sample;
   $("sample-note").textContent = s.sample ? `Sample content loaded. ${s.notice}` : "";
 
-  $("activities").replaceChildren(...["poll", "match", "assay"].map((kind) => h("div", { class: "group" },
+  // only the kinds this content has (the deck no longer uses the match game, so its group and screen disappear)
+  const kinds = ["poll", "match", "assay"].filter((k) => s.activities.some((a) => a.kind === k));
+  $("activities").replaceChildren(...kinds.map((kind) => h("div", { class: "group" },
     h("h3", {}, kind),
-    s.activities.filter((a) => a.kind === kind).map((a) => h("article", { class: `act${a.key === s.liveKey ? " is-live" : ""}` },
+    s.activities.filter((a) => a.kind === kind).sort((x, y) => (x.slide ?? 1e9) - (y.slide ?? 1e9)).map((a) => h("article", { class: `act${a.key === s.liveKey ? " is-live" : ""}` },
       h("p", { class: "act-title" }, title(a)),
-      h("p", { class: "muted small" }, `${a.key} · ${a.status}${a.revealed ? " · revealed" : ""} · ${a.total} votes`),
+      h("p", { class: "muted small" }, `${a.slide ? `slide ${a.slide}` : "spare: not on a slide"} · ${a.key} · ${a.status}${a.revealed ? " · revealed" : ""} · ${a.total} votes`),
       h("p", { class: "small" }, summary(a)),
       h("div", { class: "row wrap" },
         h("button", { type: "button", onclick: () => action("live", { activity: a.key }), disabled: a.key === s.liveKey }, "Go live"),
@@ -84,7 +86,7 @@ function render(s) {
     : [h("li", { class: "muted" }, "No questions yet.")]));
 
   const q = roomCode ? `?room=${encodeURIComponent(roomCode)}` : "";
-  $("screens").replaceChildren(...["join", "poll", "match", "assay", "qa"].map((w) => {
+  $("screens").replaceChildren(...["join", ...kinds, "qa"].map((w) => {
     const u = `${location.origin}/screen/${w}${q}`;
     return h("li", {}, h("a", { href: u, target: "_blank", rel: "noopener" }, u));
   }));

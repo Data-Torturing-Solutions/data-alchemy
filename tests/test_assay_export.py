@@ -60,12 +60,10 @@ def test_export_schema(built):
     assert len(d["polls"]) == 5
     for p in d["polls"]:
         assert ID.match(p["id"]) and p["question"] and 2 <= len(p["options"]) <= 8
-    assert 6 <= len(d["match"]) <= 10
-    truths = {m["truth"] for m in d["match"]}
-    assert truths == {"same", "different"}
-    for m in d["match"]:
-        assert ID.match(m["id"]) and m["left"]["text"] and m["right"]["text"] and m["explanation"]
-        assert 0.0 <= m["matcher_probability"] <= 1.0
+    assert d["match"] == []  # the talk no longer plays the match game
+    # each activity says which deck slide shows it (admin console); the rest are spares
+    slides = {f"{k}:{x['id']}": x["slide"] for k, key in (("poll", "polls"), ("assay", "assay")) for x in d[key]}
+    assert slides["poll:messy-format"] and slides["assay:a2"] and slides["assay:a1"] is None
     assert len(d["assay"]) == 2
     for a in d["assay"]:
         assert ID.match(a["id"]) and a["unit"] and a["official"]["url"].startswith("https://")
@@ -102,3 +100,11 @@ def test_export_does_not_rewrite_when_only_timestamp_would_change(built, tmp_pat
     first = out.read_bytes()
     assert export_worker_content.run(built, ["--out", str(out)]) == 0
     assert out.read_bytes() == first
+
+
+def test_deck_slides_counts_like_slidev():
+    """Headmatter is slide 1; an empty `---`/`---` frontmatter is not a slide; `---` inside code fences is ignored."""
+    from alchemy.export_worker_content import deck_slides
+    md = "\n".join(["---", "theme: x", "---", "# one", "---", "layout: a", "---", "# two", "```", "---", "```",
+                     "---", "---", "# three", '<PollFallback id="p" />', "---", "# four", '<AssayFallback id="a" />'])
+    assert deck_slides(md) == {"poll:p": 3, "assay:a": 4}

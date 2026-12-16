@@ -31,7 +31,8 @@ export interface Catalogue {
   area: string;
   notice: string;
   /** key is "<kind>:<id>" */
-  activities: Map<string, { kind: Kind; key: string; content: PollContent | MatchContent | AssayContent }>;
+  /** slide: the deck slide that shows it (from the export), null for spares */
+  activities: Map<string, { kind: Kind; key: string; slide: number | null; content: PollContent | MatchContent | AssayContent }>;
 }
 
 const str = (v: unknown, fallback = ""): string => (typeof v === "string" ? v : v == null ? fallback : String(v));
@@ -42,14 +43,16 @@ const ID = /^[A-Za-z0-9_.-]{1,64}$/;
 export function buildCatalogue(input: unknown): Catalogue {
   const r = (input ?? {}) as Record<string, unknown>;
   const activities: Catalogue["activities"] = new Map();
-  const add = (kind: Kind, content: PollContent | MatchContent | AssayContent) => {
+  const add = (kind: Kind, content: PollContent | MatchContent | AssayContent, raw?: { slide?: unknown }) => {
     if (!ID.test(content.id)) return;
     const key = `${kind}:${content.id}`;
-    if (!activities.has(key)) activities.set(key, { kind, key, content });
+    const s = num(raw?.slide);
+    const slide = s != null && Number.isInteger(s) && s > 0 ? s : null;
+    if (!activities.has(key)) activities.set(key, { kind, key, slide, content });
   };
   for (const p of Array.isArray(r.polls) ? r.polls : []) {
     const options = Array.isArray(p?.options) ? p.options.map((o: unknown) => str(o)).filter(Boolean).slice(0, 8) : [];
-    if (options.length >= 2) add("poll", { id: str(p.id), question: str(p.question), options });
+    if (options.length >= 2) add("poll", { id: str(p.id), question: str(p.question), options }, p);
   }
   for (const m of Array.isArray(r.match) ? r.match : []) {
     if (m?.truth !== "same" && m?.truth !== "different") continue;
@@ -61,7 +64,7 @@ export function buildCatalogue(input: unknown): Catalogue {
       truth: m.truth,
       matcher_probability: prob == null ? null : Math.min(1, Math.max(0, prob)),
       explanation: str(m.explanation),
-    });
+    }, m);
   }
   for (const a of Array.isArray(r.assay) ? r.assay : []) {
     const min = num(a?.min);
@@ -75,7 +78,7 @@ export function buildCatalogue(input: unknown): Catalogue {
       pipeline: { value: num(a.pipeline?.value), note: str(a.pipeline?.note) },
       min,
       max,
-    });
+    }, a);
   }
   return {
     version: num(r.version) ?? 1,

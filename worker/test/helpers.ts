@@ -13,8 +13,14 @@ export function newRoom(): string {
 
 /** First activity key of a kind in the bundled content (works for the sample and for pipeline output). */
 export function firstKey(kind: "poll" | "match" | "assay"): string {
+  const key = maybeKey(kind);
+  if (!key) throw new Error(`content has no ${kind} activity`);
+  return key;
+}
+/** Like firstKey, but null when the content has none (the exported talk content has no match pairs). */
+export function maybeKey(kind: "poll" | "match" | "assay"): string | null {
   for (const [key, a] of catalogue.activities) if (a.kind === kind) return key;
-  throw new Error(`content has no ${kind} activity`);
+  return null;
 }
 export function content(key: string) {
   return catalogue.activities.get(key)!.content as any;
