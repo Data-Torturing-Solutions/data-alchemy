@@ -197,7 +197,7 @@ The talk's worker lives at **<https://devdottalk.assizedata.co.uk>**, a Workers
 ```sh
 cd worker
 npx wrangler login                       # opens a browser once; log in to the account that holds assizedata.co.uk
-npx wrangler secret put ADMIN_TOKEN      # paste a long random string, e.g. from: openssl rand -hex 24
+npx wrangler secret put ADMIN_TOKEN      # the presenter PIN: 6 random digits (5 wrong tries per network locks it out for 15 min)
 npx wrangler deploy                      # or: make worker-deploy
 curl -s https://devdottalk.assizedata.co.uk/api/health    # {"ok":true}
 ```
@@ -207,7 +207,8 @@ curl -s https://devdottalk.assizedata.co.uk/api/health    # {"ok":true}
   for `devdottalk` by hand first: an existing CNAME with that name blocks the custom domain (delete it, then deploy).
   The first certificate can take a few minutes; until then, test on
   `https://data-alchemy-audience.<your-subdomain>.workers.dev`.
-- `ADMIN_TOKEN` is a secret, not a `var`, so it is never in the repo. Without it `/admin` answers 503.
+- `ADMIN_TOKEN` is a secret, not a `var`, so it is never in the repo. Without it `/admin` answers 503. It is a 6-digit
+  PIN, so `src/guard.ts` shuts a network out of `/api/admin` for 15 minutes after 5 wrong PINs (only wrong ones count).
 - Before the talk, set `ROOM_CODES` (e.g. `"GOLD,REHEARSAL"`) in `vars` so strangers cannot create rooms.
 - The join screen and QR code use the host the screen was loaded from, so
   `https://devdottalk.assizedata.co.uk/screen/join?room=GOLD` shows and encodes

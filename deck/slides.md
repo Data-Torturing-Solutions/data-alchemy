@@ -680,7 +680,7 @@ Postcodes are validated, never guessed: invalid ones keep the raw value and a `p
 
 Names: normalise case, drop the legal form, drop punctuation and ampersands, fold curly quotes. After that, the pairs from the lead slide are equal strings. But note: normalisation alone doesn't link them, it just makes the comparison fair. Linking is the next stage.
 
-Addresses: fold county typos, map HANTS to HAMPSHIRE, null the SELECT placeholder, and parse postcodes into area, district and sector, which we'll use for blocking in Citrinitas.
+Addresses: fold county typos, map HANTS to HAMPSHIRE, null the SELECT placeholder, and parse postcodes into area, district and sector, which Citrinitas uses to pick the pairs worth comparing.
 
 Rule I stick to: never guess. An invalid postcode keeps its raw value and gets a reason column.
 -->
@@ -755,120 +755,82 @@ layout: two-cols-header
 stage: citrinitas
 ---
 
-# Step 1: block, don't join
+# Same business, different names: score only the likely pairs
 
 ::left::
 
-### why not join on name and address?
+### 1. only compare likely pairs
 
-- no shared ID; Albedo makes names comparable, not equal
-- one building is written %{spellings} ways
-- a company's registered office is often its accountant, not the café
+Every food business against every company: **%{all_pairs}** pairs.
 
-### compare every pair instead?
-
-%{rows_fsa_establishments} x %{rows_ch_companies} = **%{all_pairs}** pairs.
-
-::right::
-
-```python
-# src/alchemy/citrinitas/link.py
-blocking_rules_to_generate_predictions=[
-    block_on("postcode"),
-    block_on("name"),
-    block_on("postcode_sector", "first_token"),
-]
-```
-
-Only pairs that share a postcode, **or** a normalised name, **or** a postcode sector and first word are scored:
+Score only pairs that share a postcode, a name, or a postcode sector and first word:
 
 <div class="big">%{scored_pairs}</div>
-<p>candidate pairs, about 1 in %{pairs_ratio} of all pairs, scored in %{link_seconds}</p>
-
-<!--
-[17:15, 60 s] Why not just join? There's no shared ID, the names differ, and the addresses, as you've seen, come in hundreds of spellings. And the registered office is often the accountant, not the café.
-
-Comparing every pair would be %{all_pairs} comparisons. Blocking says: only compare records that share something cheap. Same postcode, or same normalised name, or same postcode sector and first word. That's %{scored_pairs} candidate pairs. The art is choosing blocking rules that don't throw away true matches: name-only blocking is there because of the accountant problem.
--->
-
----
-layout: two-cols-header
-stage: citrinitas
----
-
-# Step 2: score each pair (Fellegi-Sunter, with Splink)
-
-::left::
-
-For each comparison, how likely is this agreement among **true matches** (m) vs **random pairs** (u)?
-
-| comparison level | m | u | weight log2(m/u) |
-|---|---:|---:|---:|
-| exact normalised name | %{m_name_exact} | %{u_name_exact} | %{w_name_exact} |
-| exact postcode | %{m_pc_exact} | %{u_pc_exact} | %{w_pc_exact} |
-
-Weights add up across name, postcode and house number; the total becomes a match probability.
+<p>pairs to score, about 1 in %{pairs_ratio}</p>
 
 ::right::
 
-- **u** is estimated from the data: random pairs sampled from the two tables
-- **m** was set by judgement: EM gave poor parameters on this data (documented, not hidden)
-- name levels: exact, equal ignoring spaces, all tokens contained, edit similarity >= 0.85, token Jaccard >= 0.5
-- postcode levels: exact, sector, district
-- term-frequency adjustment on postcode: sharing %{office1_pc} with %{office1_n} companies means far less than sharing a quiet postcode
+### 2. add up the evidence
 
-<div class="cite">Parameters from data/silver/_citrinitas.json. Splink (MIT) on DuckDB.</div>
+| the pair agrees on | evidence (bits) |
+|---|---:|
+| exact name | %{w_name_exact} |
+| exact postcode | %{w_pc_exact} |
+| a postcode %{office1_n} companies share | much less |
+
+Splink adds up the evidence from name, postcode and house number and turns the total into a probability that the two records are the same business.
+
+<div class="cite">src/alchemy/citrinitas/link.py; parameters in data/silver/_citrinitas.json. Splink (MIT) on DuckDB.</div>
 
 <!--
-[18:15, 75 s] Scoring. The classic Fellegi-Sunter model, via Splink running on DuckDB.
+[17:15, 90 s] No shared ID, names that differ, an address written %{spellings} ways. So how do you find the same business?
 
-For each comparison level, m is the probability of that agreement if the pair is a true match, u if it's a random pair. An exact name match is very rare among random pairs, so it carries a big weight, about %{w_name_exact} bits. A shared postcode, about %{w_pc_exact}.
+First, don't compare everything. Every food business against every company is %{all_pairs} pairs. Instead, only score pairs that share something cheap: a postcode, a normalised name, or a postcode sector and first word. That's %{scored_pairs} pairs. The name-only rule is there because a company's registered office is often its accountant, not the café.
 
-Honesty point: u came from the data. m I set by judgement because the unsupervised EM estimate was poor on this data. That's written down in the code and the report. Don't hide parameter choices.
+Second, score each pair by adding up evidence. An exact name match almost never happens by chance, so it's worth about %{w_name_exact} bits. A shared postcode about %{w_pc_exact}. But sharing %{office1_pc} with %{office1_n} companies is worth much less: Splink's term-frequency adjustment. The total becomes a probability.
+
+If asked: this is the Fellegi-Sunter model. The "random pair" rates come from the data; the "true match" rates I set by judgement, because the unsupervised estimate was poor on this data. It's written down in the code.
 -->
 
 ---
 stage: citrinitas
 ---
 
-# Step 3: pick a threshold, then measure it
+# Pick a threshold, then check it
 
 <div class="da-cols">
 <div>
 
-### holdout labels (%{holdout_labelled_pairs} pairs, never used for tuning)
+### checked on %{holdout_labelled_pairs} pairs I labelled and never tuned on
 
-| threshold | precision | recall | found | re-weighted recall |
-|---:|---:|---:|---:|---:|
-| 0.1 | %{sweep_01_p} | %{sweep_01_r} | %{sweep_01_tp} of %{holdout_pos} | %{sweep_01_wr} |
-| 0.3 | %{sweep_03_p} | %{sweep_03_r} | %{sweep_03_tp} of %{holdout_pos} | %{sweep_03_wr} |
-| **0.5** | **%{sweep_05_p}** | **%{sweep_05_r}** | %{sweep_05_tp} of %{holdout_pos} | **%{sweep_05_wr}** |
-| 0.9 | %{sweep_09_p} | %{sweep_09_r} | %{sweep_09_tp} of %{holdout_pos} | %{sweep_09_wr} |
+| threshold | precision | recall |
+|---:|---:|---:|
+| 0.1 | %{sweep_01_p} | %{sweep_01_r} |
+| **0.5** | **%{sweep_05_p}** | **%{sweep_05_r}** |
+| 0.9 | %{sweep_09_p} | %{sweep_09_r} |
 
-We ship **%{threshold}**: **%{links}** links, %{companies_linked} companies, %{ambiguous} ties left unlinked. A precision-first choice: a wrong link puts one company's hygiene ratings on another.
+Precision: of the links we make, how many are right. Recall: of the true links, how many we find.
 
 </div>
 <div>
 
-### read it honestly
+### we ship %{threshold}
 
-- the labels came from the candidate table, weighted towards high scores: %{labels_hi} of %{labels_all} same/different labels have p &ge; 0.5, but only %{cand_pairs_hi} of %{cand_pairs} candidates do
-- re-weighted by score band, recall is about **%{w_recall}**, not %{holdout_recall}
-- precision %{holdout_precision} on %{holdout_pred_pos} predicted links; plus %{holdout_pred_unsure} accepted link I couldn't call (%{holdout_precision_low} if it's wrong)
-- true links that blocking never proposed aren't measured at all
-- I labelled the pairs myself; dev set: precision %{dev_precision}, recall %{dev_recall}
+**%{links}** links to %{companies_linked} companies. A wrong link puts one company's hygiene ratings on another, so precision comes first, and we pay for it in recall.
+
+### the honest caveat
+
+My labelled pairs lean towards high scores. Weighted to the real mix of candidates, recall is nearer **%{w_recall}**. And true pairs that step 1 never proposed can't be counted at all.
 
 </div>
 </div>
 
 <!--
-[19:30, 60 s] The threshold is a product decision, not a technical one. Here's the sweep on the holdout labels, which I didn't look at while tuning.
+[18:45, 75 s] The threshold is a product decision, not a technical one. Here are three on pairs I labelled by hand and kept out of tuning.
 
-At 0.1 the holdout gives precision %{sweep_01_p}, recall %{sweep_01_r}. At 0.5, precision %{sweep_05_p}, recall %{sweep_05_r}. So 0.5 costs real recall: I ship it anyway because a false link is worse for this use than a missing one. That's a choice, and the table shows its price.
+At 0.1, precision and recall are both %{sweep_01_r}. At 0.5, precision %{sweep_05_p}, recall %{sweep_05_r}. I ship 0.5 because a wrong link is worse for this use than a missing one. That's a choice, and the table shows its price.
 
-Then be honest about the sample. I drew the labels from the candidate table and leaned towards high scores, so plain recall flatters the matcher. Weighting each score band by how many candidates are in it gives about %{w_recall}: roughly %{w_found} of an estimated %{w_true_pairs} true pairs. And links that blocking never proposed can't show up in either number.
-
-Precision %{holdout_precision} on %{holdout_pred_pos} predicted links is not proof of perfection. One more accepted link I marked "unsure"; count it as wrong and it's %{holdout_precision_low}.
+Then be honest about the sample. I drew the labels from the candidates and leaned towards high scores, so plain recall flatters the matcher. Weighted to the real mix it's about %{w_recall}. And anything blocking never proposed is invisible to both numbers.
 -->
 
 ---
@@ -884,7 +846,7 @@ stage: rubedo
 Model it for analysis: Parquet, Iceberg, DuckDB and dbt. On one laptop.
 
 <!--
-[20:30, 15 s] Rubedo, the reddening. The stone is nearly made. For us: modelled, tested, versioned tables.
+[20:00, 15 s] Rubedo, the reddening. The stone is nearly made. For us: modelled, tested, versioned tables.
 -->
 
 ---
@@ -940,7 +902,7 @@ uv run dbt build --profiles-dir . \
 ```
 
 <!--
-[20:45, 45 s] Aside three: dbt. A model is just a select statement in a file. ref() says which model it reads from, and from those refs dbt builds the dependency graph and the run order.
+[20:15, 45 s] Aside three: dbt. A model is just a select statement in a file. ref() says which model it reads from, and from those refs dbt builds the dependency graph and the run order.
 
 Tests sit in YAML beside the model: this mart's company number must be unique and not null.
 
@@ -977,7 +939,7 @@ flowchart LR
 <p class="small">silver Parquet &rarr; <code>stg_*</code> views &rarr; <code>int_*</code> &rarr; gold marts (cylinders; also written to Iceberg). Tests: <code>unique</code>, <code>not_null</code>, custom <code>valid_uk_postcode</code>, <code>value_between</code>, <code>unique_combination</code>; last build <strong>%{dbt_status}</strong>.</p>
 
 <!--
-[21:30, 60 s] dbt-duckdb. Staging views over the silver Parquet, an intermediate model for the links, marts at the end. %{dbt_models} models and %{dbt_tests} tests, all passing in the last build.
+[21:00, 60 s] dbt-duckdb. Staging views over the silver Parquet, an intermediate model for the links, marts at the end. %{dbt_models} models and %{dbt_tests} tests, all passing in the last build.
 
 The new mart is mart_registered_offices: one row per postcode, how many companies use it and how many ways its first line is written. The long-tail slide in the assay comes straight from it, and a test checks it adds back up to the silver table.
 
@@ -1032,7 +994,7 @@ for s in t.snapshots():
 ```
 
 <!--
-[22:30, 45 s] Last aside: Iceberg. A table format, not a database. The data is plain Parquet. Next to it, metadata: a JSON file per commit and Avro manifests saying which Parquet files make up each snapshot. A catalog, here a SQLite file, points at the current metadata file. A commit writes new files and then swaps that one pointer, which is why it's atomic.
+[22:00, 45 s] Last aside: Iceberg. A table format, not a database. The data is plain Parquet. Next to it, metadata: a JSON file per commit and Avro manifests saying which Parquet files make up each snapshot. A catalog, here a SQLite file, points at the current metadata file. A commit writes new files and then swaps that one pointer, which is why it's atomic.
 
 That gives us history: every pipeline run is a snapshot we can read back. And because it's an open spec, DuckDB, Spark, Trino and Athena can all read the same table.
 
@@ -1075,7 +1037,7 @@ from iceberg_scan(
 <LiveDemo cmd='make explore SQL="select * from mart_registered_offices limit 5"' rec="explore" />
 
 <!--
-[23:15, 90 s] Gold marts are also written as Apache Iceberg tables: Parquet files plus metadata, with a SQLite catalog. No server.
+[22:45, 90 s] Gold marts are also written as Apache Iceberg tables: Parquet files plus metadata, with a SQLite catalog. No server.
 
 Every run is a snapshot, tagged with the matcher threshold that produced it. Here I ran the matcher at %{tt1_threshold}, then at %{tt2_threshold}, then at %{tt1_threshold} again: %{tt1_rows}, %{tt2_rows}, %{tt3_rows} companies with food hygiene ratings. Iceberg keeps every version, and DuckDB can read any of them.
 
@@ -1097,7 +1059,7 @@ stage: assay
 Is it gold? Test the numbers against what the publishers say.
 
 <!--
-[24:45, 15 s] The assay. Alchemists famously skipped this step. Assayers were the people who tested whether the gold was gold.
+[24:15, 15 s] The assay. Alchemists famously skipped this step. Assayers were the people who tested whether the gold was gold.
 -->
 
 ---
@@ -1133,7 +1095,7 @@ stage: assay
 <div class="cite">gold: mart_registered_offices (dbt). Companies House BasicCompanyData %{ch_product_date}. OGL v3.0.</div>
 
 <!--
-[25:00, 75 s] Before the checks, the shape of the data, because it changes what "correct" means.
+[24:30, 75 s] Before the checks, the shape of the data, because it changes what "correct" means.
 
 %{ch_valid} companies with a valid postcode sit at %{offices_n} postcodes. The top five are office buildings: %{office1_n} companies at one, %{office2_n} at the next. %{offices_100} postcodes with a hundred or more companies hold %{offices_100_share} of everything. Then the long tail: %{offices_single} postcodes hold exactly one company, and the median holds %{offices_median}.
 
@@ -1178,7 +1140,7 @@ stage: assay
 <LiveDemo cmd="make assay" rec="assay" note="writes reports/assay.md; exit 0 = no error check failed" />
 
 <!--
-[26:15, 90 s] The assay report. Error-severity checks fail the build; warnings are flagged but don't.
+[25:45, 90 s] The assay report. Error-severity checks fail the build; warnings are flagged but don't.
 
 First, reconcile with the publishers' own numbers. The FSA API told us how many establishments each council's file holds: silver has exactly that many. The Companies House filter counted the rows it kept: silver has exactly that many companies. And our new mart adds back up to silver, so the long tail you just saw doesn't lose or double count anything.
 
@@ -1221,7 +1183,7 @@ It passes the %{min_recall} bar, but %{holdout_fn} of %{holdout_pos} true links 
 </div>
 
 <!--
-[27:45, 60 s] What to do when the assay fails. This is the slide I'd like you to photograph.
+[27:15, 60 s] What to do when the assay fails. This is the slide I'd like you to photograph.
 
 PRESENTER: Go live poll:assay-fails while I talk. "Your link recall drops below the bar you set."
 
@@ -1266,7 +1228,7 @@ Reconcile with the publisher's own counts, check your tables add up, set toleran
 </div>
 
 <!--
-[28:45, 60 s] Four things to take home.
+[28:15, 60 s] Four things to take home.
 
 Get the data the cheapest honest way: bulk first, an API to check it, scraping last, and keep the raw files so you can replay. Match with a model you can explain, and don't trust address text. Run it on open formats on the hardware you have. And always assay: reconcile with the publisher, and look at the tail as well as the head.
 -->
@@ -1303,7 +1265,7 @@ Ask on your phone at <strong class="gold">%{worker_join_display}</strong> (same 
 </WorkerScreen>
 
 <!--
-[29:45, Q&A, about 2 min] Thank you. The repo has the code, the committed snapshot and this deck, and the make targets replay everything you saw.
+[29:15, Q&A, about 2 min] Thank you. The repo has the code, the committed snapshot and this deck, and the make targets replay everything you saw.
 
 PRESENTER: /screen/qa shows the top questions by upvotes. Take them from the top. Mark answered in /admin.
 

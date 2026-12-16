@@ -11,6 +11,7 @@ interface __BaseEnv_Env {
 	IP_WRITES_PER_MINUTE: string;
 	ADMIN_TOKEN: string;
 	ROOMS: DurableObjectNamespace<import("./src/index").Room>;
+	ADMIN_GUARD: DurableObjectNamespace<import("./src/index").AdminGuard>;
 }
 declare namespace Cloudflare {
 	interface GlobalProps {

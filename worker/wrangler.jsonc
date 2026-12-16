@@ -24,9 +24,15 @@
     "run_worker_first": ["/api/*", "/screen/*", "/screen", "/privacy", "/privacy/", "/privacy.html"]
   },
   "durable_objects": {
-    "bindings": [{ "name": "ROOMS", "class_name": "Room" }]
+    "bindings": [
+      { "name": "ROOMS", "class_name": "Room" },
+      { "name": "ADMIN_GUARD", "class_name": "AdminGuard" }
+    ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Room"] },
+    { "tag": "v2", "new_sqlite_classes": ["AdminGuard"] }
+  ],
   "vars": {
     // room used when no ?room= is given (the code on the join slide)
     "DEFAULT_ROOM": "GOLD",

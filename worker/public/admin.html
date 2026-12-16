@@ -18,7 +18,7 @@
   <main>
     <form id="login" class="card row wrap">
       <label for="room">Room</label><input id="room" autocomplete="off" pattern="[A-Za-z0-9-]{3,24}" placeholder="GOLD" size="10">
-      <label for="token">Admin token</label><input id="token" type="password" autocomplete="current-password" size="24">
+      <label for="token">Admin PIN</label><input id="token" type="password" inputmode="numeric" autocomplete="current-password" size="24">
       <button type="submit">Connect</button>
       <p id="login-msg" class="msg" role="status" aria-live="polite"></p>
     </form>

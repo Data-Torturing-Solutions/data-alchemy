@@ -82,11 +82,12 @@
           <dt>What</dt><dd>When you vote, ask, upvote or remove an upvote, the address your phone connects from is passed
             to the room's server and turned into a one-way hash using a random key that exists only in the server's
             memory. Other requests (loading the page or results) do not pass it on. We count how many of these actions came from
-            that hash in the last minute.</dd>
-          <dt>Why</dt><dd>To stop one script or person flooding a vote. The limit is generous, because a whole venue often
+            that hash in the last minute. If someone types a wrong presenter PIN on the admin page, that address is
+            hashed the same way (by a separate server) to count wrong PINs.</dd>
+          <dt>Why</dt><dd>To stop one script or person flooding a vote, or guessing the presenter PIN. The limit is generous, because a whole venue often
             shares one wifi address.</dd>
           <dt>How long</dt><dd>Held in memory only, never written to storage or logs, and forgotten within about two
-            minutes of the last action. The random key is never stored either.</dd>
+            minutes of the last action (15 minutes after a first wrong presenter PIN). The random key is never stored either.</dd>
         </dl>
 
         <h4>What we don't collect</h4>

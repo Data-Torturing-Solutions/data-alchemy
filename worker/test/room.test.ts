@@ -4,7 +4,7 @@ import { buildCatalogue } from "../src/content";
 import { cookieMaxAge, roomAllowed } from "../src/index";
 import { cleanText, IP_WINDOW_MS, IP_WRITES_PER_MINUTE, median, QA_MAX, QA_PER_MINUTE, Room, ROOM_MAX_DAYS } from "../src/room";
 import wranglerConfig from "../wrangler.jsonc?raw";
-import { Admin, content, firstKey, newRoom, ORIGIN, Participant } from "./helpers";
+import { Admin, content, firstKey, newRoom, ORIGIN, Participant, TOKEN } from "./helpers";
 
 const POLL = firstKey("poll");
 const MATCH = firstKey("match");
@@ -22,6 +22,23 @@ describe("admin auth", () => {
     const ok = await admin.adminState();
     expect(ok.status).toBe(200);
     expect(ok.data.activities.length).toBeGreaterThan(0);
+  });
+
+  it("locks a network out after 5 wrong tokens, even for the right one; other networks are unaffected", async () => {
+    const room = newRoom();
+    const from = (ip: string, token: string) =>
+      new Admin(room, token).req("/api/admin/state", { headers: { Authorization: `Bearer ${token}`, "CF-Connecting-IP": ip } });
+    const ip = `198.51.100.${Math.floor(Math.random() * 250) + 1}`;
+    for (let i = 0; i < 5; i++) expect((await from(ip, `00000${i}`)).status).toBe(401);
+    const locked = await from(ip, TOKEN);
+    expect(locked.status).toBe(429);
+    expect(Number(locked.headers.get("Retry-After"))).toBeGreaterThan(800);
+    expect((await from("203.0.113.7", TOKEN)).status).toBe(200);
+    // a request with no token at all is not a guess and is not counted
+    for (let i = 0; i < 6; i++) {
+      expect((await new Participant(room).req("/api/admin/state", { headers: { "CF-Connecting-IP": "203.0.113.8" } })).status).toBe(401);
+    }
+    expect((await from("203.0.113.8", TOKEN)).status).toBe(200);
   });
 
   it("audience cannot reach admin actions by posting to the DO paths", async () => {

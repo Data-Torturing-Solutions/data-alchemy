@@ -32,7 +32,7 @@ async function load() {
     render(s);
     return true;
   } catch (e) {
-    $("login-msg").textContent = e.status === 401 ? "Wrong token." : e.status === 503 ? "ADMIN_TOKEN secret is not set on the worker." : `Could not connect: ${e.error}`;
+    $("login-msg").textContent = e.status === 401 ? "Wrong PIN." : e.status === 429 ? `Too many wrong PINs from this network: ${e.error}` : e.status === 503 ? "ADMIN_TOKEN secret is not set on the worker." : `Could not connect: ${e.error}`;
     return false;
   }
 }

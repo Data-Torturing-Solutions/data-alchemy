@@ -115,7 +115,7 @@ For the talk it is hosted at **https://devdottalk.assizedata.co.uk** (join link
 
 ## Deck
 
-[deck/](deck/) is a Slidev deck with 35 slides and speaker notes on every slide, in Assize Data branding (navy and
+[deck/](deck/) is a Slidev deck with 34 slides and speaker notes on every slide, in Assize Data branding (navy and
 gold from the Assize tangram logo, font Jost bundled from npm so it renders offline; slide 2 introduces the
 speaker). Every pipeline-derived number on a
 slide (counts, rates, precision/recall, run ids, the thresholds of the time-travel runs) is a `%{key}` token filled

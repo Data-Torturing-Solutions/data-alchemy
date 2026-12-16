@@ -3,6 +3,7 @@ import { hashPid, json, problem } from "./http";
 import { qrSvg } from "./qr";
 
 export { Room } from "./room";
+export { AdminGuard } from "./guard";
 
 export const ROOM_RE = /^[A-Z0-9-]{3,24}$/;
 export const WIDGETS = ["poll", "match", "assay", "qa", "join"] as const;
@@ -141,9 +142,17 @@ export default {
     if (request.method === "POST" && AUDIENCE_WRITES.has(path)) headers.set("x-ip", request.headers.get("CF-Connecting-IP") ?? "unknown");
 
     if (path.startsWith("/api/admin")) {
+      // the PIN is short: wrong tokens are counted per network and that network is shut out for a while
+      const guard = env.ADMIN_GUARD.get(env.ADMIN_GUARD.idFromName("admin-guard"));
+      const ip = request.headers.get("CF-Connecting-IP") ?? "unknown";
+      const wait = await guard.blockedFor(ip);
+      if (wait > 0) return problem(429, `too many wrong admin tokens from this network: try again in ${Math.ceil(wait / 60)} min`, { "Retry-After": String(wait) });
       const ok = await isAdmin(request, env);
       if (ok === "disabled") return problem(503, "admin is disabled: set the ADMIN_TOKEN secret");
-      if (!ok) return problem(401, "admin token required", { "WWW-Authenticate": "Bearer" });
+      if (!ok) {
+        if (request.headers.has("Authorization")) await guard.failed(ip);
+        return problem(401, "admin token required", { "WWW-Authenticate": "Bearer" });
+      }
       headers.set("x-admin", "1");
     }
 
