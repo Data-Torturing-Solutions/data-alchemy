@@ -1,6 +1,6 @@
 import { env, runDurableObjectAlarm, runInDurableObject, SELF } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
-import { buildCatalogue } from "../src/content";
+import { buildCatalogue, catalogue } from "../src/content";
 import { cookieMaxAge, roomAllowed } from "../src/index";
 import { cleanText, IP_WINDOW_MS, IP_WRITES_PER_MINUTE, median, QA_MAX, QA_PER_MINUTE, Room, ROOM_MAX_DAYS } from "../src/room";
 import wranglerConfig from "../wrangler.jsonc?raw";
@@ -189,6 +189,18 @@ describe("abuse resistance", () => {
     expect(roomAllowed("GOLD", { ...base, ROOM_CODES: "REHEARSAL" } as Env)).toBe(true);
     expect(roomAllowed("REHEARSAL", { ...base, ROOM_CODES: "rehearsal, other" } as Env)).toBe(true);
     expect(roomAllowed("JUNK1", { ...base, ROOM_CODES: "REHEARSAL" } as Env)).toBe(false);
+  });
+});
+
+describe("screens before anything goes live", () => {
+  it("show the activity the deck puts on a slide, not a spare listed first", async () => {
+    const onSlide = (kind: string) => [...catalogue.activities.values()]
+      .filter((a) => a.kind === kind && a.slide != null).sort((x, y) => x.slide! - y.slide!)[0]?.key;
+    const s = (await new Participant(newRoom()).state()).data;
+    for (const kind of ["poll", "assay"]) {
+      const want = onSlide(kind);
+      if (want) expect(s.latest[kind].key).toBe(want);
+    }
   });
 });
 

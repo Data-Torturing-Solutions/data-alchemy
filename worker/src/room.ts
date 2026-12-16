@@ -244,8 +244,16 @@ export class Room extends DurableObject<Env> {
   private latestKey(kind: Kind): string | null {
     const k = this.getMeta(`latest:${kind}`);
     if (k && this.catalogue.activities.has(k)) return k;
-    for (const key of this.catalogue.activities.keys()) if (key.startsWith(`${kind}:`)) return key; // first of its kind
-    return null;
+    // nothing of this kind shown yet: the one the deck puts on a slide (earliest slide), else the first of its kind,
+    // so a slide's embedded screen shows its own question before it goes live, not a spare
+    let best: { key: string; slide: number } | null = null;
+    let first: string | null = null;
+    for (const a of this.catalogue.activities.values()) {
+      if (a.kind !== kind) continue;
+      first ??= a.key;
+      if (a.slide != null && (!best || a.slide < best.slide)) best = { key: a.key, slide: a.slide };
+    }
+    return best?.key ?? first;
   }
 
   publicState(): PublicState {
