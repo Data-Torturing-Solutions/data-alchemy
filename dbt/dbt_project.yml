@@ -4,17 +4,11 @@ config-version: 2
 profile: alchemy
 
 model-paths: ["models"]
-seed-paths: ["seeds"]
 test-paths: ["tests"]
 macro-paths: ["macros"]
 
 flags:
   send_anonymous_usage_stats: false
-
-vars:
-  # the area the assay compares (police force area code + name as ONS writes it)
-  pfa_code: "E23000039"
-  pfa_key: "dorset"
 
 models:
   alchemy:
@@ -27,6 +21,3 @@ models:
     marts:
       +materialized: table
 
-seeds:
-  alchemy:
-    +schema: ref

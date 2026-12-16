@@ -2,8 +2,8 @@
 theme: default
 title: "Data Alchemy: Turning Lead into Gold"
 info: |
-  30-minute talk by Rose Traviss. Open UK data (police.uk, Companies House, FSA food hygiene ratings,
-  ONS and Ministry of Justice statistics) turned into clean, deduplicated, tested tables on one laptop.
+  30-minute talk by Rose Traviss. Open UK data (Companies House and FSA food hygiene ratings) turned
+  into clean, linked, tested tables on one laptop.
   Every figure in this deck comes from the pipeline in this repository (deck/figures.json).
 author: Rose Traviss
 colorSchema: dark
@@ -84,21 +84,17 @@ Why this talk: building on primary sources means the raw material always arrives
 -->
 
 ---
-layout: two-cols-header
 ---
 
 # Join in: get your phone out
 
-Four times in this talk you can vote: a poll, a match-or-not game, a guess at an official statistic, and Q&A.
+Three ways to join in: a poll, a guess, and Q&A.
 
-::left::
-
+<WorkerScreen widget="join" height="400px">
+<div class="join-fallback">
 <JoinQR :size="230" />
-
-::right::
-
-<WorkerScreen widget="join" height="300px">
-No login, no name, no email. An anonymous cookie, one vote per activity, and the room is deleted 7 days after the talk.
+<p>No login, no name, no email. An anonymous cookie, one vote per activity, and the room is deleted 7 days after the talk.</p>
+</div>
 </WorkerScreen>
 
 <!--
@@ -116,23 +112,20 @@ stage: nigredo
 
 # The lead: what public data really looks like
 
-Dorset, four publishers, five sources. All of it is free, all of it is useful, and none of it agrees on anything.
+Dorset, two publishers. All of it is free, all of it is useful, and none of it agrees on anything.
 
 ::left::
 
-### police.uk street-level crime (raw JSON)
+### Companies House bulk CSV
 
-```json
-{ "category": "anti-social-behaviour",
-  "location": { "latitude": "50.717056",
-    "street": { "id": 1994473,
-                "name": "On or near Parking Area" } },
-  "persistent_id": "",
-  "id": 130034369, "month": "2025-07" }
-```
+- %{ch_scanned} companies in %{ch_parts} zip files; %{ch_kept} have a DT or BH registered office
+- header names with leading spaces: `" CompanyNumber"`
+- dates as `21/11/2003`; SIC codes as `"56101 - Licensed restaurants"`
+- the address is five free-text fields that nobody checks
 
-- %{police_asb_all} anti-social behaviour rows: not crimes, no `persistent_id`
-- latitude is a string, `id` is a number, month is `YYYY-MM`
+### FSA hygiene `RatingValue`
+
+`5` &times; %{fsa_rating_5} &middot; `Exempt` &times; %{fsa_rating_exempt} &middot; `AwaitingInspection` &times; %{fsa_rating_awaitinginspection} &middot; no postcode: %{fsa_no_postcode}
 
 ::right::
 
@@ -146,20 +139,16 @@ Dorset, four publishers, five sources. All of it is free, all of it is useful, a
 | `SELECT` (a web-form placeholder) | %{county_select} |
 | `DOREST` | %{county_dorest} |
 
-### FSA hygiene `RatingValue`
-
-`5` &times; %{fsa_rating_5} &middot; `Exempt` &times; %{fsa_rating_exempt} &middot; `AwaitingInspection` &times; %{fsa_rating_awaitinginspection} &middot; no postcode: %{fsa_no_postcode}
-
-<div class="cite">Counts from the committed snapshot (data/silver). Sources: data.police.uk, Companies House BasicCompanyData %{ch_product_date}, FSA FHRS open data. OGL v3.0.</div>
+<div class="cite">Counts from the committed snapshot (data/silver). Sources: Companies House BasicCompanyData %{ch_product_date}, FSA FHRS open data. OGL v3.0.</div>
 
 <!--
-[2:00, 60 s] This is the lead, straight from the snapshot.
+[2:00, 60 s] This is the lead, straight from the snapshot. Two publishers, both free, both useful.
 
-police.uk: anti-social behaviour arrives in the same feed as crime, but it isn't recorded crime and it has an empty persistent id. If you count rows, you count ASB.
+Companies House publishes the whole register as a bulk CSV: %{ch_scanned} companies in %{ch_parts} zips. %{ch_kept} of them have a Dorset-area registered office. The header names have leading spaces, the dates are day-first, and the address is five free-text fields that nobody validates.
 
-Companies House: the county field is free text. %{county_dorest} companies are in "DOREST". %{county_select} are in "SELECT", the placeholder from a web form dropdown.
+The county field shows it: %{county_dorest} companies are in "DOREST". %{county_select} are in "SELECT", the placeholder from a web form dropdown.
 
-FSA: the rating field mixes numbers and words. And %{fsa_no_postcode} establishments have no postcode at all, mostly mobile caterers and home businesses.
+FSA food hygiene: the rating field mixes numbers and words, and %{fsa_no_postcode} establishments have no postcode at all, mostly mobile caterers and home businesses.
 -->
 
 ---
@@ -181,54 +170,39 @@ stage: nigredo
 | %{np4_fsa} | %{np4_ch} |
 | %{np5_fsa} | %{np5_ch} |
 
-No shared ID: FHRSID, company number, crime id, ONS area code.
-
 </div>
 <div>
 
-### official spreadsheets
+### one building, %{office1_n} companies
 
-- ONS header cell: `"Total recorded crime\n (excluding fraud)"`, plus `[note 3]` inside names and `[x]` for "not available"
-- MoJ Table 4: one header row holding two dimensions, `"Number of offences: 2016"` and `"Rate per 100,000: 2016 [note 10]"`
-- years are **years ending June**, said only in the title
-- `u` for suppressed values; `Devon & Cornwall` vs `Devon and Cornwall` vs `devon-and-cornwall`
-- %{ch_scanned} Companies House rows scanned to keep %{ch_kept} with DT/BH registered offices
+- %{office1_n} companies give `%{office1_line1}`, %{office1_pc}, as their registered office
+- each one typed the address itself: how many ways? You'll guess in a few minutes
+- even the town is free text at that one postcode: %{towns}
+
+No shared ID between the two registers: FHRSID vs company number.
 
 </div>
 </div>
 
-<div class="cite">Name pairs share a postcode in the snapshot. Sources: FSA FHRS; Companies House; ONS Police Force Area data tables YE June 2026; MoJ Knife and Offensive Weapon Sentencing Statistics Apr-Jun 2026. OGL v3.0.</div>
+<div class="cite">Name pairs share a postcode in the snapshot. Sources: FSA FHRS; Companies House BasicCompanyData %{ch_product_date}. OGL v3.0.</div>
 
 <!--
 [3:00, 60 s] The same business, spelled by two publishers: Ltd vs LIMITED, ampersands, brackets, a curly apostrophe. There is no common key between the food hygiene register and the company register, so joining them is a matching problem, not a join.
 
-And the official statistics are spreadsheets designed for people: headers with newlines, note markers inside names, two dimensions packed into one header row, "years ending June" only mentioned in the title.
+And addresses are worse. One office building near Poole is the registered office of %{office1_n} companies. Each of them typed that address into a form. Hold that thought: you'll guess how many ways they wrote it.
 
-(If short of time, skip the Companies House line: %{ch_scanned} rows scanned, %{ch_kept} kept with a DT or BH registered office.)
+Even the post town at that single postcode comes in several spellings.
 -->
 
 ---
-layout: two-cols-header
 stage: nigredo
 ---
 
 # Poll: which lead costs you the most?
 
-::left::
-
-<WorkerScreen widget="poll" height="330px">
+<WorkerScreen widget="poll" height="420px">
 <PollFallback id="messy-format" />
 </WorkerScreen>
-
-::right::
-
-- Spreadsheets with merged headers
-- HTML tables that change shape
-- PDFs
-- Free-text names and addresses
-- APIs that paginate and rate-limit
-
-<p class="muted small">Results update live. Presenter: <strong>Go live</strong> on <code>poll:messy-format</code> in /admin, then <strong>Close</strong>.</p>
 
 <!--
 [4:00, 45 s] Quick poll while we're on the lead. Which one costs you the most time?
@@ -248,11 +222,11 @@ stage: nigredo
 
 | stage | what it means here | code |
 |---|---|---|
-| **Nigredo** | polite, reproducible scraping into an immutable landing zone you can replay | `src/alchemy/nigredo/` |
-| **Albedo** | normalise dates, names, addresses, units, spreadsheets | `src/alchemy/albedo/` |
-| **Citrinitas** | dedupe, then link records across sources with no common ID | `src/alchemy/citrinitas/` |
+| **Nigredo** | fetch politely (bulk, API or scrape) into an immutable landing zone you can replay | `src/alchemy/nigredo/` |
+| **Albedo** | normalise names, addresses, postcodes and dates | `src/alchemy/albedo/` |
+| **Citrinitas** | link records across sources with no common ID | `src/alchemy/citrinitas/` |
 | **Rubedo** | Parquet, Apache Iceberg, DuckDB and dbt on one laptop | `src/alchemy/rubedo/`, `dbt/` |
-| **Assay** | test our numbers against published official statistics | `src/alchemy/assay/` |
+| **Assay** | test our numbers against the publishers' own counts and hand-labelled links | `src/alchemy/assay/` |
 
 <!--
 [4:45, 30 s] Here's the whole recipe. Each stage is a folder in the repo and a make target, and it all replays offline from a committed snapshot, so you can run exactly what I'm about to show.
@@ -305,9 +279,107 @@ layout: two-cols-header
 stage: nigredo
 ---
 
+# Postgres is OLTP. This talk is OLAP.
+
+Same SQL, opposite jobs.
+
+::left::
+
+| | **OLTP**: Postgres, MySQL | **OLAP**: DuckDB, Athena |
+|---|---|---|
+| one query touches | a few rows, by key | millions of rows, few columns |
+| typical work | insert an order, update a balance | count companies per postcode |
+| stored as | rows | columns |
+| load | many small concurrent writes | few big reads, batch loads |
+| in this talk | each audience room (SQLite) | the whole pipeline |
+
+### ACID: one transaction, one database
+
+**A**tomic: all of it or none. **C**onsistent: constraints hold before and after. **I**solated: no one sees half-done work. **D**urable: committed means it survives a crash.
+
+::right::
+
+### CAP: once data lives on more than one machine
+
+The network *will* split. While it is split, each node must pick one:
+
+- **Consistency**: refuse to answer until it can be sure. Postgres with a synchronous replica, Spanner, a Cloudflare Durable Object.
+- **Availability**: answer now, maybe with stale data. Async read replicas, Cassandra, DynamoDB's default reads.
+
+Partition tolerance isn't optional, so the real choice is C or A.
+
+::bottom::
+
+<p class="punchline">DuckDB is ACID too, but it lives in one process, so CAP never comes up. Iceberg commits by swapping one pointer in the catalog.</p>
+
+<!--
+[6:00, 75 s] A detour for anyone who lives in Postgres. Postgres, MySQL, SQL Server are OLTP: online transaction processing. Lots of small reads and writes by key: insert this order, update that balance. They store rows together because you usually want the whole row.
+
+What this talk does is OLAP: analytics. A few big queries that scan millions of rows but only a handful of columns. That's why the tools here store columns together.
+
+ACID is the promise an OLTP database makes about one transaction: all or nothing, constraints hold, concurrent transactions don't see each other's half-finished work, and a commit survives a crash.
+
+CAP is what happens when you spread data over several machines. Networks partition; it isn't optional. During a partition a node either refuses to answer until it's sure (consistency) or answers with what it has (availability). Postgres with a synchronous replica picks consistency: the primary waits. Cassandra and DynamoDB's default reads pick availability. The audience app you voted on picks consistency: each room is one Durable Object in one place.
+
+Our stack mostly dodges CAP: DuckDB runs in one process, and Iceberg makes a commit atomic by swapping one pointer in the catalog.
+-->
+
+---
+layout: two-cols-header
+class: tech-aside
+stage: nigredo
+---
+
+# Aside: DuckDB
+
+An analytical database that runs inside your program. SQL straight over files, no server.
+
+::left::
+
+### what
+
+- in-process like SQLite, but columnar and vectorised (OLAP)
+- reads Parquet, CSV, JSON and Iceberg in place
+- MIT licence; `pip install duckdb`
+
+### why here
+
+- no database server to run: the whole pipeline fits a laptop
+- Splink and dbt both run on it
+- query a file without loading it first
+
+::right::
+
+### demo
+
+```sql
+-- no server, no CREATE TABLE, no load step
+select postcode, count(*) as companies
+from 'data/silver/ch_companies.parquet'
+group by all
+order by companies desc
+limit 3;
+-- %{office1_pc}  %{office1_n}
+-- %{office2_pc}  %{office2_n}
+-- %{office3_pc}  %{office3_n}
+```
+
+<!--
+[7:15, 45 s] Aside one of four, same format each time: what it is, why it's here, a tiny demo.
+
+DuckDB is SQLite for analytics: a library inside your process, no server, but columnar and vectorised. It reads Parquet, CSV and Iceberg where they sit.
+
+The demo: one select over a Parquet file from the silver layer. No CREATE TABLE, no load. That's the whole reason the pipeline runs on a laptop. (Try it: `make explore`, then paste the query; run from the repo root.)
+-->
+
+---
+layout: two-cols-header
+stage: nigredo
+---
+
 # The stack on a laptop
 
-Measured on a clean `make replay` pinned to %{bench_cpus} CPUs (%{bench_platform}, %{bench_date}):
+Measured on a clean replay pinned to %{bench_cpus} CPUs (%{bench_platform}, %{bench_date}):
 
 ::left::
 
@@ -333,7 +405,7 @@ Measured on a clean `make replay` pinned to %{bench_cpus} CPUs (%{bench_platform
 <p class="small muted">It fits a 2 vCPU / 4 GB VM. The only bill is the laptop you already have.</p>
 
 <!--
-[6:00, 45 s] For whoever signs the invoices: the whole pipeline, from the committed snapshot to tested gold tables, took %{bench_seconds} on two CPUs with a peak of %{bench_peak_mb}. Every layer of data together is %{bench_disk_mb}.
+[8:00, 45 s] For whoever signs the invoices: the whole pipeline, from the committed snapshot to tested gold tables, took %{bench_seconds} on two CPUs with a peak of %{bench_peak_mb}. Every layer of data together is %{bench_disk_mb}.
 
 Everything in the stack is open source. I'm not quoting a cloud warehouse price: I didn't measure one. If your data fits on a laptop, start here and move to a warehouse when you outgrow it, because Parquet and Iceberg are open formats.
 
@@ -350,10 +422,40 @@ stage: nigredo
 
 # Nigredo
 
-Scrape politely. Land it raw. Never touch it again. Replay forever.
+Fetch politely. Land it raw. Never touch it again. Replay forever.
 
 <!--
-[6:45, 15 s] Nigredo: the blackening. Breaking the material down. For us: getting the data out of the web and into a landing zone we never modify.
+[8:45, 15 s] Nigredo: the blackening. Breaking the material down. For us: getting the data off the web and into a landing zone we never modify.
+-->
+
+---
+stage: nigredo
+class: acquire
+---
+
+# Three ways to get the data: bulk, API, scrape
+
+| | **bulk download** | **API lookups** | **scraping** |
+|---|---|---|---|
+| you get | the whole dataset, one file per release | one record per request | whatever the page shows |
+| fresh | per release: CH monthly, FSA as councils publish | live | live |
+| cost here | %{ch_parts} zips, scanned once: %{ch_kept} rows kept | at %{ch_api_rate}: about %{ch_api_hours} for Dorset, %{ch_api_days} for the register | a request and a parser per page |
+| breaks when | the file layout changes (rare, announced) | keys, quotas or pagination change | anyone redesigns the page |
+| rules | open licence, stated | API key, licence, rate limit | robots.txt and terms first |
+| **here** | CH BasicCompanyData; FSA's XML file per council | FSA `/Authorities/{id}`: file URL, row count, publish date | the CH download page, to find this month's zip names |
+
+<p class="punchline">Bulk first. An API to find and check the bulk. Scrape only what has no other door.</p>
+
+<!--
+[9:00, 90 s] Before any code: how do you get the data at all? Three ways, and they're not equal.
+
+Bulk download: the publisher gives you the whole thing as a file per release. Companies House does this monthly, %{ch_parts} zips. You get everything, it's cheap per record, and it changes shape rarely. It's only as fresh as the last release.
+
+API lookups: one record per request, live. Great for checking one company. Terrible for a whole register: at the documented %{ch_api_rate}, the Dorset companies alone would take about %{ch_api_hours}, the full register about %{ch_api_days}. Bulk did it in one pass.
+
+Scraping: whatever the page shows, and it breaks when someone redesigns it. Read robots.txt and the terms first.
+
+We use all three, each for what it's good at. FSA: an API call per council tells us the file URL, how many rows it should have and when it was published, then we download the file. Companies House: the bulk zips. And the one thing we scrape is the download page itself, to find this month's file names, because there's no API for that.
 -->
 
 ---
@@ -361,7 +463,7 @@ layout: two-cols-header
 stage: nigredo
 ---
 
-# Polite scraping is a client, not a for-loop
+# Polite clients, however you fetch
 
 ::left::
 
@@ -390,21 +492,21 @@ def _send(self, method, url, **kw):
 
 - a descriptive **User-Agent** with a link, no personal email
 - **robots.txt** honoured (incl. Crawl-delay)
-- **per-host rate limits** in `alchemy.toml`: police.uk at 5/s, well under its 15/s limit
+- **per-host rate limits** in `alchemy.toml`: Companies House downloads at 1/s, the FSA API at 2/s
 - **retries** with exponential backoff and jitter; **Retry-After** wins
-- **conditional GET** (ETag / If-Modified-Since) + on-disk cache: a same-day re-run got `304 Not Modified`
-- police.uk caps a call at 10,000 crimes, so we query %{police_neighbourhoods} neighbourhood polygons and split any that overflow
+- **conditional GET** (ETag / If-Modified-Since) + on-disk cache: an unchanged zip is a `304 Not Modified`, not a download
+- each Companies House zip is streamed to a temp file, filtered to DT/BH and deleted: we keep %{ch_raw_mb} of CSV
 
-<div class="cite">The live run on %{fetched_on} got two 429s with Retry-After: 30 from data.police.uk and waited (docs/SOURCES.md).</div>
+<div class="cite">Budgets: alchemy.toml [http.rate_per_s]. Tests: tests/test_nigredo_polite.py (429 + Retry-After, 304, robots.txt).</div>
 
 <!--
-[7:00, 90 s] Polite scraping is a client, not a for-loop with requests.get.
+[10:30, 60 s] Whichever way you fetch, be a polite client, not a for-loop with requests.get.
 
-Identify yourself with a User-Agent that has a link to the repo. Never a personal email. Check robots.txt. Rate-limit per host: police.uk documents 15 requests a second, we use 5. Retry on 429 and 5xx with backoff and jitter, and if the server sends Retry-After, do what it says. During the real fetch police.uk sent two 429s with Retry-After 30 and the client waited 30 seconds and carried on.
+Identify yourself with a User-Agent that links to the repo. Never a personal email. Check robots.txt. Rate-limit per host: one download a second from Companies House, two calls a second to the FSA API. Retry on 429 and 5xx with backoff and jitter, and if the server sends Retry-After, do what it says.
 
-Conditional GET: send the ETag back; if nothing changed you get a 304 and download nothing. That's the cheapest request there is.
+Conditional GET: send the ETag back; if the month's zip hasn't changed you get a 304 and download nothing. That's the cheapest request there is.
 
-And the police API returns at most 10,000 crimes per call, so we query each of the %{police_neighbourhoods} neighbourhood polygons per month, and quarter any polygon that overflows.
+And we don't keep what we don't need: each zip is streamed, filtered to Dorset postcodes and thrown away. %{ch_raw_mb} of CSV is what lands.
 -->
 
 ---
@@ -436,11 +538,11 @@ data/snapshot/  (committed, gzipped, %{snapshot_mb})
 
 | source | landed |
 |---|---:|
-| police.uk polygon x month calls | %{police_calls} |
-| police.uk street-level rows | %{police_street_rows} |
+| Companies House rows scanned (%{ch_parts} zips) | %{ch_scanned} |
+| Companies House rows kept (DT/BH) | %{ch_kept} |
+| FSA councils (API record + XML file) | %{fsa_auth_n} |
 | FSA establishments | %{rows_fsa_establishments} |
-| Companies House (DT/BH) | %{ch_kept} |
-| ONS + MoJ workbooks | 2 |
+| CH download page (scraped) | 1 |
 
 **%{snapshot_files} files, %{snapshot_mb} gzipped** (budget %{snapshot_budget_mb}), committed to git.
 
@@ -450,7 +552,7 @@ data/snapshot/  (committed, gzipped, %{snapshot_mb})
 <LiveDemo cmd="make replay" note="~%{bench_seconds}: snapshot -> raw -> silver -> gold -> assay" />
 
 <!--
-[8:30, 75 s] Every file lands read-only under the source and a run id, and gets a manifest line: URL, time, status, sha256, size, ETag. Downstream stages only read the landing zone, never the network.
+[11:30, 75 s] Every file lands read-only under the source and a run id, and gets a manifest line: URL, time, status, sha256, size, ETag. Downstream stages only read the landing zone, never the network.
 
 The snapshot of the real run is committed: %{snapshot_files} files, %{snapshot_mb} gzipped. That's what makes this replayable on a train, on a conference wifi, or in five years when the API has changed.
 
@@ -469,10 +571,68 @@ stage: albedo
 
 # Albedo
 
-Wash it: one way to write a date, a name, a postcode, a number.
+Wash it: one way to write a name, an address, a postcode, a date.
 
 <!--
-[9:45, 15 s] Albedo, the whitening. Washing. Here it means normalising: one representation for each kind of value.
+[12:45, 15 s] Albedo, the whitening. Washing. Here it means normalising: one representation for each kind of value.
+-->
+
+---
+stage: albedo
+---
+
+# Guess: one building, how many ways to write it?
+
+<WorkerScreen widget="assay" height="420px">
+<AssayFallback id="a2" />
+</WorkerScreen>
+
+<!--
+[13:00, 60 s] Back to that building near Poole. %{office1_n} companies give it as their registered office, and every one of them typed the address into a form. How many different ways is the first line of the address written?
+
+PRESENTER: /admin, Go live assay:a2, give 30 seconds, Reveal. The answer is %{spellings} different first lines. Even ignoring case, punctuation and spacing it's still %{spellings_squashed}. Comment on the crowd median.
+-->
+
+---
+layout: two-cols-header
+stage: albedo
+---
+
+# One building, %{spellings} spellings
+
+::left::
+
+| first address line at %{office1_pc}, as filed | companies |
+|---|---:|
+| `%{sp1}` | %{sp1_n} |
+| `%{sp2}` | %{sp2_n} |
+| `%{sp3}` | %{sp3_n} |
+| `%{sp4}` | %{sp4_n} |
+| `%{sp5}` | %{sp5_n} |
+| `%{sp6}` | %{sp6_n} |
+
+%{sp_once} of the %{spellings} spellings are used by one company only, e.g. `%{sp_typo}`.
+
+::right::
+
+### what normalising fixes, and what it can't
+
+- upper case, drop punctuation, squash spaces: %{spellings} &rarr; %{spellings_squashed}
+- still different: house name or unit number, road included or not, a typo in the road
+- the post town too: %{towns}
+
+### so don't match on address text
+
+Key on **postcode + building number**. And a postcode shared by %{office1_n} companies is weak evidence that two of them are the same business.
+
+<div class="cite">data/silver/ch_companies.parquet, Companies House BasicCompanyData %{ch_product_date}. src/alchemy/albedo/addresses.py.</div>
+
+<!--
+[14:00, 75 s] Here they are. The most popular spelling is used by %{sp1_n} companies; then it falls away fast, and %{sp_once} spellings are used by exactly one company. Typos in the road name, the house name with or without the unit number, the town or not.
+
+Normalising does what it can: upper case, drop punctuation, squash spaces. That takes %{spellings} down to %{spellings_squashed}. The rest are genuinely different strings for the same place.
+
+So the lesson for matching: don't compare address text. Key on postcode plus building number. And remember that a postcode shared by thousands of companies tells you very little: we'll use that in Citrinitas.
 -->
 
 ---
@@ -508,7 +668,7 @@ Upper case, strip the legal form (LTD = LIMITED), `&` and punctuation out, curly
 | `SELECT` (%{county_select} rows) | null |
 | `bh1 1aa`, `BH11AA` | `BH1 1AA` + area / district / sector |
 
-Postcodes are validated, never guessed: invalid ones keep the raw value and an `postcode_issue` reason.
+Postcodes are validated, never guessed: invalid ones keep the raw value and a `postcode_issue` reason. Dates: CH `21/11/2003` and FSA `2024-03-14` both become `DATE`.
 
 </div>
 </div>
@@ -516,7 +676,7 @@ Postcodes are validated, never guessed: invalid ones keep the raw value and an `
 <div class="cite">src/alchemy/albedo/names.py, addresses.py. Silver: %{rows_fsa_establishments} FSA establishments, %{rows_ch_companies} companies (data/silver/*.parquet).</div>
 
 <!--
-[10:00, 75 s] Before and after, from the real silver tables.
+[15:15, 60 s] Before and after, from the real silver tables.
 
 Names: normalise case, drop the legal form, drop punctuation and ampersands, fold curly quotes. After that, the pairs from the lead slide are equal strings. But note: normalisation alone doesn't link them, it just makes the comparison fair. Linking is the next stage.
 
@@ -526,58 +686,52 @@ Rule I stick to: never guess. An invalid postcode keeps its raw value and gets a
 -->
 
 ---
+layout: two-cols-header
+class: tech-aside
 stage: albedo
 ---
 
-# Albedo: dates, units and spreadsheets for humans
+# Aside: Parquet
 
-<div class="da-wideright">
-<div>
+An open, columnar file format. Typed, compressed, and it carries its own schema.
 
-### three date formats plus "year ending June"
+::left::
 
-| source | as published | silver |
-|---|---|---|
-| police.uk | `2025-07` | month start, end |
-| FSA | `2024-03-14` | date |
-| Companies House | `21/11/2003` | date |
-| ONS / MoJ | "year ending June 2026" | Jul 2025..Jun 2026 |
+### what
 
-### markers are data, not numbers
+- each column stored together and compressed on its own
+- the schema and types are inside the file
+- per-column min/max statistics, so readers skip what they don't need
 
-`[x]` unavailable, `[u1]` suppressed rate, `u` suppressed: value null, marker kept.
+### why here
 
-</div>
-<div>
+- every layer after landing is Parquet: silver, gold, and Iceberg's data files
+- the same %{ch_kept} companies: CSV %{ch_csv_mb}, Parquet %{ch_parquet_mb}
+- dates stay dates and lists stay lists between stages
 
-### unpivot the MoJ header
+::right::
 
-```text
-PFA | Number of offences: 2016 | Rate per 100,000: 2016 [note 10]
-Dorset | %{moj_dorset_first} | ...
+### demo
+
+```sql
+-- the schema travels with the file
+describe from 'data/silver/ch_companies.parquet';
+-- %{ch_columns} typed columns, e.g. incorporation_date DATE,
+-- sic_codes VARCHAR[]
+
+-- min/max per column: a query for 2027 skips this file
+select stats_min, stats_max
+from parquet_metadata('data/silver/ch_companies.parquet')
+where path_in_schema = 'incorporation_date';
+-- %{inc_min} | %{inc_max}
 ```
-
-becomes long rows:
-
-```text
-area_key measure       year period_end value
-Dorset   offences      2016 2016-06-30 %{moj_dorset_first}
-Dorset   rate_per_100k 2016 2016-06-30 ...
-```
-
-Silver: ONS %{rows_ons_prc} long rows, MoJ Table 4 %{rows_moj_table_4}.
-
-</div>
-</div>
-
-<div class="cite">src/alchemy/albedo/dates.py, units.py, xlsx.py. MoJ Dorset counts YE June 2016..2026: %{moj_dorset_counts}.</div>
 
 <!--
-[11:15, 75 s] Dates. Three date formats plus "year ending June", across five sources. The dangerous one is "year ending June": the year 2026 means July 2025 to June 2026. If you treat it as a calendar year, every comparison is six months off. We convert every period label to an explicit start and end date.
+[16:15, 45 s] Aside two: Parquet. Albedo writes everything as Parquet, so this is a good moment.
 
-Suppression markers: they look like footnotes, but they're data. A "u" means a number exists and is hidden. We store a null value plus the marker, and never a zero.
+It's a columnar file: each column stored and compressed together, the schema inside the file, and min/max statistics for each column.
 
-Spreadsheets: a generic unpivot turns a header row holding two dimensions into long rows: area, measure, period, value. Everything downstream is boring SQL on long tables, which is the goal.
+Why it matters here: the same %{ch_kept} companies are %{ch_csv_mb} as the CSV we landed and %{ch_parquet_mb} as Parquet. Types survive between stages, so nobody re-parses dates, and SIC codes stay a list. And a reader looking for companies incorporated in 2027 can see from the stats that this file stops at %{inc_max} and skip it.
 -->
 
 ---
@@ -593,7 +747,7 @@ stage: citrinitas
 Find the same thing under different names, with no common ID.
 
 <!--
-[12:30, 15 s] Citrinitas, the yellowing. The dawning. For us: working out which records are the same real-world thing.
+[17:00, 15 s] Citrinitas, the yellowing. The dawning. For us: working out which records are the same real-world thing.
 -->
 
 ---
@@ -601,19 +755,19 @@ layout: two-cols-header
 stage: citrinitas
 ---
 
-# Step 1: dedupe, then block
+# Step 1: block, don't join
 
 ::left::
 
-### police.uk: dedupe by crime id
+### why not join on name and address?
 
-Overlapping polygons could return a crime twice. In this run: %{rec_landed} rows landed, **%{dup_removed} duplicates** by id. We still check, every run.
+- no shared ID; Albedo makes names comparable, not equal
+- one building is written %{spellings} ways
+- a company's registered office is often its accountant, not the café
 
-%{persistent_rows} rows share a `persistent_id` in the same month (%{persistent_groups} groups). We keep them: ONS counts offences.
+### compare every pair instead?
 
-### FSA &harr; Companies House: blocking
-
-Comparing every pair: %{rows_fsa_establishments} x %{rows_ch_companies} = **%{all_pairs}** pairs.
+%{rows_fsa_establishments} x %{rows_ch_companies} = **%{all_pairs}** pairs.
 
 ::right::
 
@@ -632,9 +786,9 @@ Only pairs that share a postcode, **or** a normalised name, **or** a postcode se
 <p>candidate pairs, about 1 in %{pairs_ratio} of all pairs, scored in %{link_seconds}</p>
 
 <!--
-[12:45, 75 s] Two jobs here. First, dedupe police.uk by crime id, because we queried overlapping polygons. This run: zero duplicates. We keep the check because the next run might not be so lucky.
+[17:15, 60 s] Why not just join? There's no shared ID, the names differ, and the addresses, as you've seen, come in hundreds of spellings. And the registered office is often the accountant, not the café.
 
-Second, linking food businesses to companies. Comparing every pair would be %{all_pairs} comparisons. Blocking says: only compare records that share something cheap. Same postcode, or same normalised name, or same postcode sector and first word. That's %{scored_pairs} candidate pairs. The art is choosing blocking rules that don't throw away true matches: name-only blocking is there because a company's registered office is often its accountant, not the café.
+Comparing every pair would be %{all_pairs} comparisons. Blocking says: only compare records that share something cheap. Same postcode, or same normalised name, or same postcode sector and first word. That's %{scored_pairs} candidate pairs. The art is choosing blocking rules that don't throw away true matches: name-only blocking is there because of the accountant problem.
 -->
 
 ---
@@ -661,48 +815,16 @@ Weights add up across name, postcode and house number; the total becomes a match
 - **m** was set by judgement: EM gave poor parameters on this data (documented, not hidden)
 - name levels: exact, equal ignoring spaces, all tokens contained, edit similarity >= 0.85, token Jaccard >= 0.5
 - postcode levels: exact, sector, district
-- term-frequency adjustment on postcode: sharing a postcode with 200 businesses means less
+- term-frequency adjustment on postcode: sharing %{office1_pc} with %{office1_n} companies means far less than sharing a quiet postcode
 
 <div class="cite">Parameters from data/silver/_citrinitas.json. Splink (MIT) on DuckDB.</div>
 
 <!--
-[14:00, 75 s] Scoring. The classic Fellegi-Sunter model, via Splink running on DuckDB.
+[18:15, 75 s] Scoring. The classic Fellegi-Sunter model, via Splink running on DuckDB.
 
 For each comparison level, m is the probability of that agreement if the pair is a true match, u if it's a random pair. An exact name match is very rare among random pairs, so it carries a big weight, about %{w_name_exact} bits. A shared postcode, about %{w_pc_exact}.
 
 Honesty point: u came from the data. m I set by judgement because the unsupervised EM estimate was poor on this data. That's written down in the code and the report. Don't hide parameter choices.
--->
-
----
-layout: two-cols-header
-stage: citrinitas
----
-
-# Game: same business, or not?
-
-::left::
-
-<WorkerScreen widget="match" height="330px">
-<MatchFallback :ids="['m1', 'm3']" />
-</WorkerScreen>
-
-::right::
-
-Real pairs from the candidate table. Vote **same** or **different** on your phone, then we reveal the truth (my hand label) and the matcher's probability.
-
-<p class="small muted">%{match_n} pairs exported by <code>alchemy export-worker-content</code>. Presenter: <strong>Go live</strong> on <code>match:m1</code>, then <strong>Reveal</strong>; repeat for m3.</p>
-
-<!--
-[15:15, 90 s] Your turn to be the matcher. Real pairs from the candidate table. Two pairs, about 40 seconds each.
-
-PRESENTER: Go live match:m1 (%{match_m1_left} vs %{match_m1_right}: truth %{match_m1_truth}, matcher %{match_m1_p}). Reveal.
-Then match:m3 (%{match_m3_left} vs %{match_m3_right}: truth %{match_m3_truth}, matcher %{match_m3_p}; a confident matcher that a human label disagrees with).
-(Spare, only if ahead of time: match:m5, %{match_m5_left} vs %{match_m5_right}: truth %{match_m5_truth}, matcher %{match_m5_p}; a trading name vs a company name at the same address.)
-Check these against the fallback table before the talk: if the pipeline export changed, pick the pairs that make the point.
-
-Point: humans and the matcher fail in different places. That's why you measure.
-
-If the worker is down: show the fallback table (answers hidden), ask for hands up, then click "reveal answers".
 -->
 
 ---
@@ -740,7 +862,7 @@ We ship **%{threshold}**: **%{links}** links, %{companies_linked} companies, %{a
 </div>
 
 <!--
-[16:45, 60 s] The threshold is a product decision, not a technical one. Here's the sweep on the holdout labels, which I didn't look at while tuning.
+[19:30, 60 s] The threshold is a product decision, not a technical one. Here's the sweep on the holdout labels, which I didn't look at while tuning.
 
 At 0.1 the holdout gives precision %{sweep_01_p}, recall %{sweep_01_r}. At 0.5, precision %{sweep_05_p}, recall %{sweep_05_r}. So 0.5 costs real recall: I ship it anyway because a false link is worse for this use than a missing one. That's a choice, and the table shows its price.
 
@@ -762,59 +884,159 @@ stage: rubedo
 Model it for analysis: Parquet, Iceberg, DuckDB and dbt. On one laptop.
 
 <!--
-[17:45, 15 s] Rubedo, the reddening. The stone is nearly made. For us: modelled, tested, versioned tables.
+[20:30, 15 s] Rubedo, the reddening. The stone is nearly made. For us: modelled, tested, versioned tables.
+-->
+
+---
+layout: two-cols-header
+class: tech-aside
+stage: rubedo
+---
+
+# Aside: dbt
+
+SQL select statements as versioned, tested models. dbt works out the build order.
+
+::left::
+
+### what
+
+- one `.sql` file per model; `ref()` declares what it depends on
+- tests in YAML next to the models
+- `dbt build`: models and tests, in dependency order
+
+### why here
+
+- joins and business rules live in reviewed SQL, not Python glue
+- a failing test fails the pipeline run
+- dbt-duckdb: the "warehouse" is one DuckDB file
+
+::right::
+
+### demo
+
+```sql
+-- dbt/models/marts/mart_food_hygiene_by_company.sql (abridged)
+select company_number, count(*) as establishments,
+       round(avg(rating_numeric), 2) as mean_rating
+from {{ ref('dim_business') }}
+where is_linked
+group by company_number
+```
+
+```yaml
+# dbt/models/marts/marts.yml
+- name: mart_food_hygiene_by_company
+  columns:
+    - name: company_number
+      data_tests: [unique, not_null]
+```
+
+```sh
+cd dbt
+uv run dbt build --profiles-dir . \
+  --select +mart_food_hygiene_by_company
+# PASS=33: 7 models and 26 tests, about 3 s
+```
+
+<!--
+[20:45, 45 s] Aside three: dbt. A model is just a select statement in a file. ref() says which model it reads from, and from those refs dbt builds the dependency graph and the run order.
+
+Tests sit in YAML beside the model: this mart's company number must be unique and not null.
+
+The demo builds this one mart and everything upstream of it: seven models and 26 tests in about three seconds. In the pipeline, a failing test fails the run.
 -->
 
 ---
 stage: rubedo
 ---
 
-# dbt on DuckDB: %{dbt_models} models, %{dbt_tests} tests, %{dbt_seeds} seeds
+# dbt on DuckDB: %{dbt_models} models, %{dbt_tests} tests
 
-```mermaid {scale: 0.62}
-flowchart TB
-  k(["seeds<br/>police_category_map<br/>ons_offence_groups"])
-  sp[stg_police_crimes]
-  so[stg_ons_prc]
+```mermaid {scale: 0.8}
+flowchart LR
   sf["stg_fsa_establishments<br/>stg_entity_links<br/>stg_entity_clusters"]
   sc[stg_ch_companies]
-  sm[stg_moj_table_4]
-  i1[int_police_crimes_aligned]
-  i2[int_ons_pfa_counts]
   i3[int_fsa_company_links]
-  m1[(fct_crime_monthly)]
-  m2[(assay_police_vs_ons)]
   m3[(dim_business)]
   m4[(mart_food_hygiene<br/>_by_company)]
-  m5[(mart_moj_knife<br/>_by_pfa)]
-  k --> i1 & i2
-  sp --> i1
-  so --> i1 & i2
+  m6[(mart_registered<br/>_offices)]
   sf --> i3
-  i1 --> m1 & m2
-  i2 --> m2
   i3 --> m3
   sc --> m3
   m3 --> m4
-  sm --> m5
-  classDef seed fill:#187453,stroke:#ecebe7,color:#ecebe7
+  sc --> m6
   classDef stg fill:#1f54a2,stroke:#8fb4ea,color:#ecebe7
   classDef int fill:#60469c,stroke:#b9a6e6,color:#ecebe7
   classDef mart fill:#c9992c,stroke:#ecebe7,color:#12203c
-  class k seed
-  class sp,so,sf,sc,sm stg
-  class i1,i2,i3 int
-  class m1,m2,m3,m4,m5 mart
+  class sf,sc stg
+  class i3 int
+  class m3,m4,m6 mart
 ```
 
 <p class="small">silver Parquet &rarr; <code>stg_*</code> views &rarr; <code>int_*</code> &rarr; gold marts (cylinders; also written to Iceberg). Tests: <code>unique</code>, <code>not_null</code>, custom <code>valid_uk_postcode</code>, <code>value_between</code>, <code>unique_combination</code>; last build <strong>%{dbt_status}</strong>.</p>
 
 <!--
-[18:00, 75 s] dbt-duckdb. Staging views over the silver Parquet, intermediate models that do the alignment, marts at the end. %{dbt_models} models and %{dbt_tests} tests, all passing in the last build.
+[21:30, 60 s] dbt-duckdb. Staging views over the silver Parquet, an intermediate model for the links, marts at the end. %{dbt_models} models and %{dbt_tests} tests, all passing in the last build.
 
-The mapping from police.uk categories to ONS offence groups is a seed: a CSV in version control, reviewed like code. That mapping is where most of the assay's judgement lives, so it has to be visible.
+The new mart is mart_registered_offices: one row per postcode, how many companies use it and how many ways its first line is written. The long-tail slide in the assay comes straight from it, and a test checks it adds back up to the silver table.
 
 dbt runs with 2 threads so it fits the small VM.
+-->
+
+---
+layout: two-cols-header
+class: tech-aside
+stage: rubedo
+---
+
+# Aside: Apache Iceberg
+
+An open table format. Parquet files plus metadata that turn a folder into a table with history.
+
+::left::
+
+### what
+
+- data: plain Parquet files
+- metadata: one JSON file per commit, plus Avro manifests listing each snapshot's files
+- a catalog (here SQLite) points at the current metadata; a commit swaps that pointer atomically
+
+### why here
+
+- every run is a snapshot: read last week's gold table back
+- the schema can change without rewriting the data
+- open: DuckDB, Spark, Trino and Athena all read the same table
+
+::right::
+
+### demo
+
+```text
+data/warehouse/
+  catalog.db                     table -> current metadata
+  alchemy/mart_food_hygiene_by_company/
+    data/00000-0-<uuid>.parquet     the rows
+    metadata/00002-<uuid>.metadata.json   one per commit
+    metadata/snap-<id>-....avro     one per snapshot
+    metadata/<uuid>-m0.avro         which data files
+```
+
+```python
+from pathlib import Path
+from alchemy.rubedo.iceberg import catalog
+t = catalog(Path("data/warehouse")).load_table(
+    "alchemy.mart_food_hygiene_by_company")
+for s in t.snapshots():
+    print(s.snapshot_id, s.summary.get("alchemy.run"))
+```
+
+<!--
+[22:30, 45 s] Last aside: Iceberg. A table format, not a database. The data is plain Parquet. Next to it, metadata: a JSON file per commit and Avro manifests saying which Parquet files make up each snapshot. A catalog, here a SQLite file, points at the current metadata file. A commit writes new files and then swaps that one pointer, which is why it's atomic.
+
+That gives us history: every pipeline run is a snapshot we can read back. And because it's an open spec, DuckDB, Spark, Trino and Athena can all read the same table.
+
+The demo is the folder itself, and four lines of pyiceberg listing the snapshots. Next slide: what that buys us.
 -->
 
 ---
@@ -850,14 +1072,14 @@ from iceberg_scan(
 ```
 
 <LiveDemo cmd="make history" note="snapshots per run + time travel" />
-<LiveDemo cmd='make explore SQL="select * from assay_police_vs_ons"' />
+<LiveDemo cmd='make explore SQL="select * from mart_registered_offices limit 5"' />
 
 <!--
-[19:15, 90 s] Gold marts are also written as Apache Iceberg tables: Parquet files plus metadata, with a SQLite catalog. No server.
+[23:15, 90 s] Gold marts are also written as Apache Iceberg tables: Parquet files plus metadata, with a SQLite catalog. No server.
 
 Every run is a snapshot, tagged with the matcher threshold that produced it. Here I ran the matcher at %{tt1_threshold}, then at %{tt2_threshold}, then at %{tt1_threshold} again: %{tt1_rows}, %{tt2_rows}, %{tt3_rows} companies with food hygiene ratings. Iceberg keeps every version, and DuckDB can read any of them.
 
-LIVE DEMO: `make history` shows the snapshots and does a time-travel read. Then `make explore SQL="select * from assay_police_vs_ons"` to show DuckDB querying gold.
+LIVE DEMO: `make history` shows the snapshots and does a time-travel read. Then `make explore SQL="select * from mart_registered_offices limit 5"` to show DuckDB querying gold.
 
 FALLBACK: if a command fails, skip it, the table on the slide is from the same output.
 -->
@@ -872,10 +1094,10 @@ stage: assay
 
 # The assay
 
-Is it gold? Test the numbers against official statistics.
+Is it gold? Test the numbers against what the publishers say.
 
 <!--
-[20:45, 15 s] The assay. Alchemists famously skipped this step. Assayers were the people who tested whether the gold was gold.
+[24:45, 15 s] The assay. Alchemists famously skipped this step. Assayers were the people who tested whether the gold was gold.
 -->
 
 ---
@@ -883,111 +1105,72 @@ layout: two-cols-header
 stage: assay
 ---
 
-# Guess: how many crimes did police record in Dorset?
-
-Year ending June 2026, excluding fraud. Enter a number on your phone.
+# The long tail: %{offices_n} postcodes, one with %{office1_n} companies
 
 ::left::
 
-<WorkerScreen widget="assay" height="320px">
-<AssayFallback id="a1" />
-</WorkerScreen>
+| postcode | companies | spellings | cumulative |
+|---|---:|---:|---:|
+| %{office1_pc} | %{office1_n} | %{office1_spellings} | %{office1_cum} |
+| %{office2_pc} | %{office2_n} | %{office2_spellings} | %{office2_cum} |
+| %{office3_pc} | %{office3_n} | %{office3_spellings} | %{office3_cum} |
+| %{office4_pc} | %{office4_n} | %{office4_spellings} | %{office4_cum} |
+| %{office5_pc} | %{office5_n} | %{office5_spellings} | %{office5_cum} |
+
+**The head:** %{offices_100} postcodes with 100+ companies each hold %{offices_100_companies}, %{offices_100_share} of all companies.
+
+**The tail:** %{offices_single} postcodes (%{offices_single_share}) hold exactly one. The median postcode holds %{offices_median}.
 
 ::right::
 
-<p>The reveal shows three numbers:</p>
+### why it matters
 
-- the **official** figure (ONS)
-- what **our pipeline** says
-- the **crowd median**
+- a map of "where the companies are" is mostly a map of where their post goes: a few office buildings (#2 is `C/O SG ACCOUNTING`)
+- a shared postcode in the head is weak evidence of a match; Splink's term-frequency adjustment discounts it
+- the head is easy to eyeball and the least typical: test the tail too
+- registered office is where the post goes, not where the business is
 
-<p class="small muted">Presenter: <strong>Go live</strong> on <code>assay:a1</code>, ~40 s, then <strong>Reveal</strong>.</p>
+<div class="cite">gold: mart_registered_offices (dbt). Companies House BasicCompanyData %{ch_product_date}. OGL v3.0.</div>
 
 <!--
-[21:00, 75 s] Before I show you the answer: guess. How many crimes did police record in Dorset in the year ending June 2026, excluding fraud?
+[25:00, 75 s] Before the checks, the shape of the data, because it changes what "correct" means.
 
-PRESENTER: Go live assay:a1, give 40 seconds, Reveal. The official ONS figure is %{ons_total}. Our pipeline says %{rec_aligned}. Comment on the crowd median.
+%{ch_valid} companies with a valid postcode sit at %{offices_n} postcodes. The top five are office buildings: %{office1_n} companies at one, %{office2_n} at the next. %{offices_100} postcodes with a hundred or more companies hold %{offices_100_share} of everything. Then the long tail: %{offices_single} postcodes hold exactly one company, and the median holds %{offices_median}.
 
-The crowd is usually closer than you'd think. Our pipeline is %{aligned_pct} off. Let's see why.
+Three consequences. A map of where Dorset's companies are is mostly a map of where their post goes: a handful of office buildings, and the second one is literally care of an accountant. A shared postcode at the head is almost no evidence that two records match, which is why the matcher discounts common postcodes. And the head is the part you look at, but the tail is where most of your records live: sample from it when you check by hand.
 -->
 
 ---
 stage: assay
 ---
 
-# From the naive count to like-for-like
+# The assay report: %{verdict}, %{err_pass} of %{err_total} error checks pass
 
 <div class="da-wideleft">
 <div>
 
-| step | crimes |
-|---|---:|
-| every police.uk row landed (%{police_months_n} months, incl. ASB) | %{rec_landed} |
-| minus months outside the ONS year | %{rec_months_out} |
-| minus anti-social behaviour (not recorded crime) | %{rec_asb} |
-| **= police.uk aligned to ONS definitions** | **%{rec_aligned}** |
-| ONS police recorded crime, excl. fraud | %{ons_total} |
-| **remaining gap** | **%{rec_gap} (%{aligned_pct})** |
+| error check | ours | reference | |
+|---|---:|---:|---|
+| FSA %{fsa_auth1_name}: rows vs the API's own count | %{fsa_auth1_ours} | %{fsa_auth1_api} | %{st_fsa_auth1} |
+| FSA %{fsa_auth2_name}: rows vs the API's own count | %{fsa_auth2_ours} | %{fsa_auth2_api} | %{st_fsa_auth2} |
+| Companies House: silver vs rows the filter kept | %{ch_filter_ours} | %{ch_filter_kept} | %{st_ch_rows_match_filter} |
+| registered offices add up to silver | %{offices_sum} | %{ch_valid} | %{st_registered_offices_add_up} |
+| link precision, holdout labels | %{holdout_precision} | &ge; %{min_precision} | %{st_link_precision_holdout} |
+| link recall, holdout labels | %{assay_recall} | &ge; %{min_recall} | %{st_link_recall_holdout} |
+
+<p class="small muted">Plus: every company is in DT/BH, no establishment linked to two companies. Tolerances in alchemy.toml, written before the run.</p>
 
 </div>
 <div>
-
-### three comparisons, three answers
-
-- naive, all rows vs ONS: <span class="fail">%{naive_pct}</span>
-- right months, still with ASB: <span class="fail">%{period_aligned_pct}</span>
-- aligned: <span class="pass">%{aligned_pct}</span>, inside the %{aligned_tol} error tolerance
-
-Only the last one is publishable.
-
-</div>
-</div>
-
-<div class="cite">ONS, Crime in England and Wales: Police Force Area data tables, year ending June 2026 (Table P1); police.uk street-level crime, Dorset Police. OGL v3.0. Source: reports/assay.md.</div>
-
-<!--
-[22:15, 90 s] Here's the reconciliation. The naive approach, count everything you downloaded, is %{naive_pct} against ONS. That's the number that ends up in a press release.
-
-Take out the months outside the ONS year: still %{period_aligned_pct}, because anti-social behaviour is in the feed and it isn't recorded crime. Take that out and we're at %{rec_aligned} against %{ons_total}: %{aligned_pct}.
-
-The tolerance, %{aligned_tol}, was written in alchemy.toml before I read the result. That matters: a tolerance chosen after seeing the result isn't a test.
--->
-
----
-stage: assay
----
-
-# The assay report: %{verdict}, with %{warn_fail} warnings
-
-<div class="da-wideleft">
-<div>
-
-| offence group | ONS | police.uk | diff | |
-|---|---:|---:|---:|---|
-| violence and sexual | %{g_violence_and_sexual_ons} | %{g_violence_and_sexual_ours} | %{g_violence_and_sexual_pct} | <span class="pass">pass</span> |
-| shoplifting | %{g_shoplifting_ons} | %{g_shoplifting_ours} | %{g_shoplifting_pct} | <span class="pass">pass</span> |
-| criminal damage, arson | %{g_criminal_damage_arson_ons} | %{g_criminal_damage_arson_ours} | %{g_criminal_damage_arson_pct} | <span class="pass">pass</span> |
-| other theft | %{g_other_theft_ons} | %{g_other_theft_ours} | %{g_other_theft_pct} | <span class="pass">pass</span> |
-| vehicle offences | %{g_vehicle_offences_ons} | %{g_vehicle_offences_ours} | %{g_vehicle_offences_pct} | <span class="pass">pass</span> |
-| public order | %{g_public_order_ons} | %{g_public_order_ours} | %{g_public_order_pct} | <span class="pass">pass</span> |
-| burglary | %{g_burglary_ons} | %{g_burglary_ours} | %{g_burglary_pct} | <span class="pass">pass</span> |
-| **drugs** | %{g_drugs_ons} | %{g_drugs_ours} | **%{g_drugs_pct}** | <span class="fail">FAIL</span> |
-| possession of weapons | %{g_possession_of_weapons_ons} | %{g_possession_of_weapons_ours} | %{g_possession_of_weapons_pct} | <span class="pass">pass</span> |
-
-<p class="small muted">%{groups_n} groups, tolerance %{group_tol} (warn); %{groups_hidden} smaller groups not shown: see reports/assay.md.</p>
-
-</div>
-<div>
-
-### error checks: %{err_pass} of %{err_total} pass
-
-ONS agrees with itself: CSPs sum to the force total, P1 = C2, the % change (%{ons_pct_change}) recomputes.
 
 ### warnings: %{warn_fail} of %{warn_total} flagged
 
-1. **drugs** %{g_drugs_pct}, outside %{group_tol}
-2. police.uk is **below ONS in %{groups_below} of %{groups_n}** groups: a systematic gap, not noise
-3. **MoJ Table 4**: Dorset %{moj_bad_year} shows %{moj_bad_count} offences at %{moj_bad_rate} per 100,000, which implies %{moj_bad_implied} people; other years imply about %{moj_median_pop}
+- postcodes Albedo can't repair: %{ch_invalid} (tolerance %{ch_invalid_tol})
+- freshness: FSA files published %{fsa_ages} days before our fetch; the CH product %{ch_age} days (limit %{max_age})
+
+### context, not a check
+
+%{links} of %{rows_fsa_establishments} food businesses link to a company (%{link_rate_pct}). Many are sole traders, partnerships, charities or councils: there is no company to find.
 
 </div>
 </div>
@@ -995,15 +1178,15 @@ ONS agrees with itself: CSPs sum to the force total, P1 = C2, the % change (%{on
 <LiveDemo cmd="make assay" note="writes reports/assay.md; exit 0 = no error check failed" />
 
 <!--
-[23:45, 2 min] The assay report. Error-severity checks fail the build. Warnings get flagged but don't.
+[26:15, 90 s] The assay report. Error-severity checks fail the build; warnings are flagged but don't.
 
-First, check the official source against itself: community safety partnerships add up to the force total, two tables in the same workbook agree, the published percentage change recomputes. All pass.
+First, reconcile with the publishers' own numbers. The FSA API told us how many establishments each council's file holds: silver has exactly that many. The Companies House filter counted the rows it kept: silver has exactly that many companies. And our new mart adds back up to silver, so the long tail you just saw doesn't lose or double count anything.
 
-Then the failures. Drugs is %{g_drugs_pct}, outside the %{group_tol} group tolerance. More interesting: police.uk is below ONS in all %{groups_below} groups. If it were noise you'd see some above and some below. So the gap is systematic: coverage or timing, not one bad category mapping.
+Then the links, measured on hand labels the model never saw: precision %{holdout_precision} against a bar of %{min_precision}, recall %{assay_recall} against %{min_recall}.
 
-And the MoJ table has a value that doesn't fit: Dorset's %{moj_bad_year} rate of %{moj_bad_rate} per 100,000 against %{moj_bad_count} offences implies a population of %{moj_bad_implied}, against about %{moj_median_pop} in the other years. We flag it. We do not fix it, and we haven't explained it.
+Warnings: a handful of postcodes we can't repair, and source freshness. And for context, not as a check: only %{link_rate_pct} of food businesses link to a company, because many of them aren't companies at all.
 
-LIVE DEMO: `make assay`. Show the PASS line and the three warnings. Optional: `make demo-assay-fail` tightens the tolerance to 10% in a temporary config and shows the exit code 1.
+LIVE DEMO: `make assay`. Show the PASS line. Optional: `make demo-assay-fail` raises the recall bar to 0.8 in a temporary config and shows exit code 1.
 -->
 
 ---
@@ -1016,35 +1199,35 @@ stage: assay
 <div>
 
 1. **Don't tune the tolerance until it passes.** Read which check failed and its severity.
-2. **Suspect yourself first**: a missing month, duplicate ids, a changed category mapping, the wrong table or edition.
-3. **Then check the official source against itself.** Official tables can be inconsistent; report it to the publisher, don't silently fix it.
+2. **Suspect yourself first**: a parser that dropped rows, a filter that let other areas in, a join that loses rows.
+3. **Then check the publisher against itself**: the API's count against its own file. Report what's wrong; don't silently fix it.
 4. **If the gap is real and explained, write it down** next to the tolerance, in version control, and keep the check.
-5. **Publish the aligned comparison with its caveats**, never the naive one.
+5. **Publish the number with its caveats**: the head and the tail, the link rate and why.
 
-### our remaining %{aligned_pct}: hypotheses
+### the one we watch: recall %{assay_recall}
 
-untested: timing and revisions after the extract; several offences per police.uk record; crimes outside all %{police_neighbourhoods} polygons. Tested: gaps *between* polygons (%{cov_month}: %{cov_missing} of %{cov_inside} missed).
+It passes the %{min_recall} bar, but %{holdout_fn} of %{holdout_pos} true links in the holdout are missed. Raising the bar means labelling more pairs, not quietly lowering the threshold.
 
 </div>
 <div>
 
-<WorkerScreen widget="poll" height="250px">
+<WorkerScreen widget="poll" height="300px">
 <PollFallback id="assay-fails" />
 </WorkerScreen>
 
-<LiveDemo cmd="make demo-assay-fail" note="optional, only if ahead: tolerance 10% -> exit 1" />
+<LiveDemo cmd="make demo-assay-fail" note="optional, only if ahead: recall bar 0.8 -> exit 1" />
 
 </div>
 </div>
 
 <!--
-[25:45, 60 s] What to do when the assay fails. This is the slide I'd like you to photograph.
+[27:45, 60 s] What to do when the assay fails. This is the slide I'd like you to photograph.
 
-PRESENTER: Go live poll:assay-fails while I talk. "Your numbers disagree by 12%."
+PRESENTER: Go live poll:assay-fails while I talk. "Your link recall drops below the bar you set."
 
-One: don't move the tolerance until it passes. Two: suspect your own pipeline first. Three: check the official source against itself. Four: if the gap is real and explained, write the explanation next to the tolerance, in the open. Five: publish the aligned comparison with caveats.
+One: don't move the tolerance until it passes. Two: suspect your own pipeline first. Three: check the publisher against itself. Four: if the gap is real and explained, write the explanation next to the tolerance, in the open. Five: publish the number with its caveats.
 
-Our remaining %{aligned_pct} isn't explained yet. I have hypotheses and I'm labelling them as hypotheses. One I could test: for %{cov_month} I re-fetched the force area by plain rectangles and found %{cov_missing} crimes inside the neighbourhood polygons that we had missed. So gaps between polygons aren't it, for that month. Crimes snapped outside every polygon are still untested.
+The check I watch is recall. It passes, but we still miss %{holdout_fn} of %{holdout_pos} true links in the holdout. If I want a higher bar, the honest fix is more labels, not a quieter threshold.
 
 Skip the `make demo-assay-fail` box unless you are ahead of time; it is also a good Q&A answer.
 
@@ -1060,13 +1243,13 @@ stage: assay
 <div class="da-cols">
 <div>
 
-### polite, reproducible scraping
+### acquire politely, bulk first
 
-User-Agent with a link, robots.txt, per-host limits, Retry-After, conditional GET. Land raw files read-only with a manifest. Commit a small snapshot so anyone can replay.
+Bulk download when there is one, an API to find and check it, scrape only what has no other door. Identify yourself, respect rate limits, land raw files read-only with a manifest, commit a small snapshot so anyone can replay.
 
 ### practical entity matching
 
-Normalise first, block on cheap keys, score with m and u you can explain, pick the threshold as a product decision, and measure precision and recall on labels you didn't tune on, weighted to the population you're matching.
+Normalise first, but don't trust address text: one building had %{spellings} spellings. Block on cheap keys, discount the busy postcodes, pick the threshold as a product decision, and measure on labels you didn't tune on.
 
 </div>
 <div>
@@ -1077,15 +1260,15 @@ Parquet + Iceberg + DuckDB + dbt: %{bench_seconds} end to end on %{bench_cpus} C
 
 ### always assay
 
-Compare with the official figure, align definitions before you compare, set tolerances before you look, and publish the gap with the explanation.
+Reconcile with the publisher's own counts, check your tables add up, set tolerances before you look, and look at the long tail, not just the head.
 
 </div>
 </div>
 
 <!--
-[26:45, 60 s] Four things to take home.
+[28:45, 60 s] Four things to take home.
 
-Scrape politely and keep the raw files, so you can replay. Match with a model you can explain and numbers you measured. Run it on open formats on the hardware you have. And always assay: the comparison with the official figure is where you find out what you actually built.
+Get the data the cheapest honest way: bulk first, an API to check it, scraping last, and keep the raw files so you can replay. Match with a model you can explain, and don't trust address text. Run it on open formats on the hardware you have. And always assay: reconcile with the publisher, and look at the tail as well as the head.
 -->
 
 ---
@@ -1109,18 +1292,18 @@ brand: large
 
 ### sources
 
-data.police.uk &middot; Food Standards Agency FHRS open data &middot; Companies House Free Company Data Product &middot; ONS Crime in England and Wales: Police Force Area data tables (YE June 2026) &middot; MoJ Knife and Offensive Weapon Sentencing Statistics (Apr-Jun 2026)
+Food Standards Agency FHRS open data &middot; Companies House Free Company Data Product (BasicCompanyData %{ch_product_date})
 
-<p class="small">Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>. Source: Office for National Statistics licensed under the Open Government Licence v3.0. This talk: &copy; 2026 Rose Traviss, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Code: MIT.</p>
+<p class="small">Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>. This talk: &copy; 2026 Rose Traviss, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Code: MIT.</p>
 
 ::right::
 
-<WorkerScreen widget="qa" height="330px" extra="&n=5">
+<WorkerScreen widget="qa" height="400px" extra="&n=5">
 Ask on your phone at <strong class="gold">%{worker_join_display}</strong> (same QR as earlier), or find me afterwards.
 </WorkerScreen>
 
 <!--
-[27:45, Q&A, about 2 min] Thank you. The repo has the code, the committed snapshot and this deck, and the make targets replay everything you saw.
+[29:45, Q&A, about 2 min] Thank you. The repo has the code, the committed snapshot and this deck, and the make targets replay everything you saw.
 
 PRESENTER: /screen/qa shows the top questions by upvotes. Take them from the top. Mark answered in /admin.
 

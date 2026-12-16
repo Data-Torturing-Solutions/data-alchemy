@@ -1,13 +1,12 @@
-"""Citrinitas: dedupe and link records across sources that share no common identifier.
+"""Citrinitas: link records across sources that share no common identifier.
 
 ``alchemy citrinitas [--threshold P]`` reads silver Parquet and writes to ``data/silver/``:
 
-* ``police_crimes``       one row per police.uk crime id (deduplicated from ``police_crimes_landed``)
 * ``link_candidates``     every scored FSA x Companies House pair (p >= 0.001) with names, for review
 * ``entity_links``        accepted links ``(left_source, left_id, right_source, right_id,
                           match_probability, match_weight, match_reason)``
 * ``entity_clusters``     ``(cluster_id, source, record_id, cluster_size)`` for every FSA and CH record
-* ``_citrinitas.json``    dedupe stats, model parameters, precision/recall on the labelled pairs
+* ``_citrinitas.json``    model parameters, link counts, precision/recall on the labelled pairs
 """
 
 from __future__ import annotations
@@ -30,7 +29,7 @@ def _threshold(cfg: Config) -> float:
 
 def run(cfg: Config, argv: list[str]) -> int:
     from alchemy.albedo import write_table
-    from alchemy.citrinitas import cluster, evaluate, link, police
+    from alchemy.citrinitas import cluster, evaluate, link
 
     ap = argparse.ArgumentParser(prog="alchemy citrinitas")
     ap.add_argument("--threshold", type=float, default=None, help="link threshold (default alchemy.toml)")
@@ -43,15 +42,7 @@ def run(cfg: Config, argv: list[str]) -> int:
     con.execute(f"set threads = {int(cfg.get('citrinitas.threads', 2))}")
     report: dict[str, Any] = {}
 
-    # 1. police dedupe
-    report["police_dedupe"] = police.dedupe(con, str(silver / "police_crimes_landed.parquet"))
-    copy_to_parquet(con, "select * from police_crimes order by month, crime_id", silver / "police_crimes.parquet")
-    pd_ = report["police_dedupe"]
-    print(f"[citrinitas] police: {pd_['landed_rows']:,} landed rows -> {pd_['unique_crimes']:,} unique crimes "
-          f"({pd_['duplicate_rows_removed']:,} duplicate rows from overlapping polygons removed; "
-          f"{pd_['rows_sharing_persistent_id_same_month']:,} rows share a persistent_id in the same month: kept, flagged)")
-
-    # 2. FSA <-> Companies House
+    # 1. FSA <-> Companies House
     t1 = time.time()
     link.prepare(con, str(silver / "fsa_establishments.parquet"), str(silver / "ch_companies.parquet"))
     report["model"] = link.score(con, u_max_pairs=float(cfg.get("citrinitas.u_max_pairs", 2e6)))
@@ -86,7 +77,7 @@ def run(cfg: Config, argv: list[str]) -> int:
     """)
     _write(con, "entity_links", silver)
 
-    # 3. clusters
+    # 2. clusters
     records = [("fsa", str(r[0])) for r in con.execute(
         f"select fhrsid from read_parquet('{silver / 'fsa_establishments.parquet'}')").fetchall()]
     records += [("companies_house", r[0]) for r in con.execute(
@@ -101,7 +92,7 @@ def run(cfg: Config, argv: list[str]) -> int:
                           "multi_record_clusters": len(multi),
                           "largest_cluster": max((r["cluster_size"] for r in rows), default=0)}
 
-    # 4. evaluation against hand-labelled pairs (see evaluate.py for how to read these numbers)
+    # 3. evaluation against hand-labelled pairs (see evaluate.py for how to read these numbers)
     labels = evaluate.load_labels(include_unsure=True)
     predicted = {(r[0], r[1]) for r in con.execute("select fhrsid, company_number from links").fetchall()}
     scored = {(r[0], r[1]): r[2] for r in con.execute(

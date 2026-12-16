@@ -1,55 +1,5 @@
 {
   "sources": {
-    "police": {
-      "run_id": "20261216T112437Z",
-      "files": 376,
-      "raw_bytes": 30036444,
-      "gz_bytes": 4260349,
-      "fetched_from": "2026-12-16T11:24:38+00:00",
-      "fetched_to": "2026-12-16T11:26:59+00:00",
-      "summary": {
-        "months": [
-          "2025-07",
-          "2025-08",
-          "2025-09",
-          "2025-10",
-          "2025-11",
-          "2025-12",
-          "2026-01",
-          "2026-02",
-          "2026-03",
-          "2026-04",
-          "2026-05",
-          "2026-06",
-          "2026-07",
-          "2026-08",
-          "2026-09",
-          "2026-10"
-        ],
-        "neighbourhoods": 21,
-        "crimes_street_rows_raw": 78136,
-        "crimes_street_rows_by_month": {
-          "2025-07": 5921,
-          "2025-08": 5017,
-          "2025-09": 4220,
-          "2025-10": 4440,
-          "2025-11": 4060,
-          "2025-12": 4238,
-          "2026-01": 4090,
-          "2026-02": 4203,
-          "2026-03": 4552,
-          "2026-04": 4695,
-          "2026-05": 5248,
-          "2026-06": 5089,
-          "2026-07": 6322,
-          "2026-08": 5845,
-          "2026-09": 5115,
-          "2026-10": 5081
-        },
-        "crimes_no_location_rows": 216,
-        "note": "row counts are raw API rows before dedup by crime id"
-      }
-    },
     "fsa": {
       "run_id": "20261216T112427Z",
       "files": 4,
@@ -136,38 +86,9 @@
         "rows_kept": 65906,
         "rows_scanned": 5702148
       }
-    },
-    "ons_prc": {
-      "run_id": "20261216T112430Z",
-      "files": 2,
-      "raw_bytes": 774455,
-      "gz_bytes": 647534,
-      "fetched_from": "2026-12-16T11:24:31+00:00",
-      "fetched_to": "2026-12-16T11:24:32+00:00",
-      "summary": {
-        "edition": "yearendingjune2026",
-        "file": "pfatablesyejune2026.xlsx",
-        "release_date": "22 October 2026",
-        "editions_listed": 34
-      }
-    },
-    "moj": {
-      "run_id": "20261216T112432Z",
-      "files": 3,
-      "raw_bytes": 285784,
-      "gz_bytes": 196250,
-      "fetched_from": "2026-12-16T11:24:33+00:00",
-      "fetched_to": "2026-12-16T11:24:35+00:00",
-      "summary": {
-        "publication": "Knife and Offensive Weapon Sentencing Statistics: April to June 2026",
-        "published": "2026-11-19T09:30:00Z",
-        "file": "OFFICAL_SENSITIVE__Knife_and_Offensive_Weapon_Sentencing_Q2_2026.xlsx",
-        "attachment_title": "Knife and offensive weapon sentencing quarterly: April to June main tables",
-        "table": "Table_4"
-      }
     }
   },
-  "total_gz_bytes": 10764050,
+  "total_gz_bytes": 5659917,
   "updated_at": "2026-12-16T11:32:24+00:00",
   "budget_bytes": 40000000
 }

@@ -1,14 +1,4 @@
 {
-  "police_dedupe": {
-    "landed_rows": 78352,
-    "unique_crimes": 78352,
-    "crimes_seen_in_more_than_one_call": 0,
-    "duplicate_rows_removed": 0,
-    "rows_sharing_persistent_id_same_month": 360,
-    "persistent_id_groups": 174,
-    "rows_if_persistent_id_groups_collapsed": 78166,
-    "no_location_crimes": 216
-  },
   "model": {
     "probability_two_random_records_match": 3.4024992482161068e-06,
     "scored_pairs": 7915,
@@ -91,7 +81,7 @@
     "links": 1006,
     "companies_linked": 959,
     "ambiguous_establishments": 15,
-    "seconds": 6.1
+    "seconds": 16.9
   },
   "clusters": {
     "records": 74666,
@@ -821,5 +811,5 @@
       "f1": 0.5194805194805194
     }
   ],
-  "seconds": 6.8
+  "seconds": 17.4
 }

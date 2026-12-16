@@ -1,58 +1,14 @@
-"""Dedupe, clustering, match reasons and the evaluation maths."""
+"""Clustering, match reasons and the evaluation maths."""
 
 import csv
-import gzip
-import json
-from collections import Counter
 from itertools import product
 
 import duckdb
-import pyarrow as pa
-import pyarrow.parquet as pq
-import pytest
 
-from alchemy.albedo.dates import to_date
-from alchemy.albedo.readers import POLICE_SCHEMA
-from alchemy.citrinitas import police
 from alchemy.citrinitas.cluster import clusters
 from alchemy.citrinitas.evaluate import SWEEP_THRESHOLDS, LABELS, band_estimate, load_labels, metrics, sweep
 from alchemy.citrinitas.link import NAME_REASON, POSTCODE_REASON, _reason_sql, reason
 
-from conftest import snapshot_file
-
-
-def _rows(path, neighbourhood):
-    out = []
-    for c in json.loads(gzip.open(path).read()):
-        loc = c.get("location") or {}
-        out.append({"crime_id": int(c["id"]), "persistent_id": c.get("persistent_id") or None,
-                    "month": to_date(c["month"]), "category": c["category"],
-                    "has_location": True, "neighbourhood": neighbourhood, "source_file": path.name,
-                    "latitude": float(loc["latitude"]) if loc.get("latitude") else None})
-    return out
-
-
-def test_police_dedupe_on_real_rows(tmp_path):
-    """Real police.uk rows; the same file landed twice simulates two overlapping neighbourhood polygons."""
-    f = snapshot_file("police/*/crimes-street_2026-02_55.DU3003.json.gz")
-    a = _rows(f, "DU3003")
-    b = _rows(f, "DU3003-overlap")[:5]
-    landed = a + b
-    t = pa.Table.from_pylist(landed, schema=pa.schema([POLICE_SCHEMA.field(n) for n in landed[0]]))
-    p = tmp_path / "landed.parquet"
-    pq.write_table(t, p)
-    con = duckdb.connect()
-    s = police.dedupe(con, str(p))
-    assert s["landed_rows"] == len(a) + 5
-    assert s["unique_crimes"] == len({r["crime_id"] for r in a})
-    assert s["duplicate_rows_removed"] == 5
-    assert s["crimes_seen_in_more_than_one_call"] == 5
-    n = con.execute("select max(n_landed), count(*) - count(distinct crime_id) from police_crimes").fetchone()
-    assert n == (2, 0)
-    # rows with a shared persistent_id in a month are flagged, not removed
-    shared = Counter((r["persistent_id"], r["month"]) for r in a if r["persistent_id"])
-    expected = sum(v for v in shared.values() if v > 1)
-    assert s["rows_sharing_persistent_id_same_month"] == expected
 
 
 def test_clusters_transitive():

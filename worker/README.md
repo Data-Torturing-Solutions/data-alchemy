@@ -1,7 +1,7 @@
 # Audience worker
 
 Live audience interaction for **"Data Alchemy: Turning Lead into Gold"**: polls, the *match-or-not*
-entity-matching game, the *assay* guessing game (wisdom of the crowd vs. the official figure vs. our pipeline)
+entity-matching game, the *assay* guessing game (wisdom of the crowd vs. the publisher's figure vs. our pipeline)
 and moderated Q&A. It is one Cloudflare Worker with one SQLite-backed Durable Object per room code. It uses the
 WebSocket Hibernation API for live updates and Workers static assets for the pages. It runs on the
 Workers **Free** plan.
@@ -35,7 +35,12 @@ The activities come from `content/activities.json`. Wrangler bundles the file at
 you change it. The pipeline generates the file from real output (`alchemy export-worker-content`, run at the end of
 `make replay`). The file committed in the repo **is that pipeline output** for the committed snapshot: the match pairs
 are real FSA establishments and Companies House companies (public registers, OGL v3.0) with the matcher's
-probability and my hand label, and the assay figures are real ONS / MoJ / pipeline numbers. It has no `sample`
+probability and my hand label, and the assay items are real Companies House figures about the busiest registered
+office in the area: `a1` asks how many companies give it as their registered office (pipeline value: how many of
+those are still Active), `a2` asks how many ways the first line of its address is written (pipeline value: how many
+remain after ignoring case, punctuation and spacing). The polls include `acquire` (how you get open data in) and
+`assay-fails` (what you do when link recall drops below the bar). The deck uses `a2`; `a1`, `acquire` and the match
+pairs are spares. It has no `sample`
 key. `"sample": true` is only for a hand-made placeholder file (e.g. before you have run the pipeline); while one is
 loaded, every page shows a "sample content" banner.
 
@@ -47,8 +52,8 @@ loaded, every page shows a "sample content" banner.
   "polls": [{ "id": "stack", "question": "…", "options": ["…", "…"] }],          // 2–8 options
   "match": [{ "id": "m1", "left": { "source": "fsa", "text": "…" }, "right": { "source": "companies_house", "text": "…" },
               "truth": "same" | "different", "matcher_probability": 0.93, "explanation": "…" }],
-  "assay": [{ "id": "a1", "question": "…", "unit": "crimes",
-              "official": { "value": 0, "source": "ONS …", "url": "https://…" },
+  "assay": [{ "id": "a1", "question": "…", "unit": "companies",
+              "official": { "value": 0, "source": "Companies House …", "url": "https://…" },
               "pipeline": { "value": 0, "note": "…" }, "min": 0, "max": 0 }]
 }
 ```

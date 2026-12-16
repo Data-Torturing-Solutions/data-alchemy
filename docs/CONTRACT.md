@@ -9,25 +9,22 @@ Four stages + the assay, using UK open data under the Open Government Licence v3
 
 | Stage | Meaning in this repo | Python package |
 |---|---|---|
-| Nigredo | polite, reproducible scraping into an immutable raw landing zone you can replay | `alchemy.nigredo` |
-| Albedo | normalise dates, names, addresses/postcodes, units | `alchemy.albedo` |
-| Citrinitas | dedupe and link records across sources sharing no common ID | `alchemy.citrinitas` |
+| Nigredo | polite, reproducible fetching (bulk download, API, scrape) into an immutable raw landing zone you can replay | `alchemy.nigredo` |
+| Albedo | normalise dates, names, addresses/postcodes | `alchemy.albedo` |
+| Citrinitas | link records across sources sharing no common ID | `alchemy.citrinitas` |
 | Rubedo | model for analysis: Parquet + Apache Iceberg + DuckDB + dbt on one laptop | `alchemy.rubedo` + `dbt/` |
-| Assay | test our numbers against published official statistics; report and explain failures | `alchemy.assay` |
+| Assay | test our numbers against the publishers' own counts and hand-labelled links; report and explain failures | `alchemy.assay` |
 
 ## Demo area (configurable)
-Default area is **Dorset** (Dorset Police force area; FSA authorities Dorset + BCP;
+Default area is **Dorset** (FSA authorities Dorset + BCP;
 Companies House registered-office postcodes in DT and BH areas). Everything area-specific
 lives in `alchemy.toml` so a speaker can switch area (e.g. to the conference city).
 
 ## Sources
 | key | source | how | notes |
 |---|---|---|---|
-| `police` | data.police.uk API (`/api/crimes-street/all-crime?poly=…&date=YYYY-MM`, `/api/forces`, neighbourhoods/boundaries) | JSON | 15 req/s limit, 10k crimes per call cap -> split polygons. Last 12 available months (see `/api/crimes-street-dates`). |
-| `fsa` | Food Standards Agency FHRS open data (`https://api.ratings.food.gov.uk/` with header `x-api-version: 2`, and the per-authority XML open-data files) | XML/JSON | |
-| `companies_house` | Companies House free bulk "BasicCompanyData" (`https://download.companieshouse.gov.uk/en_output.html`, 7 part zips ~70MB each). Optional enrichment via the API if `CH_API_KEY` is set. | CSV in zip | live mode streams parts and keeps only rows matching area postcodes |
-| `ons_prc` | ONS police recorded crime by Community Safety Partnership / local authority (xlsx, merged headers) | XLSX | the **assay** reference for police.uk counts |
-| `moj` | One Ministry of Justice statistics table relevant to the area (e.g. criminal court statistics / outcomes by police force area) — messy spreadsheet or ODS/CSV with merged headers | XLSX/ODS/CSV | Albedo showcase + second assay |
+| `fsa` | Food Standards Agency FHRS open data (`https://api.ratings.food.gov.uk/` with header `x-api-version: 2`, and the per-authority XML open-data files) | API JSON, then bulk XML | the API's `EstablishmentCount` is the assay's reference for each authority |
+| `companies_house` | Companies House free bulk "BasicCompanyData" (`https://download.companieshouse.gov.uk/en_output.html`, 7 part zips ~70MB each) | scraped index page, then CSV in zip | live mode streams parts and keeps only rows matching area postcodes; the REST API is not used (600 requests per 5 minutes; see docs/SOURCES.md) |
 
 ## Repo layout
 ```
@@ -74,18 +71,14 @@ docs/                   CONTRACT.md, RUNBOOK.md (on-stage runbook), SOURCES.md (
   ```python
   from alchemy import config, nigredo
   cfg = config.load()                       # cfg.mode from $ALCHEMY_MODE (default "replay")
-  run = nigredo.current_run(cfg, "police")  # replay -> the snapshot's run; live -> newest complete run
+  run = nigredo.current_run(cfg, "fsa")     # replay -> the snapshot's run; live -> newest complete run
   for rec, path in run.files():             # rec = manifest line; rec["kind"] says what the file is
       ...
   ```
 - A run is complete when its manifest has a final `{"kind": "_run", "summary": {...}}` line.
 - Manifest lines carry a `kind` (plus `rows` where meaningful). Kinds per source:
-  - `police`: `dates`, `force`, `neighbourhoods`, `boundary`, `crimes_street` (JSON array per month x neighbourhood
-    polygon; params `date`, `neighbourhood`, `part`), `crimes_no_location` (per month). Not deduplicated here.
   - `fsa`: `authority` (API JSON), `establishments_xml` (FHRS open-data XML per authority).
-  - `companies_house`: `index` (HTML), `companies_csv` (one CSV per bulk part, header + only DT/BH rows, bytes as published).
-  - `ons_prc`: `dataset_page` (HTML), `xlsx` (PFA data tables; CSP figures in sheets `Table C1`..`Table C5`, PFA in `Table P1`..).
-  - `moj`: `search`, `publication` (GOV.UK API JSON), `table_file` (xlsx; the table to use is `rec["table"]`, = `Table_4`).
+  - `companies_house`: `index` (HTML, scraped for the part zip names), `companies_csv` (one CSV per bulk part, header + only DT/BH rows, bytes as published).
 - `data/snapshot/SNAPSHOT.json` summarises the committed snapshot (run ids, file counts, raw/gz bytes, fetch summaries).
 
 ## CLI dispatch (implemented in `src/alchemy/cli.py`)
@@ -103,16 +96,12 @@ docs/                   CONTRACT.md, RUNBOOK.md (on-stage runbook), SOURCES.md (
   `alchemy export-worker-content [--out PATH]`. `ALCHEMY_DBT_QUIET=1` makes dbt quiet.
 - Makefile deck targets expect `deck/package.json` scripts `dev`, `export:pdf`, `export:pptx`;
   worker targets run `npx wrangler dev` / `npx wrangler deploy` in `worker/`.
-- Police months: last 12 published months **plus** the ONS reference year (`align_from`/`align_to` in
-  `alchemy.toml`, currently 2025-07..2026-06 = ONS "year ending June 2026"), so the assay can compare like with like.
 
 ## Table names (DuckDB / Iceberg namespace `alchemy`)
 All silver/gold tables are Parquet files `data/<layer>/<name>.parquet`; each stage also writes `_<stage>.json` metrics.
-- silver (albedo): `police_crimes_landed` (every row as landed, one per crime per polygon call), `fsa_establishments`,
-  `ch_companies`, `ons_prc` (long: table_id, area_level, area_code, area_key, measure, offence_group, period, value,
-  marker), `moj_table_4` (long: area_key, measure `offences|rate_per_100k`, year_label, period, value, marker)
-- silver (citrinitas): `police_crimes` (deduplicated: one row per `crime_id`, + `n_landed`, `landed_in`,
-  `persistent_id_rows`), `link_candidates` (every scored FSA x company pair with both records' text and `accepted`),
+- silver (albedo): `fsa_establishments`, `ch_companies` (one row per company; raw address lines, `post_town`,
+  `county_raw` kept next to the normalised `address`, `postcode`, `postcode_valid`, `postcode_issue`)
+- silver (citrinitas): `link_candidates` (every scored FSA x company pair with both records' text and `accepted`),
   `entity_links` (left_source=`fsa`, left_id=fhrsid, right_source=`companies_house`, right_id=company_number,
   match_probability, match_weight, match_reason), `entity_clusters` (cluster_id `CH-<number>`|`FSA-<fhrsid>`, source,
   record_id, cluster_size). Threshold: `citrinitas.threshold` in `alchemy.toml`. Labels for precision/recall:
@@ -120,19 +109,23 @@ All silver/gold tables are Parquet files `data/<layer>/<name>.parquet`; each sta
   `link_candidates`, so `_citrinitas.json` reports plain metrics (`evaluation`, with `unsure` counts and
   `precision_unsure_as_wrong`), a population-weighted estimate per probability band (`evaluation_weighted`), and
   sweeps over thresholds 0.05..0.99 (`evaluation_sweep` holdout, `evaluation_sweep_dev`).
-- gold (dbt marts): `fct_crime_monthly`, `dim_business` (FSA establishments linked to companies),
-  `mart_food_hygiene_by_company`, `assay_police_vs_ons`, `mart_moj_knife_by_pfa`; plus the DuckDB file
-  `data/gold/alchemy.duckdb` (schemas `staging`, `intermediate`, `main`, `ref` for seeds).
+- gold (dbt marts): `dim_business` (FSA establishments linked to companies), `mart_food_hygiene_by_company`,
+  `mart_registered_offices` (one row per registered-office postcode: `companies`, `active_companies`,
+  `line1_spellings`, `most_common_line1`, `office_rank`, `cumulative_share`); plus the DuckDB file
+  `data/gold/alchemy.duckdb` (schemas `staging`, `intermediate`, `main`). No seeds.
 - Iceberg tables mirror gold marts at `data/warehouse/` with catalog `data/warehouse/catalog.db`; each pipeline run
   adds snapshots tagged with the snapshot properties `alchemy.run` and `alchemy.threshold` (the Citrinitas link
   threshold of that build; the deck's time-travel slide picks its runs by it).
 - Assay output: `reports/assay.md`, `reports/assay.json` (checks with severity `error` = fails the run, `warn` =
   flagged, `info` = shown for context; tolerances in `alchemy.toml` `[assay]`). `reports/example/` is a committed copy.
-  Periods, month counts, force name, neighbourhood count and publication titles in the report are read from the landed
-  data (`assay.json` `provenance`), never typed into code. `alchemy assay` exits 2 with "run `make replay` first" if
-  its inputs are missing. Optional network check `make assay-coverage MONTH=YYYY-MM`
-  (`python -m alchemy.assay.coverage`) writes `reports/coverage_check.json` (committed copy in `reports/example/`),
-  which the report quotes under the polygon-coverage hypothesis.
+  Checks (`src/alchemy/assay/checks.py`): `fsa_count_<id>` (silver rows per authority vs the API's
+  `EstablishmentCount`), `ch_rows_match_filter` (silver vs rows the Nigredo filter kept), `ch_area_filter_held`,
+  `ch_postcodes_valid` (warn), `registered_offices_add_up`, `one_company_per_establishment`,
+  `link_precision_holdout` and `link_recall_holdout` (hand-labelled holdout pairs), `fsa_link_rate` (info),
+  `fsa_fresh_<id>` and `ch_product_fresh` (warn: publication to fetch, in days). The JSON also carries `offices`
+  (the head and long tail of `mart_registered_offices`). Authority names, counts and product dates in the report
+  are read from the landed data (`assay.json` `provenance`), never typed into code. `alchemy assay` exits 2 with
+  "run `make replay` first" if its inputs are missing.
 
 ## Make targets (must all work on a laptop and a 2 vCPU / 4 GB VM)
 - `make setup`    uv sync (+ duckdb extensions)
@@ -148,14 +141,13 @@ All silver/gold tables are Parquet files `data/<layer>/<name>.parquet`; each sta
 - `make explore`  open DuckDB UI / shell on the gold tables (`SQL="..."` for one query, `UI=1` for the web UI)
 - `make history`  Iceberg snapshots per run + time travel (`HISTORY_ARGS`, default: last 3 runs of
   `mart_food_hygiene_by_company`; `alchemy rubedo --history [--table T] [--last N]`)
-- `make assay-coverage MONTH=YYYY-MM`  optional, NETWORK: tests the polygon-coverage hypothesis for one month
 
 ## Audience worker (worker/)
 Cloudflare Worker + one Durable Object per talk room (SQLite-backed DO, WebSocket hibernation).
 Audience UI at `/` (mobile-first, no login, anonymous id cookie); presenter control at `/admin` (bearer token
 from secret `ADMIN_TOKEN`); embeddable live result views at `/screen/<widget>` for the deck (iframes).
 Activities: `poll`, `match` (match-or-not game: two messy records, vote same/different, reveal matcher score),
-`assay` (guess an official figure, reveal pipeline vs official), `qa` (questions + upvotes, moderation).
+`assay` (guess a figure, reveal the publisher's value and the pipeline's), `qa` (questions + upvotes, moderation).
 Activity content is loaded from `worker/content/activities.json`, generated from real pipeline output by
 `alchemy export-worker-content` (falls back to the committed file).
 Room code via `?room=CODE` (default `GOLD`, var `DEFAULT_ROOM`). Screens: `/screen/{join,poll,match,assay,qa}?room=CODE[&theme=dark|light|transparent][&brand=0]` (`brand=0` hides the corner Assize mark; the deck always sends it because its slide footer carries the logo).

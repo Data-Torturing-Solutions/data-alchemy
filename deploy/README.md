@@ -1,9 +1,9 @@
 # Running data-alchemy: laptop, Docker, small VM
 
 The pipeline is offline by default: `make replay` rebuilds everything from the committed `data/snapshot/`
-(about 11 MB) without touching the network. It needs Python 3.13 (pinned in `.python-version`, which uv picks up),
-[uv](https://docs.astral.sh/uv/), `make` and about 500 MB RAM. A clean replay took 23 s on 2 CPUs with a peak RSS of
-454 MB (`make deck-benchmark`, `deck/data/benchmark.json`).
+(about 5.7 MB) without touching the network. It needs Python 3.13 (pinned in `.python-version`, which uv picks up),
+[uv](https://docs.astral.sh/uv/), `make` and about 500 MB RAM. A clean replay took 44 s on 2 CPUs (Windows ARM64) with a peak
+of 355 MB (`make deck-benchmark`, `deck/data/benchmark.json`).
 
 The deck and the audience worker also need Node.js 22+.
 
@@ -43,10 +43,10 @@ make docker-build      # docker build -f deploy/Dockerfile -t data-alchemy .  (r
 make docker-run        # read-only explore endpoint on http://localhost:8080
 # or
 docker compose -f deploy/docker-compose.yml up -d          # refresh data: add --build (replay runs in the image build)
-curl 'http://localhost:8080/query?sql=select+*+from+assay_police_vs_ons'
+curl 'http://localhost:8080/query?sql=select+*+from+mart_registered_offices+limit+10'
 ```
 
-Endpoints of `deploy/serve.py`: `/health`, `/assay` (reports/assay.md), `/tables` (the gold marts and seeds; the dbt
+Endpoints of `deploy/serve.py`: `/health`, `/assay` (reports/assay.md), `/tables` (the gold marts; the dbt
 staging/intermediate views read Parquet files and are not queryable here), `/query?sql=...`. The query
 endpoint opens the gold DuckDB file read-only, disables external access (no `read_csv('/etc/passwd')`), accepts
 one `SELECT`/`WITH`/`DESCRIBE`/`SHOW`/`SUMMARIZE` statement and returns at most 1000 rows. It binds to 127.0.0.1 in

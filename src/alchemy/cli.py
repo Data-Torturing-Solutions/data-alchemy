@@ -31,7 +31,7 @@ STAGES = {
     "albedo": ("alchemy.albedo", "normalise dates, names, addresses, units -> silver"),
     "citrinitas": ("alchemy.citrinitas", "dedupe + link records across sources"),
     "rubedo": ("alchemy.rubedo", "Parquet + Iceberg + DuckDB + dbt -> gold"),
-    "assay": ("alchemy.assay", "test our numbers against official statistics"),
+    "assay": ("alchemy.assay", "test our numbers against the publishers' own counts"),
     "explore": ("alchemy.rubedo.explore", "open DuckDB UI / shell on the gold tables"),
     "export-worker-content": ("alchemy.export_worker_content", "write worker/content/activities.json"),
 }
@@ -137,7 +137,7 @@ def _summary_table(res: dict, title: str) -> None:
     for k, v in res.items():
         detail = v.get("error") or ", ".join(
             f"{kk}={vv}" for kk, vv in v.items()
-            if kk not in ("run_id", "files", "parts", "authorities", "crimes_street_rows_by_month", "months")
+            if kk not in ("run_id", "files", "parts", "authorities")
             and not isinstance(vv, (dict, list)))
         t.add_row(k, str(v.get("run_id", "")), str(v.get("files", "")), detail)
     console.print(t)

@@ -59,8 +59,8 @@ INDEX = """<!doctype html><meta charset=utf-8><title>Data Alchemy: gold tables</
 a{color:#e8b931}code,textarea{font-family:monospace}textarea{width:100%;height:6rem;background:#0f1113;color:#ffe08a}</style>
 <h1>Data Alchemy: gold tables (read-only)</h1>
 <p><a href="/assay">assay report</a> &middot; <a href="/tables">tables (JSON)</a></p>
-<form action="/query"><textarea name="sql">select comparison_group, ons_count, police_uk_aligned, pct_difference
-from assay_police_vs_ons order by ons_count desc</textarea><button>run</button></form>
+<form action="/query"><textarea name="sql">select postcode, companies, line1_spellings, most_common_line1
+from mart_registered_offices order by office_rank limit 20</textarea><button>run</button></form>
 <p>Contains public sector information licensed under the Open Government Licence v3.0.</p>"""
 
 

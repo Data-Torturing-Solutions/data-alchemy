@@ -25,8 +25,7 @@ from typing import Any
 
 from alchemy.config import Config
 
-MARTS = ["fct_crime_monthly", "dim_business", "mart_food_hygiene_by_company", "assay_police_vs_ons",
-         "mart_moj_knife_by_pfa"]
+MARTS = ["dim_business", "mart_food_hygiene_by_company", "mart_registered_offices"]
 
 
 def gold_dir(cfg: Config) -> Path:

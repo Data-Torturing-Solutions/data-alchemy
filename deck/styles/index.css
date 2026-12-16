@@ -176,3 +176,12 @@
 .col-bottom.why-now { margin-bottom: 1.5rem; }
 .punchline { font-size: 1.05rem; font-weight: 600; color: var(--da-gold-light) !important; margin: .3rem 0 0 !important;
   border-left: 4px solid var(--da-gold); padding-left: .7rem; }
+
+/* join slide: offline / print fallback inside the join screen (QR beside the privacy line) */
+.join-fallback { display: flex; gap: 1.6rem; align-items: center; justify-content: center; height: 88%; font-size: .95rem; }
+.join-fallback p { max-width: 22rem; }
+
+/* tech asides (DuckDB, Parquet, dbt, Iceberg): one format, what / why on the left, a small demo on the right */
+.slidev-layout.tech-aside h3 { text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; margin-top: .55rem; }
+.slidev-layout.tech-aside ul { font-size: .86rem; }
+.slidev-layout.tech-aside .col-right pre { font-size: .7rem !important; }

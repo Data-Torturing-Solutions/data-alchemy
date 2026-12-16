@@ -1,22 +1,10 @@
 {
-  "police_crimes_landed": {
-    "rows": 78352,
-    "seconds": 0.8
-  },
   "fsa_establishments": {
     "rows": 8760,
-    "seconds": 0.87
+    "seconds": 1.65
   },
   "ch_companies": {
     "rows": 65906,
-    "seconds": 6.43
-  },
-  "ons_prc": {
-    "rows": 34022,
-    "seconds": 0.9
-  },
-  "moj_table_4": {
-    "rows": 968,
-    "seconds": 0.21
+    "seconds": 11.99
   }
 }

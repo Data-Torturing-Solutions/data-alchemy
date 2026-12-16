@@ -4,7 +4,7 @@ The deck never hard-codes a figure: slides.md writes `%{key}` and both the Slide
 (deck/setup/preparser.ts) and the PPTX builder (deck/scripts/build_pptx.py) substitute the
 formatted value from deck/figures.json. This script is the only place those values come from:
 
-  reports/assay.json                         the assay (run `make replay` / `make assay` first)
+  reports/assay.json                         the assay and the registered-office long tail
   data/silver/_albedo.json, _citrinitas.json stage metrics
   data/gold/_rubedo.json, dbt run_results     dbt + Iceberg
   data/warehouse (Iceberg catalog)           snapshot history for the time-travel slide
@@ -33,7 +33,7 @@ OUT = DECK / "figures.json"
 def load(p: Path) -> Any:
     if not p.exists():
         sys.exit(f"figures: missing {p.relative_to(ROOT)} - run `make replay` (and `make deck-benchmark`) first")
-    return json.loads(p.read_text())
+    return json.loads(p.read_text(encoding="utf-8"))
 
 
 def n(v: float | int) -> str:
@@ -68,74 +68,55 @@ def main() -> int:
     A = load(ROOT / "reports" / "assay.json")
     S = "reports/assay.json"
     checks = {c["id"]: c for c in A["checks"]}
-    rec = {r["step"]: r["value"] for r in A["reconciliation"]}
-    steps = [r["value"] for r in A["reconciliation"]]
-    put("rec_landed", n(steps[0]), S)
-    put("rec_months_out", n(steps[1]), S)
-    put("rec_asb", n(steps[2]), S)
-    put("rec_aligned", n(steps[3]), S)
-    put("ons_total", n(steps[4]), S)
-    put("rec_gap", n(steps[5]), S)
-    data["reconciliation"] = A["reconciliation"]
-    al = checks["aligned_total"]
-    put("aligned_pct", pct(al["pct_difference"]), S)
-    put("aligned_tol", al["tolerance"], S)
-    nv = checks["naive_total"]
-    put("naive_pct", pct(nv["pct_difference"]), S)
-    pa = checks["period_aligned_total"]
-    put("period_aligned", n(pa["ours"]), S)
-    put("period_aligned_pct", pct(pa["pct_difference"]), S)
-    pc = checks["ons_pct_change_consistent"]
-    put("ons_pct_change", pct(pc["ours"], 2), S)
     v = A["verdict"]
     put("verdict", "PASS" if v["passed"] else "FAIL", S)
     put("err_pass", str(v["counts"]["error"]["pass"]), S)
     put("err_total", str(v["counts"]["error"]["pass"] + v["counts"]["error"]["fail"]), S)
     put("warn_fail", str(v["counts"]["warn"]["fail"]), S)
     put("warn_total", str(v["counts"]["warn"]["pass"] + v["counts"]["warn"]["fail"]), S)
-    put("ons_period", f"{A['ons_period'][0]} to {A['ons_period'][1]}", S)
-    groups = sorted(A["groups"], key=lambda g: -g["ons_count"])
-    group_tol = None
-    for g in groups:
-        c = checks.get(f"group_{g['comparison_group']}")
-        g["status"] = c["status"] if c else "n/a"
-        group_tol = c["tolerance"] if c else group_tol
-        key = g["comparison_group"]
-        put(f"g_{key}_ons", n(g["ons_count"]), S)
-        put(f"g_{key}_ours", n(g["police_uk_aligned"]), S)
-        put(f"g_{key}_pct", pct(g["pct_difference"]), S)
-    put("group_tol", group_tol or "", S)
-    data["groups"] = [
-        {"group": g["comparison_group"].replace("_", " "), "ons": n(g["ons_count"]),
-         "ours": n(g["police_uk_aligned"]), "pct": pct(g["pct_difference"]), "status": g["status"]}
-        for g in groups]
-    below = sum(1 for g in A["groups"] if g["difference"] < 0)
-    put("groups_below", str(below), S)
-    put("groups_n", str(len(A["groups"])), S)
-    put("groups_hidden", str(max(0, len(A["groups"]) - 9)), S)
-    moj = checks["moj_rate_consistent_with_count"]
-    m = re.search(r"(\d{4}): ([\d,]+) offences at ([\d.]+) per 100,000 implies ([\d,]+) people", moj["explanation"])
-    if not m:
-        sys.exit("figures: could not parse moj_rate_consistent_with_count explanation")
-    put("moj_bad_year", m.group(1), S)
-    put("moj_bad_count", m.group(2), S)
-    put("moj_bad_rate", m.group(3), S)
-    put("moj_bad_implied", m.group(4), S)
-    mm = re.search(r"median implied population \(([\d,]+)\)", moj["tolerance"])
-    put("moj_median_pop", mm.group(1) if mm else "", S)
-    mw = checks["moj_vs_recorded_weapons"]
-    put("moj_weapons", n(mw["official"]), S)
-    put("police_weapons", n(mw["ours"]), S)
-    put("persistent_rows", n(A["persistent_id_groups"]["rows"]), S)
-    put("persistent_groups", n(A["persistent_id_groups"]["groups"]), S)
-    put("persistent_remove", n(A["persistent_id_groups"]["would_remove"]), S)
-    csp = checks["ons_csp_sum_equals_force_total"]["explanation"]
-    for name in ("Bournemouth", "Dorset", "Poole", "Unassigned Dorset"):
-        mc = re.search(rf"(?:^|, |: ){re.escape(name)} (\d+)", csp)
-        if mc:
-            put("csp_" + name.lower().replace(" ", "_"), n(int(mc.group(1))), S)
-    p4 = re.search(r"vs P4 ([\d,]+)", checks["ons_pct_change_consistent"]["explanation"])
-    put("ons_last_year", p4.group(1) if p4 else "", S)
+    auths = A["provenance"]["fsa_authorities"]
+    data["fsa_authorities"] = auths
+    put("fsa_auth_n", str(len(auths)), S)
+    for cid, c in checks.items():
+        put(f"st_{cid}", "pass" if c["status"] == "pass" else "FAIL", S)
+    for i, a in enumerate(auths, 1):
+        c = checks[f"fsa_count_{a['id']}"]
+        put(f"fsa_auth{i}_name", a["name"], S)
+        put(f"fsa_auth{i}_ours", n(c["ours"]), S)
+        put(f"fsa_auth{i}_api", n(c["official"]), S)
+        put(f"st_fsa_auth{i}", "pass" if c["status"] == "pass" else "FAIL", S)
+    c = checks["ch_rows_match_filter"]
+    put("ch_filter_ours", n(c["ours"]), S)
+    put("ch_filter_kept", n(c["official"]), S)
+    c = checks["registered_offices_add_up"]
+    put("offices_sum", n(c["ours"]), S)
+    put("ch_valid", n(c["official"]), S)
+    c = checks["ch_postcodes_valid"]
+    put("ch_invalid", n(c["ours"]), S)
+    put("ch_invalid_tol", c["tolerance"], S)
+    put("min_precision", f"{checks['link_precision_holdout']['official']}", S)
+    put("min_recall", f"{checks['link_recall_holdout']['official']}", S)
+    put("assay_recall", f"{checks['link_recall_holdout']['ours']:.3f}", S)
+    c = checks["fsa_link_rate"]
+    put("link_rate_pct", f"{100.0 * c['ours'] / c['official']:.1f}%", S)
+    put("max_age", str(checks["ch_product_fresh"]["official"]), S)
+    put("ch_age", str(checks["ch_product_fresh"]["ours"]), S)
+    put("fsa_ages", " and ".join(str(checks[f"fsa_fresh_{a['id']}"]["ours"]) for a in auths), S)
+    o = A["offices"]
+    put("offices_n", n(o["postcodes"]), S)
+    put("offices_single", n(o["single_company_postcodes"]), S)
+    put("offices_100", n(o["postcodes_100_plus"]), S)
+    put("offices_100_companies", n(o["companies_at_100_plus"]), S)
+    put("offices_100_share", f"{100.0 * o['companies_at_100_plus'] / o['companies']:.0f}%", S)
+    put("offices_single_share", f"{100.0 * o['single_company_postcodes'] / o['postcodes']:.0f}%", S)
+    put("offices_median", n(o["median_companies"]), S)
+    for i, h in enumerate(o["head"][:5], 1):
+        put(f"office{i}_pc", h["postcode"], S)
+        put(f"office{i}_n", n(h["companies"]), S)
+        put(f"office{i}_spellings", n(h["line1_spellings"]), S)
+        put(f"office{i}_line1", h["most_common_line1"], S)
+        put(f"office{i}_cum", f"{100 * h['cumulative_share']:.1f}%", S)
+    data["offices_head"] = o["head"]
 
     # ---- Nigredo: snapshot -----------------------------------------------------------
     SN = load(ROOT / "data" / "snapshot" / "SNAPSHOT.json")
@@ -143,28 +124,21 @@ def main() -> int:
     put("snapshot_mb", f"{SN['total_gz_bytes'] / 1e6:.1f} MB", S)
     put("snapshot_budget_mb", f"{SN['budget_bytes'] / 1e6:.0f} MB", S)
     srcs = SN["sources"]
-    pol = srcs["police"]["summary"]
-    put("police_months_n", str(len(pol["months"])), S)
-    put("police_month_from", pol["months"][0], S)
-    put("police_month_to", pol["months"][-1], S)
-    put("police_neighbourhoods", str(pol["neighbourhoods"]), S)
-    put("police_street_rows", n(pol["crimes_street_rows_raw"]), S)
-    put("police_noloc_rows", n(pol["crimes_no_location_rows"]), S)
-    put("police_files", n(srcs["police"]["files"]), S)
-    put("police_raw_mb", f"{srcs['police']['raw_bytes'] / 1e6:.0f} MB", S)
-    put("police_gz_mb", f"{srcs['police']['gz_bytes'] / 1e6:.1f} MB", S)
     ch = srcs["companies_house"]["summary"]
     put("ch_scanned", n(ch["rows_scanned"]), S)
     put("ch_kept", n(ch["rows_kept"]), S)
     put("ch_parts", str(len(ch["parts"])), S)
     put("ch_product_date", ch["product_date"], S)
-    put("fetched_on", srcs["police"]["fetched_from"][:10], S)
+    put("fetched_on", max(v["fetched_to"] for v in srcs.values())[:10], S)
+    put("ch_raw_mb", f"{srcs['companies_house']['raw_bytes'] / 1e6:.1f} MB", S)
+    # API lookups instead of the bulk product: the Companies House REST API allows 600 requests per
+    # 5 minutes per key (developer-specs.company-information.service.gov.uk, "Rate limiting")
+    per_s = 600 / 300
+    put("ch_api_rate", "600 requests per 5 minutes", "Companies House API documentation")
+    put("ch_api_hours", f"{ch['rows_kept'] / per_s / 3600:.0f} hours", "ch_kept / 2 per second")
+    put("ch_api_days", f"{ch['rows_scanned'] / per_s / 86400:.0f} days", "ch_scanned / 2 per second")
     snap_files = [p for p in (ROOT / "data" / "snapshot").rglob("*") if p.is_file()]
     put("snapshot_files", n(len(snap_files)), "data/snapshot/ (file count)")
-    # number of polygon x month calls landed
-    man = ROOT / "data" / "snapshot" / "police" / "manifest.jsonl"
-    calls = sum(1 for line in man.read_text().splitlines() if '"kind": "crimes_street"' in line)
-    put("police_calls", n(calls), "data/snapshot/police/manifest.jsonl")
     # one real manifest line for the slide (FSA XML, trimmed)
     fman = (ROOT / "data" / "snapshot" / "fsa" / "manifest.jsonl").read_text().splitlines()
     xml = next(json.loads(x) for x in fman if '"establishments_xml"' in x)
@@ -179,18 +153,10 @@ def main() -> int:
     put("etag_fsa", (xml.get("etag") or "").replace('"', '\\"'), S)
     put("rows_fsa_xml", str(xml.get("rows", "")), S)
 
-    cov = (A.get("provenance") or {}).get("coverage_check")
-    if cov:
-        put("cov_month", cov["month"], S + " provenance.coverage_check")
-        put("cov_inside", n(cov["inside_polygon_union"]), S + " provenance.coverage_check")
-        put("cov_missing", n(cov["inside_union_not_landed"]), S + " provenance.coverage_check")
-    else:
-        problems.append("no polygon coverage check in reports/assay.json (reports/example/coverage_check.json missing?)")
-
     # ---- Albedo ---------------------------------------------------------------------
     AL = load(ROOT / "data" / "silver" / "_albedo.json")
     S = "data/silver/_albedo.json"
-    for t in ("police_crimes_landed", "fsa_establishments", "ch_companies", "ons_prc", "moj_table_4"):
+    for t in ("fsa_establishments", "ch_companies"):
         put(f"rows_{t}", n(AL[t]["rows"]), S)
 
     import duckdb  # noqa: E402 (only needed past this point)
@@ -202,8 +168,6 @@ def main() -> int:
     def q(sql: str) -> list[tuple]:
         return con.execute(sql.replace("{silver}", str(silver))).fetchall()
 
-    asb = q("select count(*) from '{silver}/police_crimes_landed.parquet' where category = 'anti-social-behaviour'")[0][0]
-    put("police_asb_all", n(asb), S)
     for raw in ("DOREST", "DORSET,", "SELECT", "HANTS", "BOURNEMOUTH", "HAMPSHIRE", "DORSET"):
         c = q(f"select count(*) from '{{silver}}/ch_companies.parquet' where county_raw = '{raw}'")[0][0]
         put("county_" + re.sub(r"\W", "", raw.lower()), n(c), S)
@@ -232,16 +196,33 @@ def main() -> int:
         put(f"np{i}_fsa", r["fsa"], S)
         put(f"np{i}_ch", r["ch"], S)
         put(f"np{i}_norm", r["fsa_norm"] + (" = " if r["fsa_norm"] == r["ch_norm"] else " ≠ ") + r["ch_norm"], S)
-    moj = q("select value from '{silver}/moj_table_4.parquet' where area_key ilike 'dorset' and measure = 'offences' order by period_end")
-    put("moj_dorset_counts", ", ".join(n(x[0]) for x in moj), S)
-    put("moj_dorset_first", n(moj[0][0]), S)
+    # one building, many spellings: the busiest registered office
+    top = o["head"][0]["postcode"]
+    sp = q(f"""select upper(trim(address_line1)) l1, count(*) from '{{silver}}/ch_companies.parquet'
+        where postcode = '{top}' group by 1 order by 2 desc, 1""")
+    data["top_spellings"] = [{"line1": a, "n": b} for a, b in sp]
+    for i, (a, b) in enumerate(sp[:6], 1):
+        put(f"sp{i}", a, S)
+        put(f"sp{i}_n", n(b), S)
+    put("sp_once", n(sum(1 for _, b in sp if b == 1)), S)
+    odd = [r for r in sp if r[1] == 1 and "WAREHAME" in r[0]] or [r for r in sp if r[1] == 1]
+    put("sp_typo", odd[0][0] if odd else sp[-1][0], S)
+    towns = q(f"""select post_town, count(*) from '{{silver}}/ch_companies.parquet' where postcode = '{top}'
+        group by 1 order by 2 desc, 1 limit 6""")
+    put("towns", " · ".join(f"`{t}` {n(c)}" for t, c in towns if t), S)
+    put("ch_csv_mb", f"{sum(p.stat().st_size for p in (ROOT / 'data' / 'raw' / 'companies_house').rglob('*.csv')) / 1e6:.1f} MB",
+        "data/raw/companies_house/*/*.csv")
+    put("ch_parquet_mb", f"{(silver / 'ch_companies.parquet').stat().st_size / 1e6:.1f} MB", "data/silver/ch_companies.parquet")
+    put("ch_columns", str(len(q("describe from '{silver}/ch_companies.parquet'"))), S)
+    inc = q("""select stats_min, stats_max from parquet_metadata('{silver}/ch_companies.parquet')
+        where path_in_schema = 'incorporation_date' order by row_group_id""")
+    put("inc_min", str(min(r[0] for r in inc)), S)
+    put("inc_max", str(max(r[1] for r in inc)), S)
     con.close()
 
     # ---- Citrinitas -----------------------------------------------------------------
     C = load(ROOT / "data" / "silver" / "_citrinitas.json")
     S = "data/silver/_citrinitas.json"
-    put("dup_removed", n(C["police_dedupe"]["duplicate_rows_removed"]), S)
-    put("unique_crimes", n(C["police_dedupe"]["unique_crimes"]), S)
     put("scored_pairs", n(C["model"]["scored_pairs"]), S)
     all_pairs = AL["fsa_establishments"]["rows"] * AL["ch_companies"]["rows"]
     put("all_pairs", n(all_pairs), "rows_fsa_establishments x rows_ch_companies")
@@ -356,6 +337,10 @@ def main() -> int:
         print("figures: WARNING worker/content/activities.json is the sample file; run `make replay`", file=sys.stderr)
     data["match"] = W["match"]
     data["assay_items"] = W["assay"]
+    a2 = next((a for a in W["assay"] if a["id"] == "a2"), None)
+    if a2:
+        put("spellings", n(a2["official"]["value"]), "worker/content/activities.json")
+        put("spellings_squashed", n(a2["pipeline"]["value"]), "worker/content/activities.json")
     data["polls"] = W["polls"]
     put("match_n", str(len(W["match"])), "worker/content/activities.json")
     for m in W["match"]:
@@ -378,8 +363,9 @@ def main() -> int:
     put("figures_generated", datetime.now(timezone.utc).strftime("%Y-%m-%d"), "deck/scripts/figures.py")
 
     # ---- check slides.md references ---------------------------------------------------
-    slides = (DECK / "slides.md").read_text() if (DECK / "slides.md").exists() else ""
+    slides = (DECK / "slides.md").read_text(encoding="utf-8") if (DECK / "slides.md").exists() else ""
     used = set(re.findall(r"%\{([a-z0-9_]+)\}", slides))
+    used = {k for k in used if not k.startswith("worker_")}  # filled by deck/setup/preparser.ts (worker_values.mjs)
     missing = sorted(used - F.keys())
     if missing or problems:
         # keep the previous deck/figures.json: a half-written file would break the deck build
@@ -389,7 +375,8 @@ def main() -> int:
             print("figures: slides.md uses unknown keys: " + ", ".join(missing), file=sys.stderr)
         print(f"figures: NOT writing {OUT.relative_to(ROOT)} (the previous version is kept)", file=sys.stderr)
         return 1
-    OUT.write_text(json.dumps({"values": F, "sources": src, "data": data}, indent=2, ensure_ascii=False) + "\n")
+    OUT.write_text(json.dumps({"values": F, "sources": src, "data": data}, indent=2, ensure_ascii=False) + "\n",
+                   encoding="utf-8")
     print(f"figures: wrote {OUT.relative_to(ROOT)} ({len(F)} values; {len(used)} used by slides.md)")
     return 0
 

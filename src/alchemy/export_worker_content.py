@@ -4,7 +4,7 @@
   hand label from ``tests/fixtures/link_labels.csv`` as the truth and the Splink probability as the matcher's
   answer. A curated list picks pairs that teach something (spelling drift, trading names, a company at a
   different address, a sister company at the same address); missing pairs are filled from the labels.
-* assay: official figures (ONS, MoJ) next to the pipeline's own numbers, from ``data/gold``.
+* assay: crowd guesses about the busiest registered office (Companies House), from ``data/gold``.
 * polls: audience questions (no statistics in them).
 
 Nothing is invented: if an input is missing the command fails instead of writing placeholders.
@@ -47,9 +47,12 @@ POLLS = [
     {"id": "threshold", "question": "A matcher links food businesses to companies. Which do you ship?",
      "options": ["Precision first: only near-certain links", "Recall first: catch most links, accept some errors",
                  "Every link reviewed by a person", "Don't link at all"]},
-    {"id": "assay-fails", "question": "Your numbers disagree with the official statistics by 12%. What do you do?",
-     "options": ["Widen the tolerance until it passes", "Find and explain the definitional gap",
-                 "Publish anyway with a caveat", "Assume the official figure is wrong"]},
+    {"id": "acquire", "question": "How do you usually get open data into your pipeline?",
+     "options": ["Bulk download files", "Call an API per record", "Scrape web pages", "Someone emails a spreadsheet",
+                 "We don't use open data"]},
+    {"id": "assay-fails", "question": "Your link recall drops below the bar you set. What do you do?",
+     "options": ["Lower the bar until it passes", "Label more pairs and find out why",
+                 "Lower the match threshold and ship", "Ship anyway with a caveat"]},
 ]
 
 
@@ -99,53 +102,45 @@ def match_items(con: duckdb.DuckDBPyConnection, silver: Path, threshold: float, 
 
 
 def assay_items(con: duckdb.DuckDBPyConnection, cfg: Config) -> list[dict[str, Any]]:
-    gold = cfg.path_for("gold")
-    ons_url = cfg.get("assay.ons_url")
-    moj_url = cfg.get("assay.moj_url")
-    rows = {r[0]: r for r in con.execute(f"""select comparison_group, ons_count, police_uk_aligned, period_start, period_end
-        from read_parquet('{gold / "assay_police_vs_ons.parquet"}')""").fetchall()}
-    ons_total, pipe_total, start, end = rows["total"][1:5]
-    period = f"year ending {end:%B %Y}"
+    """Crowd guesses about the busiest registered office in the area, from ``mart_registered_offices``."""
+    gold, silver = cfg.path_for("gold"), cfg.path_for("silver")
     area = cfg.get("area.name")
-    items = [{
+    top = con.execute(f"""select postcode, companies, active_companies, line1_spellings, most_common_line1
+        from read_parquet('{gold / "mart_registered_offices.parquet"}') order by office_rank limit 1""").fetchall()
+    if not top:
+        raise RuntimeError("mart_registered_offices is empty; run `make replay`")
+    pc, n, active, spellings, line1 = top[0]
+    town = con.execute(f"""select mode(post_town) from read_parquet('{silver / "ch_companies.parquet"}')
+        where postcode = ?""", [pc]).fetchone()[0]
+    # how many distinct first lines remain once case, punctuation and spacing are ignored
+    squashed = con.execute(f"""select count(distinct trim(regexp_replace(upper(address_line1), '[^A-Z0-9]+', ' ', 'g')))
+        from read_parquet('{silver / "ch_companies.parquet"}') where postcode = ?""", [pc]).fetchone()[0]
+    try:
+        product = json.loads((cfg.snapshot_dir / "SNAPSHOT.json").read_text())["sources"]["companies_house"]["summary"]["product_date"]
+    except (OSError, KeyError, ValueError, TypeError):
+        product = None
+    src = "Companies House, Free Company Data Product (BasicCompanyData" + (f", {product})" if product else ")")
+    url = "https://download.companieshouse.gov.uk/en_output.html"
+    where = f"{line1.title()}, {(town or '').title()} {pc}".replace(" ,", ",")
+    return [{
         "id": "a1",
-        "question": f"How many crimes did police record in {area} in the {period} (excluding fraud)?",
-        "unit": "crimes",
-        "official": {"value": int(ons_total), "source": f"ONS police recorded crime, Police Force Area tables, Table P1, {period}",
-                     "url": ons_url},
-        "pipeline": {"value": int(pipe_total), "note": f"police.uk street-level crimes {start:%b %Y} to {end:%b %Y}, "
-                     "anti-social behaviour removed, categories mapped to ONS groups"},
-        "min": 0, "max": int(round(ons_total * 2, -4)),
+        "question": f"The busiest registered office in {area} is one building: {where}. "
+                    "How many companies give it as their registered address?",
+        "unit": "companies",
+        "official": {"value": int(n), "source": f"{src}, registered office postcode {pc}", "url": url},
+        "pipeline": {"value": int(active), "note": "of which still Active; the rest are being struck off, in liquidation "
+                     "or similar"},
+        "min": 0, "max": int(round(n * 2, -3)),
+    }, {
+        "id": "a2",
+        "question": f"Those {n:,} companies all mean the same building. In how many different ways is the first "
+                    "line of its address written?",
+        "unit": "spellings",
+        "official": {"value": int(spellings), "source": f"{src}: distinct RegAddress.AddressLine1 at {pc}", "url": url},
+        "pipeline": {"value": int(squashed), "note": "still distinct after ignoring case, punctuation and spacing: "
+                     "unit numbers, house names and typos survive. Match on postcode + building, not on text"},
+        "min": 0, "max": 1000,
     }]
-    if "shoplifting" in rows:
-        r = rows["shoplifting"]
-        items.append({
-            "id": "a2",
-            "question": f"How many shoplifting offences did police record in {area} in the {period}?",
-            "unit": "offences",
-            "official": {"value": int(r[1]), "source": f"ONS police recorded crime, Police Force Area tables, Table P1, {period}",
-                         "url": ons_url},
-            "pipeline": {"value": int(r[2]), "note": "police.uk crimes in category 'shoplifting' over the same 12 months"},
-            "min": 0, "max": int(round(r[1] * 2, -3)),
-        })
-    moj = con.execute(f"""select offences, year_label, period_end from read_parquet('{gold / "mart_moj_knife_by_pfa.parquet"}')
-        where area_key = lower('{cfg.source("moj").get("pfa_name", area)}') and offences is not null
-        order by period_end desc limit 1""").fetchall()
-    if moj and "possession_of_weapons" in rows:
-        off, _, pend = moj[0]
-        items.append({
-            "id": "a3",
-            "question": f"How many knife or offensive weapon offences in {area} ended in a caution or sentence "
-                        f"in the year ending {pend:%B %Y}?",
-            "unit": "offences",
-            "official": {"value": int(off), "source": "Ministry of Justice, Knife and Offensive Weapon Sentencing "
-                         f"Statistics, Table 4, year ending {pend:%B %Y}", "url": moj_url},
-            "pipeline": {"value": int(rows["possession_of_weapons"][2]),
-                         "note": "police.uk 'possession-of-weapons' crimes recorded in the ONS year. A different measure: "
-                                 "recorded crimes, not cautions and sentences, and it covers all weapons"},
-            "min": 0, "max": 1000,
-        })
-    return items
 
 
 def build(cfg: Config) -> dict[str, Any]:
@@ -160,7 +155,7 @@ def build(cfg: Config) -> dict[str, Any]:
         "generated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
         "area": cfg.get("area.name"),
         "notice": "Generated by `alchemy export-worker-content` from the pipeline. Contains public sector information "
-                  "licensed under the Open Government Licence v3.0 (FSA, Companies House, police.uk, ONS, MoJ).",
+                  "licensed under the Open Government Licence v3.0 (FSA, Companies House).",
         "polls": POLLS,
         "match": match_items(con, silver, threshold),
         "assay": assay_items(con, cfg),

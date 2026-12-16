@@ -1,16 +1,16 @@
 {
-  "measured_at": "2026-12-16T12:07:19+00:00",
-  "command": "taskset -c 0,1 make replay",
+  "measured_at": "2026-12-16T16:12:43+00:00",
+  "command": "uv run --frozen alchemy all --mode replay (affinity: 2 CPUs)",
   "cpus": 2,
-  "wall_seconds": 23.0,
-  "peak_rss_mb": 454,
-  "python": "3.13.18",
-  "platform": "Linux x86_64",
+  "wall_seconds": 43.9,
+  "peak_rss_mb": 355,
+  "python": "3.13.15",
+  "platform": "Windows ARM64",
   "bytes": {
-    "snapshot": 11022101,
-    "raw": 72669406,
-    "silver": 13416065,
-    "gold": 5408039,
-    "warehouse": 2071216
+    "snapshot": 5672957,
+    "raw": 41353907,
+    "silver": 6988432,
+    "gold": 4510969,
+    "warehouse": 3155888
   }
 }

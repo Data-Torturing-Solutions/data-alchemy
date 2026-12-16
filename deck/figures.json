@@ -1,114 +1,97 @@
 {
   "values": {
-    "rec_landed": "78,352",
-    "rec_months_out": "−22,429",
-    "rec_asb": "−14,479",
-    "rec_aligned": "41,444",
-    "ons_total": "46,919",
-    "rec_gap": "−5,475",
-    "aligned_pct": "−11.7%",
-    "aligned_tol": "±15.0%",
-    "naive_pct": "+67.0%",
-    "period_aligned": "55,923",
-    "period_aligned_pct": "+19.2%",
-    "ons_pct_change": "−6.99%",
     "verdict": "PASS",
-    "err_pass": "6",
-    "err_total": "6",
-    "warn_fail": "3",
-    "warn_total": "15",
-    "ons_period": "2025-07-01 to 2026-06-30",
-    "g_violence_and_sexual_ons": "20,443",
-    "g_violence_and_sexual_ours": "18,529",
-    "g_violence_and_sexual_pct": "−9.4%",
-    "g_shoplifting_ons": "4,902",
-    "g_shoplifting_ours": "4,532",
-    "g_shoplifting_pct": "−7.5%",
-    "g_criminal_damage_arson_ons": "4,699",
-    "g_criminal_damage_arson_ours": "4,046",
-    "g_criminal_damage_arson_pct": "−13.9%",
-    "g_other_theft_ons": "4,075",
-    "g_other_theft_ours": "3,449",
-    "g_other_theft_pct": "−15.4%",
-    "g_vehicle_offences_ons": "3,391",
-    "g_vehicle_offences_ours": "2,922",
-    "g_vehicle_offences_pct": "−13.8%",
-    "g_public_order_ons": "3,125",
-    "g_public_order_ours": "2,657",
-    "g_public_order_pct": "−15.0%",
-    "g_burglary_ons": "2,333",
-    "g_burglary_ours": "2,045",
-    "g_burglary_pct": "−12.3%",
-    "g_drugs_ons": "1,502",
-    "g_drugs_ours": "1,179",
-    "g_drugs_pct": "−21.5%",
-    "g_bicycle_theft_ons": "649",
-    "g_bicycle_theft_ours": "536",
-    "g_bicycle_theft_pct": "−17.4%",
-    "g_other_crime_ons": "642",
-    "g_other_crime_ours": "550",
-    "g_other_crime_pct": "−14.3%",
-    "g_robbery_ons": "461",
-    "g_robbery_ours": "421",
-    "g_robbery_pct": "−8.7%",
-    "g_possession_of_weapons_ons": "416",
-    "g_possession_of_weapons_ours": "343",
-    "g_possession_of_weapons_pct": "−17.6%",
-    "g_theft_from_the_person_ons": "281",
-    "g_theft_from_the_person_ours": "235",
-    "g_theft_from_the_person_pct": "−16.4%",
-    "group_tol": "±20.0%",
-    "groups_below": "13",
-    "groups_n": "13",
-    "groups_hidden": "4",
-    "moj_bad_year": "2020",
-    "moj_bad_count": "226",
-    "moj_bad_rate": "16",
-    "moj_bad_implied": "1,412,500",
-    "moj_median_pop": "706,667",
-    "moj_weapons": "227",
-    "police_weapons": "343",
-    "persistent_rows": "360",
-    "persistent_groups": "174",
-    "persistent_remove": "186",
-    "csp_bournemouth": "18,071",
-    "csp_dorset": "19,274",
-    "csp_poole": "9,122",
-    "csp_unassigned_dorset": "452",
-    "ons_last_year": "50,443",
-    "snapshot_mb": "10.8 MB",
+    "err_pass": "8",
+    "err_total": "8",
+    "warn_fail": "0",
+    "warn_total": "4",
+    "fsa_auth_n": "2",
+    "st_fsa_count_305": "pass",
+    "st_fsa_count_328": "pass",
+    "st_ch_rows_match_filter": "pass",
+    "st_ch_area_filter_held": "pass",
+    "st_ch_postcodes_valid": "pass",
+    "st_registered_offices_add_up": "pass",
+    "st_one_company_per_establishment": "pass",
+    "st_link_precision_holdout": "pass",
+    "st_link_recall_holdout": "pass",
+    "st_fsa_link_rate": "pass",
+    "st_fsa_fresh_305": "pass",
+    "st_fsa_fresh_328": "pass",
+    "st_ch_product_fresh": "pass",
+    "fsa_auth1_name": "Dorset",
+    "fsa_auth1_ours": "5,138",
+    "fsa_auth1_api": "5,138",
+    "st_fsa_auth1": "pass",
+    "fsa_auth2_name": "Bournemouth, Christchurch and Poole",
+    "fsa_auth2_ours": "3,622",
+    "fsa_auth2_api": "3,622",
+    "st_fsa_auth2": "pass",
+    "ch_filter_ours": "65,906",
+    "ch_filter_kept": "65,906",
+    "offices_sum": "65,901",
+    "ch_valid": "65,901",
+    "ch_invalid": "5",
+    "ch_invalid_tol": "≤ 0.5% of companies",
+    "min_precision": "0.95",
+    "min_recall": "0.7",
+    "assay_recall": "0.756",
+    "link_rate_pct": "11.5%",
+    "max_age": "45",
+    "ch_age": "0",
+    "fsa_ages": "0 and 4",
+    "offices_n": "11,890",
+    "offices_single": "4,942",
+    "offices_100": "78",
+    "offices_100_companies": "24,920",
+    "offices_100_share": "38%",
+    "offices_single_share": "42%",
+    "offices_median": "2",
+    "office1_pc": "BH16 6FA",
+    "office1_n": "3,628",
+    "office1_spellings": "314",
+    "office1_line1": "LYTCHETT HOUSE 13 FREELAND PARK",
+    "office1_cum": "5.5%",
+    "office2_pc": "BH21 7SB",
+    "office2_n": "2,726",
+    "office2_spellings": "54",
+    "office2_line1": "C/O SG ACCOUNTING 1 CEDAR OFFICE PARK",
+    "office2_cum": "9.6%",
+    "office3_pc": "BH25 5NR",
+    "office3_n": "1,335",
+    "office3_spellings": "13",
+    "office3_line1": "QUEENSWAY HOUSE",
+    "office3_cum": "11.7%",
+    "office4_pc": "DT4 9TH",
+    "office4_n": "696",
+    "office4_spellings": "19",
+    "office4_line1": "14A ALBANY ROAD",
+    "office4_cum": "12.7%",
+    "office5_pc": "BH14 0HU",
+    "office5_n": "599",
+    "office5_spellings": "28",
+    "office5_line1": "31/33 COMMERCIAL ROAD",
+    "office5_cum": "13.6%",
+    "snapshot_mb": "5.7 MB",
     "snapshot_budget_mb": "40 MB",
-    "police_months_n": "16",
-    "police_month_from": "2025-07",
-    "police_month_to": "2026-10",
-    "police_neighbourhoods": "21",
-    "police_street_rows": "78,136",
-    "police_noloc_rows": "216",
-    "police_files": "376",
-    "police_raw_mb": "30 MB",
-    "police_gz_mb": "4.3 MB",
     "ch_scanned": "5,702,148",
     "ch_kept": "65,906",
     "ch_parts": "7",
     "ch_product_date": "2026-12-16",
     "fetched_on": "2026-12-16",
-    "snapshot_files": "399",
-    "police_calls": "336",
+    "ch_raw_mb": "32.8 MB",
+    "ch_api_rate": "600 requests per 5 minutes",
+    "ch_api_hours": "9 hours",
+    "ch_api_days": "33 days",
+    "snapshot_files": "15",
     "fetched_run_fsa": "20261216T112427Z",
     "fetched_at_fsa": "2026-12-16T11:24:29+00:00",
     "sha_fsa": "1c287731457d...",
     "bytes_fsa": "4956677",
     "etag_fsa": "\\\"wq7yw5k6op2y8g4\\\"",
     "rows_fsa_xml": "5138",
-    "cov_month": "2026-03",
-    "cov_inside": "4,552",
-    "cov_missing": "0",
-    "rows_police_crimes_landed": "78,352",
     "rows_fsa_establishments": "8,760",
     "rows_ch_companies": "65,906",
-    "rows_ons_prc": "34,022",
-    "rows_moj_table_4": "968",
-    "police_asb_all": "20,981",
     "county_dorest": "19",
     "county_dorset": "26,931",
     "county_select": "33",
@@ -139,10 +122,26 @@
     "np5_fsa": "Lets Mix Ltd",
     "np5_ch": "LET’S MIX LTD",
     "np5_norm": "LETS MIX = LETS MIX",
-    "moj_dorset_counts": "181, 216, 220, 219, 226, 212, 197, 191, 232, 216, 227",
-    "moj_dorset_first": "181",
-    "dup_removed": "0",
-    "unique_crimes": "78,352",
+    "sp1": "LYTCHETT HOUSE 13 FREELAND PARK",
+    "sp1_n": "1,213",
+    "sp2": "UNIT 13 FREELAND PARK WAREHAM ROAD",
+    "sp2_n": "810",
+    "sp3": "LYTCHETT HOUSE",
+    "sp3_n": "200",
+    "sp4": "LYTCHETT HOUSE, 13 FREELAND PARK",
+    "sp4_n": "155",
+    "sp5": "LYTCHETT HOUSE WAREHAM ROAD",
+    "sp5_n": "129",
+    "sp6": "LYTCHETT HOUSE, 13 FREELAND PARK WAREHAM ROAD",
+    "sp6_n": "110",
+    "sp_once": "232",
+    "sp_typo": "UNIT 13 FREELAND PARK WAREHAME ROAD",
+    "towns": "`POOLE` 3,478 · `DORSET` 58 · `POOLE, DORSET` 35 · `LYTCHETT MATRAVERS` 13 · `POOLE,` 7 · `WAREHAM ROAD, POOLE` 5",
+    "ch_csv_mb": "32.8 MB",
+    "ch_parquet_mb": "4.8 MB",
+    "ch_columns": "36",
+    "inc_min": "1864-06-14",
+    "inc_max": "2026-12-15",
     "scored_pairs": "7,915",
     "all_pairs": "577,336,560",
     "all_pairs_m": "577 million",
@@ -151,7 +150,7 @@
     "companies_linked": "959",
     "ambiguous": "15",
     "threshold": "0.5",
-    "link_seconds": "6 s",
+    "link_seconds": "17 s",
     "m_name_exact": "0.58",
     "u_name_exact": "1.9e-06",
     "m_pc_exact": "0.45",
@@ -273,29 +272,29 @@
     "devsweep_095_r": "0.412",
     "devsweep_099_p": "1.000",
     "devsweep_099_r": "0.351",
-    "gold_fct_crime_monthly": "224",
     "gold_dim_business": "8,760",
     "gold_mart_food_hygiene_by_company": "959",
-    "gold_assay_police_vs_ons": "14",
-    "gold_mart_moj_knife_by_pfa": "484",
-    "dbt_models": "15",
-    "dbt_tests": "53",
-    "dbt_seeds": "2",
+    "gold_mart_registered_offices": "11,890",
+    "dbt_models": "8",
+    "dbt_tests": "33",
+    "dbt_seeds": "0",
     "dbt_status": "all passed",
-    "rubedo_seconds": "4 s",
+    "rubedo_seconds": "11 s",
     "ice_snapshots": "7",
     "tt1_rows": "959",
-    "tt1_run": "20261216T130301Z-replay",
-    "tt1_snap": "1681086740287723815",
+    "tt1_run": "20261216T160619Z-replay",
+    "tt1_snap": "4648280295483083665",
     "tt1_threshold": "0.5",
     "tt2_rows": "735",
-    "tt2_run": "20261216T130337Z-replay",
-    "tt2_snap": "3859348897318193523",
+    "tt2_run": "20261216T161035Z-replay",
+    "tt2_snap": "3678727753254659117",
     "tt2_threshold": "0.9",
     "tt3_rows": "959",
-    "tt3_run": "20261216T130349Z-replay",
-    "tt3_snap": "6277426620329461736",
+    "tt3_run": "20261216T161104Z-replay",
+    "tt3_snap": "2766243873164722679",
     "tt3_threshold": "0.5",
+    "spellings": "314",
+    "spellings_squashed": "240",
     "match_n": "8",
     "match_m1_left": "The Silverback Ale House",
     "match_m1_right": "SILVERBACK ALEHOUSE LTD",
@@ -329,124 +328,107 @@
     "match_m8_right": "PAMIR RESTAURANT LTD",
     "match_m8_truth": "different",
     "match_m8_p": "0.075",
-    "bench_seconds": "23 s",
+    "bench_seconds": "44 s",
     "bench_cpus": "2",
-    "bench_peak_mb": "454 MB",
+    "bench_peak_mb": "355 MB",
     "bench_date": "2026-12-16",
-    "bench_platform": "Linux x86_64",
-    "bench_disk_mb": "105 MB",
+    "bench_platform": "Windows ARM64",
+    "bench_disk_mb": "62 MB",
     "figures_generated": "2026-12-16"
   },
   "sources": {
-    "rec_landed": "reports/assay.json",
-    "rec_months_out": "reports/assay.json",
-    "rec_asb": "reports/assay.json",
-    "rec_aligned": "reports/assay.json",
-    "ons_total": "reports/assay.json",
-    "rec_gap": "reports/assay.json",
-    "aligned_pct": "reports/assay.json",
-    "aligned_tol": "reports/assay.json",
-    "naive_pct": "reports/assay.json",
-    "period_aligned": "reports/assay.json",
-    "period_aligned_pct": "reports/assay.json",
-    "ons_pct_change": "reports/assay.json",
     "verdict": "reports/assay.json",
     "err_pass": "reports/assay.json",
     "err_total": "reports/assay.json",
     "warn_fail": "reports/assay.json",
     "warn_total": "reports/assay.json",
-    "ons_period": "reports/assay.json",
-    "g_violence_and_sexual_ons": "reports/assay.json",
-    "g_violence_and_sexual_ours": "reports/assay.json",
-    "g_violence_and_sexual_pct": "reports/assay.json",
-    "g_shoplifting_ons": "reports/assay.json",
-    "g_shoplifting_ours": "reports/assay.json",
-    "g_shoplifting_pct": "reports/assay.json",
-    "g_criminal_damage_arson_ons": "reports/assay.json",
-    "g_criminal_damage_arson_ours": "reports/assay.json",
-    "g_criminal_damage_arson_pct": "reports/assay.json",
-    "g_other_theft_ons": "reports/assay.json",
-    "g_other_theft_ours": "reports/assay.json",
-    "g_other_theft_pct": "reports/assay.json",
-    "g_vehicle_offences_ons": "reports/assay.json",
-    "g_vehicle_offences_ours": "reports/assay.json",
-    "g_vehicle_offences_pct": "reports/assay.json",
-    "g_public_order_ons": "reports/assay.json",
-    "g_public_order_ours": "reports/assay.json",
-    "g_public_order_pct": "reports/assay.json",
-    "g_burglary_ons": "reports/assay.json",
-    "g_burglary_ours": "reports/assay.json",
-    "g_burglary_pct": "reports/assay.json",
-    "g_drugs_ons": "reports/assay.json",
-    "g_drugs_ours": "reports/assay.json",
-    "g_drugs_pct": "reports/assay.json",
-    "g_bicycle_theft_ons": "reports/assay.json",
-    "g_bicycle_theft_ours": "reports/assay.json",
-    "g_bicycle_theft_pct": "reports/assay.json",
-    "g_other_crime_ons": "reports/assay.json",
-    "g_other_crime_ours": "reports/assay.json",
-    "g_other_crime_pct": "reports/assay.json",
-    "g_robbery_ons": "reports/assay.json",
-    "g_robbery_ours": "reports/assay.json",
-    "g_robbery_pct": "reports/assay.json",
-    "g_possession_of_weapons_ons": "reports/assay.json",
-    "g_possession_of_weapons_ours": "reports/assay.json",
-    "g_possession_of_weapons_pct": "reports/assay.json",
-    "g_theft_from_the_person_ons": "reports/assay.json",
-    "g_theft_from_the_person_ours": "reports/assay.json",
-    "g_theft_from_the_person_pct": "reports/assay.json",
-    "group_tol": "reports/assay.json",
-    "groups_below": "reports/assay.json",
-    "groups_n": "reports/assay.json",
-    "groups_hidden": "reports/assay.json",
-    "moj_bad_year": "reports/assay.json",
-    "moj_bad_count": "reports/assay.json",
-    "moj_bad_rate": "reports/assay.json",
-    "moj_bad_implied": "reports/assay.json",
-    "moj_median_pop": "reports/assay.json",
-    "moj_weapons": "reports/assay.json",
-    "police_weapons": "reports/assay.json",
-    "persistent_rows": "reports/assay.json",
-    "persistent_groups": "reports/assay.json",
-    "persistent_remove": "reports/assay.json",
-    "csp_bournemouth": "reports/assay.json",
-    "csp_dorset": "reports/assay.json",
-    "csp_poole": "reports/assay.json",
-    "csp_unassigned_dorset": "reports/assay.json",
-    "ons_last_year": "reports/assay.json",
+    "fsa_auth_n": "reports/assay.json",
+    "st_fsa_count_305": "reports/assay.json",
+    "st_fsa_count_328": "reports/assay.json",
+    "st_ch_rows_match_filter": "reports/assay.json",
+    "st_ch_area_filter_held": "reports/assay.json",
+    "st_ch_postcodes_valid": "reports/assay.json",
+    "st_registered_offices_add_up": "reports/assay.json",
+    "st_one_company_per_establishment": "reports/assay.json",
+    "st_link_precision_holdout": "reports/assay.json",
+    "st_link_recall_holdout": "reports/assay.json",
+    "st_fsa_link_rate": "reports/assay.json",
+    "st_fsa_fresh_305": "reports/assay.json",
+    "st_fsa_fresh_328": "reports/assay.json",
+    "st_ch_product_fresh": "reports/assay.json",
+    "fsa_auth1_name": "reports/assay.json",
+    "fsa_auth1_ours": "reports/assay.json",
+    "fsa_auth1_api": "reports/assay.json",
+    "st_fsa_auth1": "reports/assay.json",
+    "fsa_auth2_name": "reports/assay.json",
+    "fsa_auth2_ours": "reports/assay.json",
+    "fsa_auth2_api": "reports/assay.json",
+    "st_fsa_auth2": "reports/assay.json",
+    "ch_filter_ours": "reports/assay.json",
+    "ch_filter_kept": "reports/assay.json",
+    "offices_sum": "reports/assay.json",
+    "ch_valid": "reports/assay.json",
+    "ch_invalid": "reports/assay.json",
+    "ch_invalid_tol": "reports/assay.json",
+    "min_precision": "reports/assay.json",
+    "min_recall": "reports/assay.json",
+    "assay_recall": "reports/assay.json",
+    "link_rate_pct": "reports/assay.json",
+    "max_age": "reports/assay.json",
+    "ch_age": "reports/assay.json",
+    "fsa_ages": "reports/assay.json",
+    "offices_n": "reports/assay.json",
+    "offices_single": "reports/assay.json",
+    "offices_100": "reports/assay.json",
+    "offices_100_companies": "reports/assay.json",
+    "offices_100_share": "reports/assay.json",
+    "offices_single_share": "reports/assay.json",
+    "offices_median": "reports/assay.json",
+    "office1_pc": "reports/assay.json",
+    "office1_n": "reports/assay.json",
+    "office1_spellings": "reports/assay.json",
+    "office1_line1": "reports/assay.json",
+    "office1_cum": "reports/assay.json",
+    "office2_pc": "reports/assay.json",
+    "office2_n": "reports/assay.json",
+    "office2_spellings": "reports/assay.json",
+    "office2_line1": "reports/assay.json",
+    "office2_cum": "reports/assay.json",
+    "office3_pc": "reports/assay.json",
+    "office3_n": "reports/assay.json",
+    "office3_spellings": "reports/assay.json",
+    "office3_line1": "reports/assay.json",
+    "office3_cum": "reports/assay.json",
+    "office4_pc": "reports/assay.json",
+    "office4_n": "reports/assay.json",
+    "office4_spellings": "reports/assay.json",
+    "office4_line1": "reports/assay.json",
+    "office4_cum": "reports/assay.json",
+    "office5_pc": "reports/assay.json",
+    "office5_n": "reports/assay.json",
+    "office5_spellings": "reports/assay.json",
+    "office5_line1": "reports/assay.json",
+    "office5_cum": "reports/assay.json",
     "snapshot_mb": "data/snapshot/SNAPSHOT.json",
     "snapshot_budget_mb": "data/snapshot/SNAPSHOT.json",
-    "police_months_n": "data/snapshot/SNAPSHOT.json",
-    "police_month_from": "data/snapshot/SNAPSHOT.json",
-    "police_month_to": "data/snapshot/SNAPSHOT.json",
-    "police_neighbourhoods": "data/snapshot/SNAPSHOT.json",
-    "police_street_rows": "data/snapshot/SNAPSHOT.json",
-    "police_noloc_rows": "data/snapshot/SNAPSHOT.json",
-    "police_files": "data/snapshot/SNAPSHOT.json",
-    "police_raw_mb": "data/snapshot/SNAPSHOT.json",
-    "police_gz_mb": "data/snapshot/SNAPSHOT.json",
     "ch_scanned": "data/snapshot/SNAPSHOT.json",
     "ch_kept": "data/snapshot/SNAPSHOT.json",
     "ch_parts": "data/snapshot/SNAPSHOT.json",
     "ch_product_date": "data/snapshot/SNAPSHOT.json",
     "fetched_on": "data/snapshot/SNAPSHOT.json",
+    "ch_raw_mb": "data/snapshot/SNAPSHOT.json",
+    "ch_api_rate": "Companies House API documentation",
+    "ch_api_hours": "ch_kept / 2 per second",
+    "ch_api_days": "ch_scanned / 2 per second",
     "snapshot_files": "data/snapshot/ (file count)",
-    "police_calls": "data/snapshot/police/manifest.jsonl",
     "fetched_run_fsa": "data/snapshot/fsa/manifest.jsonl",
     "fetched_at_fsa": "data/snapshot/fsa/manifest.jsonl",
     "sha_fsa": "data/snapshot/fsa/manifest.jsonl",
     "bytes_fsa": "data/snapshot/fsa/manifest.jsonl",
     "etag_fsa": "data/snapshot/fsa/manifest.jsonl",
     "rows_fsa_xml": "data/snapshot/fsa/manifest.jsonl",
-    "cov_month": "data/snapshot/fsa/manifest.jsonl provenance.coverage_check",
-    "cov_inside": "data/snapshot/fsa/manifest.jsonl provenance.coverage_check",
-    "cov_missing": "data/snapshot/fsa/manifest.jsonl provenance.coverage_check",
-    "rows_police_crimes_landed": "data/silver/_albedo.json",
     "rows_fsa_establishments": "data/silver/_albedo.json",
     "rows_ch_companies": "data/silver/_albedo.json",
-    "rows_ons_prc": "data/silver/_albedo.json",
-    "rows_moj_table_4": "data/silver/_albedo.json",
-    "police_asb_all": "data/silver/*.parquet",
     "county_dorest": "data/silver/*.parquet",
     "county_dorset": "data/silver/*.parquet",
     "county_select": "data/silver/*.parquet",
@@ -477,10 +459,26 @@
     "np5_fsa": "data/silver/*.parquet",
     "np5_ch": "data/silver/*.parquet",
     "np5_norm": "data/silver/*.parquet",
-    "moj_dorset_counts": "data/silver/*.parquet",
-    "moj_dorset_first": "data/silver/*.parquet",
-    "dup_removed": "data/silver/_citrinitas.json",
-    "unique_crimes": "data/silver/_citrinitas.json",
+    "sp1": "data/silver/*.parquet",
+    "sp1_n": "data/silver/*.parquet",
+    "sp2": "data/silver/*.parquet",
+    "sp2_n": "data/silver/*.parquet",
+    "sp3": "data/silver/*.parquet",
+    "sp3_n": "data/silver/*.parquet",
+    "sp4": "data/silver/*.parquet",
+    "sp4_n": "data/silver/*.parquet",
+    "sp5": "data/silver/*.parquet",
+    "sp5_n": "data/silver/*.parquet",
+    "sp6": "data/silver/*.parquet",
+    "sp6_n": "data/silver/*.parquet",
+    "sp_once": "data/silver/*.parquet",
+    "sp_typo": "data/silver/*.parquet",
+    "towns": "data/silver/*.parquet",
+    "ch_csv_mb": "data/raw/companies_house/*/*.csv",
+    "ch_parquet_mb": "data/silver/ch_companies.parquet",
+    "ch_columns": "data/silver/*.parquet",
+    "inc_min": "data/silver/*.parquet",
+    "inc_max": "data/silver/*.parquet",
     "scored_pairs": "data/silver/_citrinitas.json",
     "all_pairs": "rows_fsa_establishments x rows_ch_companies",
     "all_pairs_m": "rows_fsa_establishments x rows_ch_companies",
@@ -611,11 +609,9 @@
     "devsweep_095_r": "data/silver/_citrinitas.json",
     "devsweep_099_p": "data/silver/_citrinitas.json",
     "devsweep_099_r": "data/silver/_citrinitas.json",
-    "gold_fct_crime_monthly": "data/gold/_rubedo.json",
     "gold_dim_business": "data/gold/_rubedo.json",
     "gold_mart_food_hygiene_by_company": "data/gold/_rubedo.json",
-    "gold_assay_police_vs_ons": "data/gold/_rubedo.json",
-    "gold_mart_moj_knife_by_pfa": "data/gold/_rubedo.json",
+    "gold_mart_registered_offices": "data/gold/_rubedo.json",
     "dbt_models": "data/gold/dbt_target/run_results.json",
     "dbt_tests": "data/gold/dbt_target/run_results.json",
     "dbt_seeds": "data/gold/dbt_target/run_results.json",
@@ -634,6 +630,8 @@
     "tt3_run": "data/warehouse (Iceberg snapshot summaries)",
     "tt3_snap": "data/warehouse (Iceberg snapshot summaries)",
     "tt3_threshold": "data/warehouse (Iceberg snapshot summaries)",
+    "spellings": "worker/content/activities.json",
+    "spellings_squashed": "worker/content/activities.json",
     "match_n": "worker/content/activities.json",
     "match_m1_left": "worker/content/activities.json",
     "match_m1_right": "worker/content/activities.json",
@@ -676,123 +674,57 @@
     "figures_generated": "deck/scripts/figures.py"
   },
   "data": {
-    "reconciliation": [
+    "fsa_authorities": [
       {
-        "step": "every police.uk row landed (16 months, incl. anti-social behaviour and no-location crimes)",
-        "value": 78352
+        "id": 305,
+        "name": "Dorset",
+        "establishments": 5138,
+        "api_establishment_count": 5138,
+        "last_published": "2026-12-16T00:41:47.91"
       },
       {
-        "step": "minus months outside the ONS year",
-        "value": -22429
-      },
-      {
-        "step": "minus anti-social behaviour (not recorded crime)",
-        "value": -14479
-      },
-      {
-        "step": "= police.uk, aligned to ONS definitions",
-        "value": 41444
-      },
-      {
-        "step": "ONS police recorded crime (excl. fraud)",
-        "value": 46919.0
-      },
-      {
-        "step": "remaining gap (police.uk - ONS)",
-        "value": -5475.0
+        "id": 328,
+        "name": "Bournemouth, Christchurch and Poole",
+        "establishments": 3622,
+        "api_establishment_count": 3622,
+        "last_published": "2026-12-12T00:42:49.927"
       }
     ],
-    "groups": [
+    "offices_head": [
       {
-        "group": "violence and sexual",
-        "ons": "20,443",
-        "ours": "18,529",
-        "pct": "−9.4%",
-        "status": "pass"
+        "postcode": "BH16 6FA",
+        "companies": 3628,
+        "line1_spellings": 314,
+        "most_common_line1": "LYTCHETT HOUSE 13 FREELAND PARK",
+        "cumulative_share": 0.055052275382771125
       },
       {
-        "group": "shoplifting",
-        "ons": "4,902",
-        "ours": "4,532",
-        "pct": "−7.5%",
-        "status": "pass"
+        "postcode": "BH21 7SB",
+        "companies": 2726,
+        "line1_spellings": 54,
+        "most_common_line1": "C/O SG ACCOUNTING 1 CEDAR OFFICE PARK",
+        "cumulative_share": 0.0964173533026813
       },
       {
-        "group": "criminal damage arson",
-        "ons": "4,699",
-        "ours": "4,046",
-        "pct": "−13.9%",
-        "status": "pass"
+        "postcode": "BH25 5NR",
+        "companies": 1335,
+        "line1_spellings": 13,
+        "most_common_line1": "QUEENSWAY HOUSE",
+        "cumulative_share": 0.11667501251877817
       },
       {
-        "group": "other theft",
-        "ons": "4,075",
-        "ours": "3,449",
-        "pct": "−15.4%",
-        "status": "pass"
+        "postcode": "DT4 9TH",
+        "companies": 696,
+        "line1_spellings": 19,
+        "most_common_line1": "14A ALBANY ROAD",
+        "cumulative_share": 0.12723630900896798
       },
       {
-        "group": "vehicle offences",
-        "ons": "3,391",
-        "ours": "2,922",
-        "pct": "−13.8%",
-        "status": "pass"
-      },
-      {
-        "group": "public order",
-        "ons": "3,125",
-        "ours": "2,657",
-        "pct": "−15.0%",
-        "status": "pass"
-      },
-      {
-        "group": "burglary",
-        "ons": "2,333",
-        "ours": "2,045",
-        "pct": "−12.3%",
-        "status": "pass"
-      },
-      {
-        "group": "drugs",
-        "ons": "1,502",
-        "ours": "1,179",
-        "pct": "−21.5%",
-        "status": "fail"
-      },
-      {
-        "group": "bicycle theft",
-        "ons": "649",
-        "ours": "536",
-        "pct": "−17.4%",
-        "status": "pass"
-      },
-      {
-        "group": "other crime",
-        "ons": "642",
-        "ours": "550",
-        "pct": "−14.3%",
-        "status": "pass"
-      },
-      {
-        "group": "robbery",
-        "ons": "461",
-        "ours": "421",
-        "pct": "−8.7%",
-        "status": "pass"
-      },
-      {
-        "group": "possession of weapons",
-        "ons": "416",
-        "ours": "343",
-        "pct": "−17.6%",
-        "status": "pass"
-      },
-      {
-        "group": "theft from the person",
-        "ons": "281",
-        "ours": "235",
-        "pct": "−16.4%",
-        "status": "pass"
+        "postcode": "BH14 0HU",
+        "companies": 599,
+        "line1_spellings": 28,
+        "most_common_line1": "31/33 COMMERCIAL ROAD",
+        "cumulative_share": 0.13632570067222044
       }
     ],
     "manifest_line": {
@@ -838,6 +770,1264 @@
         "ch": "LET’S MIX LTD",
         "fsa_norm": "LETS MIX",
         "ch_norm": "LETS MIX"
+      }
+    ],
+    "top_spellings": [
+      {
+        "line1": "LYTCHETT HOUSE 13 FREELAND PARK",
+        "n": 1213
+      },
+      {
+        "line1": "UNIT 13 FREELAND PARK WAREHAM ROAD",
+        "n": 810
+      },
+      {
+        "line1": "LYTCHETT HOUSE",
+        "n": 200
+      },
+      {
+        "line1": "LYTCHETT HOUSE, 13 FREELAND PARK",
+        "n": 155
+      },
+      {
+        "line1": "LYTCHETT HOUSE WAREHAM ROAD",
+        "n": 129
+      },
+      {
+        "line1": "LYTCHETT HOUSE, 13 FREELAND PARK WAREHAM ROAD",
+        "n": 110
+      },
+      {
+        "line1": "UNIT 13, FREELAND PARK",
+        "n": 79
+      },
+      {
+        "line1": "13 FREELAND PARK",
+        "n": 76
+      },
+      {
+        "line1": "13 FREELAND PARK WAREHAM ROAD",
+        "n": 71
+      },
+      {
+        "line1": "LYTCHETT HOUSE 13 FREELAND PARK, WAREHAM ROAD",
+        "n": 62
+      },
+      {
+        "line1": "13 WAREHAM ROAD",
+        "n": 41
+      },
+      {
+        "line1": "LYTCHETT HOUSE, FREELAND PARK, UNIT 13 WAREHAM ROAD",
+        "n": 34
+      },
+      {
+        "line1": "LYTCHETT HOUSE 13 FREELAND PARK WAREHAM ROAD",
+        "n": 24
+      },
+      {
+        "line1": "CLEAR BUILDING MANAGEMENT LYTCHETT HOUSE",
+        "n": 20
+      },
+      {
+        "line1": "13 FREELAND PARK LYTCHETT HOUSE",
+        "n": 18
+      },
+      {
+        "line1": "13 FREELAND PARK, LYTCHETT HOUSE",
+        "n": 18
+      },
+      {
+        "line1": "LYCHETT HOUSE 13 FREELAND PARK",
+        "n": 18
+      },
+      {
+        "line1": "LYTCHETT HOUSE 13 FREELAND PARK,",
+        "n": 18
+      },
+      {
+        "line1": "LYTCHETT HOUSE, 13 FREELAND PARK,",
+        "n": 18
+      },
+      {
+        "line1": "13 FREELAND PARK, WAREHAM ROAD",
+        "n": 17
+      },
+      {
+        "line1": "LYTCHETT HOUSE, 13 FREELAND PARK, WAREHAM ROAD, PO LYTCHETT HOUSE, 13 FREELAND PARK",
+        "n": 12
+      },
+      {
+        "line1": "LYTCHETT HOUSE, FREELAND PARK, UNIT 13",
+        "n": 12
+      },
+      {
+        "line1": "13 LYTCHETT HOUSE",
+        "n": 11
+      },
+      {
+        "line1": "13, LYTCHETT HOUSE",
+        "n": 11
+      },
+      {
+        "line1": "LYTCHETT HOUSE LYTCHETT HOUSE",
+        "n": 11
+      },
+      {
+        "line1": "LYTCHETT HOUSE,",
+        "n": 11
+      },
+      {
+        "line1": "13 FREELAND PARK, WAREHAM ROAD, POOLE, DORSET LYTCHETT HOUSE, 13 FREELAND PARK",
+        "n": 10
+      },
+      {
+        "line1": "LYTCHETT HOUSE LYTCHETT HOUSE, 13 FREELAND PARK",
+        "n": 10
+      },
+      {
+        "line1": "LYTCHETT HOUSE, 13",
+        "n": 10
+      },
+      {
+        "line1": "C/O UNIQUE ACCOUNTANTS, LYTCHETT HOUSE, 13 FREELAND PARK",
+        "n": 9
+      },
+      {
+        "line1": "LYTCHETT HOUSE, 13 FREELAND PARK, WAREHAM ROAD",
+        "n": 8
+      },
+      {
+        "line1": "LYTCHETT HOUSE 13 WAREHAM ROAD",
+        "n": 7
+      },
+      {
+        "line1": "LYTCHETT HOUSE UNIT 13 FREELAND PARK",
+        "n": 7
+      },
+      {
+        "line1": "UNIT 13 FREELAND PARK",
+        "n": 6
+      },
+      {
+        "line1": "13 LYTCHETT HOUSE, FREELAND PARK",
+        "n": 5
+      },
+      {
+        "line1": "LYTCHETT HOUSE, 13 FREELAND PARK LYTCHETT HOUSE, 13 FREELAND PARK",
+        "n": 5
+      },
+      {
+        "line1": "LYTCHETT HOUSE, 13 FREELAND PARK, WAREHAM ROAD, PO WAREHAM ROAD",
+        "n": 5
+      },
+      {
+        "line1": "13 LYTCHETT HOUSE, 13 FREELAND PARK",
+        "n": 4
+      },
+      {
+        "line1": "LYTCHETT HOUSE, 13 FREELAND PARK, WAREHAM ROAD WAREHAM ROAD",
+        "n": 4
+      },
+      {
+        "line1": "LYTCHETT HOUSE, 13 WAREHAM ROAD",
+        "n": 4
+      },
+      {
+        "line1": "UNIT 120245 LYTCHETT HOUSE, 13 FREELAND PARK,",
+        "n": 4
+      },
+      {
+        "line1": "UNIT 13 WAREHAM ROAD",
+        "n": 4
+      },
+      {
+        "line1": "13 FREELAND PARK,",
+        "n": 3
+      },
+      {
+        "line1": "13 LYTCHETT HOUSE 13 FREELAND PARK",
+        "n": 3
+      },
+      {
+        "line1": "LYCHETT HOUSE WAREHAM ROAD",
+        "n": 3
+      },
+      {
+        "line1": "LYTCHETT HOUSE , 13 FREELAND PARK",
+        "n": 3
+      },
+      {
+        "line1": "LYTCHETT HOUSE 13",
+        "n": 3
+      },
+      {
+        "line1": "LYTCHETT HOUSE 13, FREELAND PARK",
+        "n": 3
+      },
+      {
+        "line1": "LYTCHETT HOUSE FREELAND PARK",
+        "n": 3
+      },
+      {
+        "line1": "LYTCHETT HOUSE LYTCHETT HOUSE, 13 FREELAND PARK, WAREHAM ROAD",
+        "n": 3
+      },
+      {
+        "line1": "LYTCHETT HOUSE UNIT 13 FREELAND PARK, WAREHAM ROAD",
+        "n": 3
+      },
+      {
+        "line1": "LYTCHETT HOUSE, UNIT 13 FREELAND PARK",
+        "n": 3
+      },
+      {
+        "line1": "LYTCHETT HOUSE, UNIT 13 FREELAND PARK WAREHAM ROAD",
+        "n": 3
+      },
+      {
+        "line1": "LYTCHETT HOUSE, WAREHAM ROAD",
+        "n": 3
+      },
+      {
+        "line1": "LYTCHETT HOUSE,13 FREELAND PARK",
+        "n": 3
+      },
+      {
+        "line1": "UNIT 13",
+        "n": 3
+      },
+      {
+        "line1": "UNIT 13, FREELAND PARK WAREHAM ROAD",
+        "n": 3
+      },
+      {
+        "line1": "13 13 FREELAND PARK",
+        "n": 2
+      },
+      {
+        "line1": "13 FREEDLAND PARK, LYTCHETT MATRAVE WAREHAM ROAD",
+        "n": 2
+      },
+      {
+        "line1": "13 FREELAND PARK LYTCHETT HOUSE, 13 FREELAND PARK",
+        "n": 2
+      },
+      {
+        "line1": "13 LYTCHETT HOUSE FREELAND PARK",
+        "n": 2
+      },
+      {
+        "line1": "13 LYTCHETT HOUSE WAREHAM ROAD",
+        "n": 2
+      },
+      {
+        "line1": "13 LYTCHETT HOUSE, 13 FREELAND PARK, WAREHAM ROAD, PO",
+        "n": 2
+      },
+      {
+        "line1": "13, FREELAND PARK",
+        "n": 2
+      },
+      {
+        "line1": "13, LYCHETT HOUSE",
+        "n": 2
+      },
+      {
+        "line1": "13, LYTCHETT HOUSE, FREELAND PARK",
+        "n": 2
+      },
+      {
+        "line1": "FREELAND PARK WAREHAM ROAD",
+        "n": 2
+      },
+      {
+        "line1": "LYCHETT HOUSE",
+        "n": 2
+      },
+      {
+        "line1": "LYCHETT HOUSE 13 FREELAND PARK, WAREHAM ROAD",
+        "n": 2
+      },
+      {
+        "line1": "LYTCHET HOUSE 13 FREELAND PARK",
+        "n": 2
+      },
+      {
+        "line1": "LYTCHETT HOUSE , 13 FREELAND PARK WAREHAM ROAD",
+        "n": 2
+      },
+      {
+        "line1": "LYTCHETT HOUSE 13 FREELAND PARK, WAREHAM ROAD,",
+        "n": 2
+      },
+      {
+        "line1": "LYTCHETT HOUSE 13 FREELAND PARK.",
+        "n": 2
+      },
+      {
+        "line1": "LYTCHETT HOUSE 13 FREELANDS PARK",
+        "n": 2
+      },
+      {
+        "line1": "LYTCHETT HOUSE, 13 FREELAND PARK, WAREHAM ROAD,",
+        "n": 2
+      },
+      {
+        "line1": "LYTCHETT HOUSE, 13 FREELAND PARK, WAREHAM ROAD, WAREHAM ROAD",
+        "n": 2
+      },
+      {
+        "line1": "LYTCHETT HOUSE, 13, FREELAND PARK",
+        "n": 2
+      },
+      {
+        "line1": "LYTCHETT HOUSE, UNIT 13 FREELAND PARK, WAREHAM ROAD",
+        "n": 2
+      },
+      {
+        "line1": "LYTCHETT HOUSE,13",
+        "n": 2
+      },
+      {
+        "line1": "UNIT 13 FREELAND PARK, WAREHAM ROAD",
+        "n": 2
+      },
+      {
+        "line1": "UNIT 13, FREELAND PARK, FREELAND PARK",
+        "n": 2
+      },
+      {
+        "line1": "UNIT 13, LYTCHETT HOUSE",
+        "n": 2
+      },
+      {
+        "line1": ", LYTCHETT HOUSE",
+        "n": 1
+      },
+      {
+        "line1": "1 LYTCHETT HOUSE 13 FREELAND PARK WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "1 LYTCHETT HOUSE, 13 FREELAND PARK, WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "1158860 LYTCHETT HOUSE, 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "13 13 FREELAND PARK, WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "13 FREE LAND PARK 13 FREELAND PARK,",
+        "n": 1
+      },
+      {
+        "line1": "13 FREE LAND PARK LYTCHETT HOUSE",
+        "n": 1
+      },
+      {
+        "line1": "13 FREEDLAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "13 FREELAND PARK LYTCHETT HOUSE WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "13 FREELAND PARK, COE WORKS LTD, LYTCHETT HOUSE",
+        "n": 1
+      },
+      {
+        "line1": "13 FREELAND PARK, LYTCHETT HOUSE,",
+        "n": 1
+      },
+      {
+        "line1": "13 FREELAND PARK, LYTCHETT HOUSE, WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "13 FREELAND PARK, UNIT 147199 WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "13 FREELAND PARK, WAREHAM ROAD POOLE DORSET",
+        "n": 1
+      },
+      {
+        "line1": "13 FREELAND PARK, WAREHAM ROAD, 13 FREELAND PARK, WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "13 FREELAND PARK, WAREHAM ROAD, POOLE, DORSET",
+        "n": 1
+      },
+      {
+        "line1": "13 FREELAND PARK,LYTCHETT HOUSE,WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "13 FREELAND PARK,WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "13 LYCHETT HOUSE, 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "13 LYTCHEET HOUSE, 13 FREELAND PARK, WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "13 LYTCHET HOUSE, 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "13 LYTCHETT HOUSE, 13 FREELAND PARK WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "13 LYTCHETT HOUSE, 13 FREELAND PARK,",
+        "n": 1
+      },
+      {
+        "line1": "13 LYTCHETT HOUSE, 13 FREELAND PARK, WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "13 LYTCHETT HOUSE, 13 FREELAND PARK, WAREHAM ROAD,",
+        "n": 1
+      },
+      {
+        "line1": "13 LYTCHETT HOUSE, FREELAND PARK,",
+        "n": 1
+      },
+      {
+        "line1": "13 UNIT 151134, LYTCHETT HOUSE, 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "13 WAREHAM ROAD LYTCHETT HOUSE",
+        "n": 1
+      },
+      {
+        "line1": "136059 13 FREELAND PARK, WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "15755 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "17288 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "3 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "52248 LYTCHETT HOUSE, 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "ALABASTER STUDIO LTD, LYTCHETT HOUSE WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "ANISA NOOR LYTCHETT HOUSE, 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "AUTX LYTCHETT HOUSE",
+        "n": 1
+      },
+      {
+        "line1": "AZFM LTD, LYTCHETT HOUSE",
+        "n": 1
+      },
+      {
+        "line1": "BH16 6FA LYTCHETT HOUSE",
+        "n": 1
+      },
+      {
+        "line1": "C/O 1STBLOCK LYTCHETT HOUSE WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "C/O LEEMOOK ACCOUNTING SERVICES LYTCHETT HOUSE, 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "C/O UNIQUE ACCOUNTANTS, LYTCHETT HOUSE 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "CAPABLE WORKS LIMITED, LYTCHETT HOUSE 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "COMP VAULT LTD LYTCHETT HOUSE, 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "CONTACT CENTRE LYCHETT HOUSE",
+        "n": 1
+      },
+      {
+        "line1": "DEPARTMENT 10674, LYTCHETT HOUSE",
+        "n": 1
+      },
+      {
+        "line1": "EDEN ROOTED LYTCHEIT HOUSE, 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "ERIGENA LTD, LYTCHETT HOUSE, 13 FREELAND PARK, WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "ETERNAL INTERACTIVE LTD LYTCHETT HOUSE, 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "ETTA COMMERCIAL LTD LYTCHETT HOUSE 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "ETTA FINANCE LIMITED LYTCHETT HOUSE 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "FAZEEL ZAHID",
+        "n": 1
+      },
+      {
+        "line1": "FINAGE OFFICE LYTCHETT HOUSE",
+        "n": 1
+      },
+      {
+        "line1": "FREELAND PARK, UNIT 13",
+        "n": 1
+      },
+      {
+        "line1": "GEMINI MEDIA LTD",
+        "n": 1
+      },
+      {
+        "line1": "GITLIVE 13 FREELAND PARK, WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "HONGZHANG LYTCHETT HOUSE, 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "IHTISHAM AHMED",
+        "n": 1
+      },
+      {
+        "line1": "JAMLUX LTD",
+        "n": 1
+      },
+      {
+        "line1": "JINXUJIA, LYTCHETT HOUSE",
+        "n": 1
+      },
+      {
+        "line1": "JUSTINE COOK, LYTCHETT HOUSE 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "KAEMI, LYTCHETT HOUSE 13 FREELAND PARK, WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "KAION LLP 13 FREELAND PARK, WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "KALFAOGLU LYTCHETT HOUSE, 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "L LYTCHETT HOUSE, 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "LIME FLOORING LTD LYTCHETT HOUSE 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "LUTCHETT HOUSE 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "LVTCHELT HOUSE 13 FREELAND PARK, WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "LYCHEE HOUSE",
+        "n": 1
+      },
+      {
+        "line1": "LYCHETT HOUSE LYTCHETT HOUSE, 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "LYCHETT HOUSE, 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "LYCHETT HOUSE, 13 FREELAND PARK WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "LYCHETT HOUSE, UNIT 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "LYCHETTE HOUSE",
+        "n": 1
+      },
+      {
+        "line1": "LYCHETTE HOUSE 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "LYCHETTHOUSE 13, FREELAND PARK, WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "LYCHETTT HOUSE, 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "LYTCETT MATRAVER WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHEETT HOUSE",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHET HOUSE, 13 FREELAND PARK WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT  HOUSE 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT  HOUSE, 13 FREELAND PARK WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT EVI, 13",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE  13 FREELAND PARK WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE , 13 FREELAND PARK,",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE , UNIT 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE - 13 FREELAND PARK - UNIT 12028 WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE 13  FREELAND  PARK",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE 13 FREELAND HOUSE",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE 13 FREELAND PARK WAREHAM RD",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE 13 FREELAND PARK,  WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE 13 FREELAND PARK, WAREHAM ROAD WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE 13 FREELAND PARK,WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE 13, FREELAND PARK, WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE 13, FREELAND PARK, WAREHAM ROAD WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE 13FREELAND PARK WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE 3 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE C/O GHHV LIMITED",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE CHEN LUO / SKIN CANCER SYMPOSIUMS UK LIMITED",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE C\\O HARRY CROSS",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE FREELAND PARK 13",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE FREELAND PARK WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE FREELAND PARK, 13 WAREHAM RD",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE LYTCHETT HOUSE,",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE MALIU LIMITED",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE MARV.APP LIMITED",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE UNIT 13",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE UNIT 13 FREELAND PARK WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE UNIT 13, FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE UNIT 165533, 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE UNIT 169126, LYTCHETT HOUSE, 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE WA",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE WAREHAM ROAD WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE WICKED COMPETITIONS LTD",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE [51303] 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE, 13  FREELAND PARK WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE, 13 13 FREELAND PARK, LYTCHETT MATRAVERS",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE, 13 FREELAND P LYTCHETT HOUSE,",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE, 13 FREELAND PARK 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE, 13 FREELAND PARK LYTCHETT HOUSE",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE, 13 FREELAND PARK LYTCHETT HOUSE, 13 FREELAND PARK, WAREHAM ROAD, PO",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE, 13 FREELAND PARK, LYTCHETT HOUSE, 13 FREELAND PARK,",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE, 13 FREELAND PARK, POOLE, DORSET WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE, 13 FREELAND PARK, WAREHAM RD WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE, 13 FREELAND PARK, WAREHAM ROAD LYTCHETT HOUSE , 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE, 13 FREELAND PARK, WAREHAM ROAD, PO",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE, 13 FREELAND PARK, WAREHAM ROAD, PO 13 FREELAND PARK, WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE, 13 FREELAND PARK, WAREHAM ROAD, PO LYTCHETT HOUSE",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE, 13 FREELAND PARK.",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE, 13 FREEMAN PARK WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE, UNIT 116860 WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE, UNIT 13 WAREHAN ROAD",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE,13 FREELAND PARK LYTCHETT HOUSE,13 FREELAND PARK ,WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE,13 FREELAND PARK WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE,13 FREELAND PARK, WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE,13 FREELAND PARK, WAREHAM ROAD, POO LYTCHETT HOUSE",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE,UNIT 13 FREELAND PARK WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT HOUSE. 13 FREELAND PARK WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT MATRAVERS 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETT PARK 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHETTT HOUSE LYTCHETT HOUSE, 13 FREELAND PARK,",
+        "n": 1
+      },
+      {
+        "line1": "LYTCHTT HOUSE",
+        "n": 1
+      },
+      {
+        "line1": "LYTECH HOUSE 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "LYTHCETT HOUSE 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "MCEMSUCCESS LIMITED, LYTCHETT HOUSE 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "MR MALIK TAHIR ABBAS",
+        "n": 1
+      },
+      {
+        "line1": "MUHAMMAD WAQAS KHALID",
+        "n": 1
+      },
+      {
+        "line1": "MUJEEB UR REHMAN LYTCHETT HOUSE, 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "OFFICE 156603 LYTCHETT HOUSE, 13 FREELAND PARK WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "OFFICE 75145, LYCTCHETT HOUSE 13 WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "PARADOX IT SOLUTIONS LYTCHETT HOUSE, 13 FREELAND WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "R F SOFTWARE LTD LYTCHETT HOUSE, 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "RGG WORKS, LYTCHETT HOUSE, 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "SHAZIA ASAD",
+        "n": 1
+      },
+      {
+        "line1": "STORELA LYTCHETT HOUSE 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "SUITE 118709, UNIT 13 FREELAND PARK WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "SUITE 172569 LYTCHETT HOUSE",
+        "n": 1
+      },
+      {
+        "line1": "TECH STUDIO LIMITED LYTCHETT HOUSE",
+        "n": 1
+      },
+      {
+        "line1": "THEFINNACOMPANY LTD",
+        "n": 1
+      },
+      {
+        "line1": "TILSED TOWERS PROPERTIES 16LR-F2, LYTCHETT HOUSE 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "TILSED TOWERS TECH, LYTCHETT HOUSE 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "TOM MARTIN LYTCHETT HOUSE, 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "TREATBOXQUEENS, LYTCHETT HOUSE UNIT 13 FREELAND PARK. WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "UNIT  172406 LYTCHETT HOUSE 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 100354 , LYTCHETT HOUSE 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 100888 LYTCHETT HOUSE, 13 FREELAND PARK, WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 10121   LYTCHETT HOUSE  13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 10716 LYTCHETT HOUSE 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 10716 LYTCHETT HOUSE 13 FREELAND PARK, WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 110057, LYTCHETT HOUSE,",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 111234 LYTCHETT HOUSE, 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 111234 LYTCHETT HOUSE, 13 FREELAND PARK,",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 113061, LYTCHETT HOUSE 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 113921 LYTCHETT HOUSE, 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 116323, LYTCHETT HOUSE, 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 11781, 13 FREELAND PARK WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 119347 LYTCHETT HOUSE",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 120425 LYTCHETT HOUSE",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 120425 LYTCHETT HOUSE, 13 FREELAND PARK, WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 120483 LYTCHETT HOUSE",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 120556 LYTCHETT HOUSE, 13 FREELAND PARK, WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 122355, LYTCHETT HOUSE, 13 FREELAND PARK,",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 128483 13 FREELAND PARK, WAREHAM ROAD, POOLE, DORSET, BH1",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 129123, 13, LYTCHETT HOUSE",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 13 FREELAND PARK LYTCHETT HOUSE",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 13 FREELAND PARK WAREHAME ROAD",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 13 FREELAND PARK, WAREHAM ROAD,",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 13 LYCHETT HOUSE WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 13 LYTCHETT HOUSE",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 13 LYTCHETT HOUSE, FREELAND PARK WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 13, LYCHETT HOUSE",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 13, LYTCHETT HOUSE FREELAND PARK, WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 13, LYTCHETT HOUSE, FREELAND PARK, WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 15 FREELAND PARK, WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 150191 LYTCHETT HOUSE, 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 152939 LYTCHETT HOUSE",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 153385, COURIER POINT, 13 FREELAND PARK LYTCHETT HOUSE, 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 154657 LYTCHETT HOUSE, 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 158140, COURIER POINT",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 160532 LYTCHETT HOUSE, 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 160538, LYTCHETT HOUSE",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 162112 LYTCHETT HOUSE",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 163831 LYTCHETT HOUSE",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 16535, 13 FREELAND PARK WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 167005 LYTCHETT HOUSE, 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 167447 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 172403, 13 FREELAND PARK WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 174150 LYTCHETT HOUSE",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 174171, LYTCHETT HOUSE, 13 FREELAND PARK WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 174217, LYTCHETT HOUSE 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 176219, LYTCHETT HOUSE 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 18086 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 19129, LYTCHETT HOUSE 13 FREELAND PARK, WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 19642, LYTCHETT HOUSE 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 22040, 13 FREELAND PARK WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 22434 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 24306, LYTCHETT HOUSE, 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 25941, LYTCHETT HOUSE 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 27716 LYTCHETT HOUSE",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 30203 LYTCHETT HOUSE, 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 36089 LYTCHETT HOUSE",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 39250, LYTCHETT HOUSE, 13 FREELAND PARK, WAREHAM ROAD",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 41940 LYTCHETT HOUSE 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 45612 LYTCHETT HOUSE 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 52278 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 58286 LYTCHETT HOUSE",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 64476 LYTCHETT HOUSE, 13 FREELAND PARK,",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 64730 LYTCHETT HOUSE, 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 73046 LYTCHETT HOUSE, 13 FREELAND PARK, WAREHAM ROAD,",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 75579, LYTCHETT HOUSE",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 89939 LYTCHETT HOUSE, 13 FREELAND PARK",
+        "n": 1
+      },
+      {
+        "line1": "UNIT 98331,LYTCHETT HOUSE",
+        "n": 1
+      },
+      {
+        "line1": "UNIT: 160346, LYCHETT HOUSE",
+        "n": 1
       }
     ],
     "sweep": [
@@ -925,27 +2115,27 @@
     ],
     "time_travel": [
       {
-        "snapshot_id": 1681086740287723815,
-        "committed_at": "2026-12-16T13:03:02.005000+00:00",
+        "snapshot_id": 4648280295483083665,
+        "committed_at": "2026-12-16T16:06:20.396000+00:00",
         "operation": "append",
         "total_records": 959,
-        "run": "20261216T130301Z-replay",
+        "run": "20261216T160619Z-replay",
         "threshold": "0.5"
       },
       {
-        "snapshot_id": 3859348897318193523,
-        "committed_at": "2026-12-16T13:03:38.258000+00:00",
+        "snapshot_id": 3678727753254659117,
+        "committed_at": "2026-12-16T16:10:37.076000+00:00",
         "operation": "append",
         "total_records": 735,
-        "run": "20261216T130337Z-replay",
+        "run": "20261216T161035Z-replay",
         "threshold": "0.9"
       },
       {
-        "snapshot_id": 6277426620329461736,
-        "committed_at": "2026-12-16T13:03:50.039000+00:00",
+        "snapshot_id": 2766243873164722679,
+        "committed_at": "2026-12-16T16:11:05.401000+00:00",
         "operation": "append",
         "total_records": 959,
-        "run": "20261216T130349Z-replay",
+        "run": "20261216T161104Z-replay",
         "threshold": "0.5"
       }
     ],
@@ -1066,48 +2256,32 @@
     "assay_items": [
       {
         "id": "a1",
-        "question": "How many crimes did police record in Dorset in the year ending June 2026 (excluding fraud)?",
-        "unit": "crimes",
+        "question": "The busiest registered office in Dorset is one building: Lytchett House 13 Freeland Park, Poole BH16 6FA. How many companies give it as their registered address?",
+        "unit": "companies",
         "official": {
-          "value": 46919,
-          "source": "ONS police recorded crime, Police Force Area tables, Table P1, year ending June 2026",
-          "url": "https://www.ons.gov.uk/peoplepopulationandcommunity/crimeandjustice/datasets/policeforceareadatatables"
+          "value": 3628,
+          "source": "Companies House, Free Company Data Product (BasicCompanyData, 2026-12-16), registered office postcode BH16 6FA",
+          "url": "https://download.companieshouse.gov.uk/en_output.html"
         },
         "pipeline": {
-          "value": 41444,
-          "note": "police.uk street-level crimes Jul 2025 to Jun 2026, anti-social behaviour removed, categories mapped to ONS groups"
+          "value": 3306,
+          "note": "of which still Active; the rest are being struck off, in liquidation or similar"
         },
         "min": 0,
-        "max": 90000
+        "max": 7000
       },
       {
         "id": "a2",
-        "question": "How many shoplifting offences did police record in Dorset in the year ending June 2026?",
-        "unit": "offences",
+        "question": "Those 3,628 companies all mean the same building. In how many different ways is the first line of its address written?",
+        "unit": "spellings",
         "official": {
-          "value": 4902,
-          "source": "ONS police recorded crime, Police Force Area tables, Table P1, year ending June 2026",
-          "url": "https://www.ons.gov.uk/peoplepopulationandcommunity/crimeandjustice/datasets/policeforceareadatatables"
+          "value": 314,
+          "source": "Companies House, Free Company Data Product (BasicCompanyData, 2026-12-16): distinct RegAddress.AddressLine1 at BH16 6FA",
+          "url": "https://download.companieshouse.gov.uk/en_output.html"
         },
         "pipeline": {
-          "value": 4532,
-          "note": "police.uk crimes in category 'shoplifting' over the same 12 months"
-        },
-        "min": 0,
-        "max": 10000
-      },
-      {
-        "id": "a3",
-        "question": "How many knife or offensive weapon offences in Dorset ended in a caution or sentence in the year ending June 2026?",
-        "unit": "offences",
-        "official": {
-          "value": 227,
-          "source": "Ministry of Justice, Knife and Offensive Weapon Sentencing Statistics, Table 4, year ending June 2026",
-          "url": "https://www.gov.uk/government/statistics/knife-and-offensive-weapon-sentencing-statistics-april-to-june-2026"
-        },
-        "pipeline": {
-          "value": 343,
-          "note": "police.uk 'possession-of-weapons' crimes recorded in the ONS year. A different measure: recorded crimes, not cautions and sentences, and it covers all weapons"
+          "value": 240,
+          "note": "still distinct after ignoring case, punctuation and spacing: unit numbers, house names and typos survive. Match on postcode + building, not on text"
         },
         "min": 0,
         "max": 1000
@@ -1147,13 +2321,24 @@
         ]
       },
       {
-        "id": "assay-fails",
-        "question": "Your numbers disagree with the official statistics by 12%. What do you do?",
+        "id": "acquire",
+        "question": "How do you usually get open data into your pipeline?",
         "options": [
-          "Widen the tolerance until it passes",
-          "Find and explain the definitional gap",
-          "Publish anyway with a caveat",
-          "Assume the official figure is wrong"
+          "Bulk download files",
+          "Call an API per record",
+          "Scrape web pages",
+          "Someone emails a spreadsheet",
+          "We don't use open data"
+        ]
+      },
+      {
+        "id": "assay-fails",
+        "question": "Your link recall drops below the bar you set. What do you do?",
+        "options": [
+          "Lower the bar until it passes",
+          "Label more pairs and find out why",
+          "Lower the match threshold and ship",
+          "Ship anyway with a caveat"
         ]
       }
     ]

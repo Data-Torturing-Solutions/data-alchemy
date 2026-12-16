@@ -1,31 +1,17 @@
 {
   "dbt_build": "pass",
   "gold_rows": {
-    "fct_crime_monthly": 224,
     "dim_business": 8760,
     "mart_food_hygiene_by_company": 959,
-    "assay_police_vs_ons": 14,
-    "mart_moj_knife_by_pfa": 484
+    "mart_registered_offices": 11890
   },
   "iceberg": {
-    "fct_crime_monthly": {
-      "table": "alchemy.fct_crime_monthly",
-      "rows": 224,
-      "snapshot_id": 4276478490889389093,
-      "snapshots": 7,
-      "metadata_location": "file:///home/user/data-alchemy/data/warehouse/alchemy/fct_crime_monthly/metadata/00004-68d8c0d8-2556-4480-afcc-55d2d1f25945.metadata.json",
-      "read_back": {
-        "engine": "duckdb-iceberg",
-        "rows": 224,
-        "ok": true
-      }
-    },
     "dim_business": {
       "table": "alchemy.dim_business",
       "rows": 8760,
-      "snapshot_id": 4559884823561022608,
+      "snapshot_id": 5773061608843829020,
       "snapshots": 7,
-      "metadata_location": "file:///home/user/data-alchemy/data/warehouse/alchemy/dim_business/metadata/00004-385f90c8-c18a-4e7d-9c71-bd79be85cb25.metadata.json",
+      "metadata_location": "C:/Users/dts00/dev/work/alchamy/data-alchemy/data/warehouse/alchemy/dim_business/metadata/00004-7b6fbf66-b735-40ec-a81f-2c1ca81ac11f.metadata.json",
       "read_back": {
         "engine": "duckdb-iceberg",
         "rows": 8760,
@@ -35,39 +21,27 @@
     "mart_food_hygiene_by_company": {
       "table": "alchemy.mart_food_hygiene_by_company",
       "rows": 959,
-      "snapshot_id": 8044853076214690037,
+      "snapshot_id": 602357443206926676,
       "snapshots": 7,
-      "metadata_location": "file:///home/user/data-alchemy/data/warehouse/alchemy/mart_food_hygiene_by_company/metadata/00004-4388c23c-c924-4feb-92c5-8c1cf68407b0.metadata.json",
+      "metadata_location": "C:/Users/dts00/dev/work/alchamy/data-alchemy/data/warehouse/alchemy/mart_food_hygiene_by_company/metadata/00004-4ece1924-3f90-4a2d-a47d-d18047bd76dc.metadata.json",
       "read_back": {
         "engine": "duckdb-iceberg",
         "rows": 959,
         "ok": true
       }
     },
-    "assay_police_vs_ons": {
-      "table": "alchemy.assay_police_vs_ons",
-      "rows": 14,
-      "snapshot_id": 6251448958836707059,
+    "mart_registered_offices": {
+      "table": "alchemy.mart_registered_offices",
+      "rows": 11890,
+      "snapshot_id": 2228994558905941808,
       "snapshots": 7,
-      "metadata_location": "file:///home/user/data-alchemy/data/warehouse/alchemy/assay_police_vs_ons/metadata/00004-42566064-c6d9-41a9-8714-1be3afc52c52.metadata.json",
+      "metadata_location": "C:/Users/dts00/dev/work/alchamy/data-alchemy/data/warehouse/alchemy/mart_registered_offices/metadata/00004-d6b95e7e-0182-43f7-9352-a1873d8d48e9.metadata.json",
       "read_back": {
         "engine": "duckdb-iceberg",
-        "rows": 14,
-        "ok": true
-      }
-    },
-    "mart_moj_knife_by_pfa": {
-      "table": "alchemy.mart_moj_knife_by_pfa",
-      "rows": 484,
-      "snapshot_id": 2555116203496429512,
-      "snapshots": 7,
-      "metadata_location": "file:///home/user/data-alchemy/data/warehouse/alchemy/mart_moj_knife_by_pfa/metadata/00004-211a83ab-9e4b-4afe-a47d-75d2eeb11e5a.metadata.json",
-      "read_back": {
-        "engine": "duckdb-iceberg",
-        "rows": 484,
+        "rows": 11890,
         "ok": true
       }
     }
   },
-  "seconds": 4.4
+  "seconds": 11.4
 }

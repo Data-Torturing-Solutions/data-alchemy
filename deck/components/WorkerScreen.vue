@@ -30,7 +30,7 @@ provide('workerReveal', computed(() => revealed.value || !live.value))
 
 <template>
   <div class="worker-screen" :style="{ height: props.height }">
-    <iframe v-if="live && state === 'online'" :src="src" :title="`audience ${props.widget}`" loading="lazy"
+    <iframe v-if="live && state === 'online'" :src="src" :title="`audience ${props.widget}`" loading="eager"
             referrerpolicy="no-referrer" />
     <div v-else class="fallback">
       <div class="fallback-tag">

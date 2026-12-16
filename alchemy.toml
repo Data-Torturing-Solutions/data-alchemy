@@ -27,23 +27,9 @@ max_retry_after_s = 300.0 # never sleep longer than this for a Retry-After heade
 default_rate_per_s = 2.0  # per host, unless listed below
 
 [http.rate_per_s]         # per-host politeness budgets (requests per second)
-"data.police.uk" = 5.0    # documented limit is 15/s (burst 30); we stay well below
 "api.ratings.food.gov.uk" = 2.0
 "ratings.food.gov.uk" = 2.0
 "download.companieshouse.gov.uk" = 1.0
-"www.ons.gov.uk" = 1.0
-"www.gov.uk" = 2.0
-"assets.publishing.service.gov.uk" = 1.0
-
-[sources.police]
-force = "dorset"
-months = 12               # last N months published on data.police.uk
-# Also fetch every month in this inclusive range (if published) so the assay can
-# compare police.uk with the ONS reference year (ONS PFA tables, year ending June 2026).
-align_from = "2025-07"
-align_to = "2026-06"
-include_no_location = true # /api/crimes-no-location for the force
-max_split_depth = 4       # recursively quarter a polygon if a call exceeds the 10k cap
 
 [sources.fsa]
 # FHRS local authority ids (see https://api.ratings.food.gov.uk/Authorities/basic)
@@ -56,19 +42,6 @@ authorities = [
 index_url = "https://download.companieshouse.gov.uk/en_output.html"
 postcode_areas = ["DT", "BH"]   # keep rows whose RegAddress.PostCode starts with these areas
 parts = 7
-
-[sources.ons_prc]
-dataset_url = "https://www.ons.gov.uk/peoplepopulationandcommunity/crimeandjustice/datasets/policeforceareadatatables"
-pfa_code = "E23000039"          # Dorset police force area
-pfa_name = "Dorset"
-
-[sources.moj]
-# Knife and Offensive Weapon Sentencing Statistics (MoJ), "main tables" xlsx.
-# Table 4 = offences resulting in a caution or sentence by police force area.
-search_query = "Knife and Offensive Weapon Sentencing Statistics"
-attachment_match = "main tables"
-table = "Table_4"
-pfa_name = "Dorset"
 
 [citrinitas]
 # FSA establishment -> Companies House company links are accepted at or above this Splink
@@ -87,10 +60,8 @@ threads = 2             # DuckDB threads (a 2 vCPU VM)
 # Tolerances are judgement calls written down BEFORE reading the result; change them here, in
 # the open, never in code. Severity: "error" fails `make assay` (exit 1 unless ASSAY_SOFT=1),
 # "warn" is reported but does not fail, "info" is shown to explain the gap.
-aligned_total_tolerance_pct = 15.0      # error: police.uk aligned total vs ONS total
-group_tolerance_pct = 20.0              # warn: per offence group
-naive_total_tolerance_pct = 5.0         # info: the naive comparison (expected to fail)
-ons_pct_change_tolerance_pp = 0.05      # error: ONS P2 % change vs (P1 - P4) / P4
-moj_implied_population_tolerance_pct = 15.0  # warn: MoJ count / rate stable across years
-ons_url = "https://www.ons.gov.uk/peoplepopulationandcommunity/crimeandjustice/datasets/policeforceareadatatables"
-moj_url = "https://www.gov.uk/government/statistics/knife-and-offensive-weapon-sentencing-statistics-april-to-june-2026"
+fsa_count_tolerance_pct = 0.5          # error: FSA rows in silver vs the API's EstablishmentCount
+ch_invalid_postcode_tolerance_pct = 0.5 # warn: companies whose postcode Albedo cannot repair
+min_link_precision = 0.95              # error: holdout precision (a wrong link is worse than a missed one)
+min_link_recall = 0.70                 # error: holdout recall (0.756 at threshold 0.5)
+max_source_age_days = 45               # warn: publication date to fetch date

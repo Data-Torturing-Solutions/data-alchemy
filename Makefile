@@ -10,7 +10,7 @@ RUN   := $(UV) run --frozen
 NPM   ?= npm
 
 .DEFAULT_GOAL := help
-.PHONY: help setup replay live nigredo-live nigredo-replay snapshot albedo citrinitas rubedo history assay assay-coverage deck-figures deck-benchmark deck-build deck-refresh demo-time-travel demo-assay-fail docker-build docker-run \
+.PHONY: help setup replay live nigredo-live nigredo-replay snapshot albedo citrinitas rubedo history assay deck-figures deck-benchmark deck-build deck-refresh demo-time-travel demo-assay-fail docker-build docker-run \
         test explore export-worker-content deck deck-pdf deck-pptx worker-dev worker-deploy deck-deploy clean
 
 help: ## list targets
@@ -41,7 +41,7 @@ snapshot: ## refresh committed data/snapshot from the latest live run (< 40 MB)
 albedo: ## normalise raw -> data/silver/*.parquet
 	$(RUN) alchemy albedo
 
-citrinitas: ## dedupe crimes + link FSA<->Companies House (Splink) -> silver
+citrinitas: ## link FSA<->Companies House (Splink) -> silver
 	$(RUN) alchemy citrinitas
 
 rubedo: ## dbt-duckdb build -> data/gold/*.parquet + Iceberg tables in data/warehouse
@@ -51,11 +51,8 @@ HISTORY_ARGS ?= --table mart_food_hygiene_by_company --last 3
 history: ## Iceberg snapshots (last 3 runs of the food-hygiene mart) + time travel; HISTORY_ARGS= for every table/run
 	$(RUN) alchemy rubedo --history $(HISTORY_ARGS)
 
-assay: ## checks vs official stats -> reports/assay.md (ASSAY_SOFT=1 to only warn; run make replay first)
+assay: ## checks vs the publishers' own counts + link quality -> reports/assay.md (ASSAY_SOFT=1 to only warn; run make replay first)
 	$(RUN) alchemy assay
-
-assay-coverage: ## NETWORK: re-fetch one police.uk month by tiles to test polygon coverage (MONTH=YYYY-MM)
-	$(RUN) python -m alchemy.assay.coverage --month $(or $(MONTH),$(error set MONTH=YYYY-MM))
 
 explore: ## DuckDB shell on the gold tables (SQL=... for one query, UI=1 for the DuckDB UI)
 	$(RUN) alchemy explore $(if $(SQL),--sql "$(SQL)") $(if $(UI),--ui)
@@ -65,7 +62,7 @@ export-worker-content: ## regenerate worker/content/activities.json from pipelin
 
 # ---- tests -----------------------------------------------------------------------
 test: ## pytest, offline (pipeline-output tests skip until `make replay` has run)
-	@[ -f data/gold/assay_police_vs_ons.parquet ] || echo "[test] no pipeline output yet: pipeline-output tests will SKIP; run \`make replay\` first for full coverage"
+	@[ -f data/gold/mart_registered_offices.parquet ] || echo "[test] no pipeline output yet: pipeline-output tests will SKIP; run \`make replay\` first for full coverage"
 	$(RUN) pytest
 
 # ---- deck (Slidev) -----------------------------------------------------------------
@@ -114,8 +111,8 @@ demo-time-travel: ## Iceberg runs at threshold 0.9 then the default, then `make 
 	ALCHEMY_DBT_QUIET=1 $(RUN) alchemy rubedo
 	$(RUN) alchemy rubedo --history $(HISTORY_ARGS)
 
-demo-assay-fail: ## assay with a 10% total tolerance in a throwaway config: shows exit 1
-	@sed 's/^aligned_total_tolerance_pct = .*/aligned_total_tolerance_pct = 10.0  # demo-assay-fail/' alchemy.toml > .alchemy.demo-fail.toml
+demo-assay-fail: ## assay demanding 0.8 link recall in a throwaway config: shows exit 1
+	@sed 's/^min_link_recall = .*/min_link_recall = 0.80  # demo-assay-fail/' alchemy.toml > .alchemy.demo-fail.toml
 	@ALCHEMY_CONFIG=.alchemy.demo-fail.toml $(RUN) alchemy assay --out deck/dist/assay-demo-fail; rc=$$?; \
 	  rm -f .alchemy.demo-fail.toml; echo "alchemy assay exit code: $$rc (expected 1)"; test $$rc -eq 1
 

@@ -9,92 +9,48 @@ from typing import Any
 
 from alchemy.assay.checks import Check
 
-def documented_differences(prov: dict[str, Any]) -> list[tuple[str, str]]:
-    nb = prov.get("neighbourhoods")
-    polys = f"the {nb} neighbourhood polygons" if nb else "every neighbourhood polygon"
-    return [
-        ("Anti-social behaviour",
-         "police.uk publishes ASB incidents alongside crimes (category `anti-social-behaviour`); they are not "
-         "notifiable offences and are not in police recorded crime. Removed in the aligned comparison."),
-        ("Fraud",
-         "ONS sub-national figures exclude fraud (workbook note 2: fraud is recorded by Action Fraud, not by forces). "
-         "police.uk street-level data has no fraud category either, so both sides exclude it."),
-        ("Period",
-         f"ONS reports a {prov['ons_label']}; police.uk is monthly. We landed {prov['months_landed']} months "
-         f"({prov['first_month']} to {prov['last_month']}) and keep only the ones inside the ONS year."),
-        ("Categories",
-         "police.uk merges violence against the person and sexual offences into `violent-crime`; ONS reports them "
-         "separately. ONS parent groups (e.g. 'Theft offences') would double count. The mapping is the dbt seed "
-         "`police_category_map` / `ons_offence_groups`."),
-        ("British Transport Police",
-         "BTP is its own force on police.uk and its own row in ONS Table P1, so neither side's force figure includes it."),
-        ("Location anonymisation",
-         "police.uk moves each crime to a nearby anonymous map point. That changes where a crime is, not whether it "
-         f"is counted, but a crime snapped outside {polys} we query would be missed. Crimes with "
-         "no location are fetched separately (`crimes-no-location`) and included."),
-    ]
-
-
-def hypotheses(prov: dict[str, Any]) -> list[str]:
-    nb = prov.get("neighbourhoods")
-    polys = f"the {nb} neighbourhood polygons" if nb else "the neighbourhood polygons"
-    return [
-        "Timing and revisions: police.uk is published monthly from each force's extract, while the ONS figures come "
-        "from Home Office data returns compiled later; crimes recorded or reclassified after the police.uk extract "
-        "would appear only in ONS. (Plausible, not verified: we have no force-level extract to test it.)",
-        _coverage_text(polys, prov.get("coverage_check")),
-        "Offences per crime: ONS counts offences; police.uk publishes street-level crime records. Several offences in "
-        "one incident could appear as one police.uk record. (Not verified.)",
-    ]
-
-
-def _coverage_text(polys: str, cc: dict[str, Any] | None) -> str:
-    if not cc:
-        return (f"Polygon coverage: we query {polys}; a crime snapped to a point outside all of them would be missed. "
-                "(Testable, not yet tested: `make assay-coverage MONTH=YYYY-MM` re-fetches one month by rectangular "
-                "tiles and compares ids.)")
-    verdict = ("so gaps between polygons do not explain the difference for that month"
-               if cc["inside_union_not_landed"] == 0 else "so polygon gaps explain part of the difference")
-    return (f"Polygon coverage: we query {polys}. Tested for {cc['month']} (`make assay-coverage`, "
-            f"{cc['checked_at'][:10]}): {cc['tiles']} rectangular tiles over the polygons' bounding box returned "
-            f"{cc['tile_crimes']:,} crimes; {cc['inside_polygon_union']:,} lie inside the polygons and "
-            f"{cc['inside_union_not_landed']:,} of those were missing from what we landed "
-            f"({cc['landed_not_in_tiles']:,} landed crimes were not in the tiles), {verdict}. Crimes snapped "
-            f"outside every polygon ({cc['outside_every_polygon']:,} tile crimes, some belonging to neighbouring "
-            "forces) are not tested: whether any of them are this force's crimes is unverified. "
-            "One month only.")
-
-
-def sources(cfg_assay: dict[str, Any], prov: dict[str, Any]) -> list[tuple[str, str, str]]:
-    return [
-        (f"police.uk street-level crime, {prov['force_name']}", "https://data.police.uk/",
-         "Contains public sector information licensed under the Open Government Licence v3.0."),
-        (f"ONS, Crime in England and Wales: Police Force Area data tables, {prov['ons_label']} (Tables P1, P2, P4, C2)",
-         cfg_assay.get("ons_url") or
-         "https://www.ons.gov.uk/peoplepopulationandcommunity/crimeandjustice/datasets/policeforceareadatatables",
-         "Source: Office for National Statistics licensed under the Open Government Licence v3.0."),
-        (f"Ministry of Justice, {prov['moj_publication']} ({prov['moj_table']})",
-         cfg_assay.get("moj_url") or "https://www.gov.uk/government/collections/knife-and-offensive-weapon-sentencing-statistics",
-         "Contains public sector information licensed under the Open Government Licence v3.0."),
-    ]
-
+DOCUMENTED_DIFFERENCES = [
+    ("FSA establishments are not companies",
+     "An establishment is a premises a council inspects; many are run by sole traders, partnerships, charities or "
+     "public bodies that have no Companies House record. A low link rate is expected, not a failure."),
+    ("Registered office is not trading address",
+     "Companies House holds the registered office, often an accountant's or formation agent's address. A company "
+     "can trade in Dorset from an office elsewhere (and the reverse), so some true links have different postcodes."),
+    ("Postcode area is not a county",
+     "BH also covers parts of Hampshire (Ringwood, New Milton); DT is all Dorset. Companies with a blank or "
+     "malformed postcode in the bulk product are not landed at all."),
+    ("Snapshots, not live",
+     "The FSA files are republished as councils inspect; the Companies House bulk product is rebuilt monthly. "
+     "Every number here is as of the fetch dates above."),
+]
 
 WHEN_IT_FAILS = [
     "Do not tune the tolerance until it passes. Read which check failed and whether its severity is error or warn.",
-    "Check your own pipeline first: a missing month (`police_months_cover_ons_year`), duplicate ids, a changed "
-    "category mapping, a parser that read the wrong ONS table or edition.",
-    "Then check the official source against itself (the `ons_*` and `moj_*` checks). Official tables can be "
-    "inconsistent too: report it to the publisher, do not silently fix it.",
+    "Check your own pipeline first: a parser that dropped rows, a filter that let other areas in, duplicate ids, "
+    "a mart that loses rows in a join.",
+    "Then check the source against itself: the FSA API count against its own XML file, the bulk product's parts.",
     "If the gap is real and explained, write the explanation down next to the tolerance in `alchemy.toml` "
     "(in the open, in version control) and keep the check.",
-    "Publish the aligned comparison with its caveats, never the naive one.",
+    "For link quality, label more pairs before you move the threshold: the holdout is small.",
 ]
+
+
+def sources(prov: dict[str, Any]) -> list[tuple[str, str, str]]:
+    auths = ", ".join(a["name"] for a in prov.get("fsa_authorities", [])) or "configured authorities"
+    return [
+        (f"Food Standards Agency, Food Hygiene Rating Scheme open data ({auths})", "https://ratings.food.gov.uk/open-data",
+         "Contains public sector information licensed under the Open Government Licence v3.0."),
+        (f"Companies House, Free Company Data Product (BasicCompanyData, {prov.get('ch_product_date')})",
+         "https://download.companieshouse.gov.uk/en_output.html",
+         "Contains public sector information licensed under the Open Government Licence v3.0."),
+    ]
+
 
 def _n(x: Any) -> str:
     if x is None:
         return ""
     if isinstance(x, float) and not x.is_integer():
-        return f"{x:,.2f}"
+        return f"{x:,.3f}"
     return f"{int(x):,}"
 
 
@@ -114,71 +70,53 @@ def verdict(checks: list[Check]) -> dict[str, Any]:
 def write(checks: list[Check], ctx: dict[str, Any], out_dir: Path, *, soft: bool,
           cfg_assay: dict[str, Any] | None = None) -> dict[str, Path]:
     prov = ctx["provenance"]
-    DOCUMENTED_DIFFERENCES = documented_differences(prov)
-    HYPOTHESES = hypotheses(prov)
-    SOURCES = sources(cfg_assay or {}, prov)
+    srcs = sources(prov)
     out_dir.mkdir(parents=True, exist_ok=True)
     v = verdict(checks)
     now = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
-    total = ctx["total"]
-    ons_total = ctx["ons_total"]
-    raw, per, al = total["raw_all_rows"], total["period_aligned"], total["police_uk_aligned"]
-    waterfall = [
-        {"step": f"every police.uk row landed ({prov['months_landed']} months, incl. anti-social behaviour and no-location crimes)", "value": raw},
-        {"step": "minus months outside the ONS year", "value": per - raw},
-        {"step": "minus anti-social behaviour (not recorded crime)", "value": al - per},
-        {"step": "= police.uk, aligned to ONS definitions", "value": al},
-        {"step": "ONS police recorded crime (excl. fraud)", "value": ons_total},
-        {"step": "remaining gap (police.uk - ONS)", "value": al - ons_total},
-    ]
-    data = {"version": 1, "generated_at": now, "area": ctx["area"], "pfa_code": ctx["pfa_code"],
-            "ons_period": ctx["ons_period"], "provenance": prov, "soft": soft, "verdict": v, "reconciliation": waterfall,
-            "groups": ctx["groups"], "persistent_id_groups": ctx["persistent_id_groups"],
-            "checks": [c.as_dict() for c in checks],
+    off = ctx["offices"]
+    data = {"version": 2, "generated_at": now, "area": ctx["area"], "provenance": prov, "soft": soft, "verdict": v,
+            "offices": off, "checks": [c.as_dict() for c in checks],
             "documented_differences": [{"topic": t, "text": x} for t, x in DOCUMENTED_DIFFERENCES],
-            "hypotheses": HYPOTHESES, "sources": [{"title": t, "url": u, "attribution": a} for t, u, a in SOURCES]}
+            "sources": [{"title": t, "url": u, "attribution": a} for t, u, a in srcs]}
     jpath = out_dir / "assay.json"
     jpath.write_text(json.dumps(data, indent=2, default=str))
 
     L: list[str] = []
     status = "PASS" if v["passed"] else ("FAIL (soft: ASSAY_SOFT=1)" if soft else "FAIL")
-    L += [f"# Assay: {ctx['area']} police.uk vs official statistics", "",
-          f"Generated {now} by `alchemy assay`. Reference period: {ctx['ons_period'][0]} to {ctx['ons_period'][1]} "
-          f"(ONS {prov['ons_label']}).", "",
+    L += [f"# Assay: {ctx['area']} food businesses and companies", "",
+          f"Generated {now} by `alchemy assay`. FSA fetched {str(prov.get('fsa_fetched_at'))[:10]}; Companies House "
+          f"bulk product {prov.get('ch_product_date')}.", "",
           f"**Verdict: {status}.** Error checks: {v['counts']['error']['pass']} passed, "
           f"{v['counts']['error']['fail']} failed. Warnings: {v['counts']['warn']['fail']} of "
           f"{sum(v['counts']['warn'].values())} flagged. Info: {sum(v['counts']['info'].values())} shown for context.", ""]
     if v["failed_errors"]:
         L += ["Failed error checks: " + ", ".join(f"`{x}`" for x in v["failed_errors"]), ""]
-    L += ["## Reconciliation: from the naive count to a like-for-like comparison", "",
-          "| step | crimes |", "|---|---:|"]
-    L += [f"| {w['step']} | {_n(w['value'])} |" for w in waterfall]
-    L += ["", f"The aligned police.uk figure is {_p(100.0 * (al - ons_total) / ons_total)} against ONS. "
-          f"Collapsing police.uk rows that share a `persistent_id` in the same month would remove a further "
-          f"{ctx['persistent_id_groups']['would_remove']:,} rows ({ctx['persistent_id_groups']['groups']:,} groups); "
-          "we keep them because ONS counts offences.", "",
-          "## By offence group (aligned)", "",
-          "| group | ONS offence groups | ONS | police.uk | difference | % |", "|---|---|---:|---:|---:|---:|"]
-    for r in sorted(ctx["groups"], key=lambda r: -r["ons_count"]):
-        L.append(f"| {r['comparison_group']} | {r['ons_offence_groups']} | {_n(r['ons_count'])} | "
-                 f"{_n(r['police_uk_aligned'])} | {_n(r['difference'])} | {_p(r['pct_difference'])} |")
-    L += ["", "## Checks", "", "| | check | severity | ours | official | diff | tolerance | |",
+    L += ["## Checks", "", "| | check | severity | ours | reference | diff | tolerance | |",
           "|---|---|---|---:|---:|---:|---|---|"]
     for c in checks:
         mark = "PASS" if c.status == "pass" else "FAIL"
         L.append(f"| {mark} | `{c.id}` {c.title} | {c.severity} | {_n(c.ours)} | {_n(c.official)} | "
                  f"{_p(c.pct_difference) if c.pct_difference is not None else _n(c.difference)} | "
                  f"{c.tolerance or ''} | {c.explanation} |")
-    L += ["", "## Known definitional differences (documented)", ""]
+    L += ["", "## Where the companies are: the head and the long tail", "",
+          f"{off['companies']:,} companies with a valid postcode sit at {off['postcodes']:,} postcodes. "
+          f"{off['postcodes_100_plus']:,} postcodes hold 100 or more companies each ({off['companies_at_100_plus']:,} "
+          f"companies between them); {off['single_company_postcodes']:,} postcodes hold exactly one. "
+          f"The median postcode holds {_n(off['median_companies'])}.", "",
+          "| postcode | companies | ways line 1 is written | most common line 1 | cumulative share |",
+          "|---|---:|---:|---|---:|"]
+    for h in off["head"]:
+        L.append(f"| {h['postcode']} | {h['companies']:,} | {h['line1_spellings']:,} | {h['most_common_line1']} | "
+                 f"{100 * h['cumulative_share']:.1f}% |")
+    L += ["", "## Known differences (documented)", ""]
     L += [f"- **{t}.** {x}" for t, x in DOCUMENTED_DIFFERENCES]
-    L += ["", "## Hypotheses for the remaining gap", ""]
-    L += [f"- {h}" for h in HYPOTHESES]
     L += ["", "## What to do when the assay fails", ""]
     L += [f"{i}. {x}" for i, x in enumerate(WHEN_IT_FAILS, 1)]
     L += ["", "## Sources and licence", ""]
-    L += [f"- {t}. <{u}>. {a}" for t, u, a in SOURCES]
+    L += [f"- {t}. <{u}>. {a}" for t, u, a in srcs]
     L += ["", "Every number above is computed by the pipeline from the files landed in `data/raw` "
-          "(replayable from `data/snapshot`) or read from the cited official tables.", ""]
+          "(replayable from `data/snapshot`) or read from what the publishers reported when we fetched.", ""]
     mpath = out_dir / "assay.md"
-    mpath.write_text("\n".join(L))
+    mpath.write_text("\n".join(L), encoding="utf-8")
     return {"md": mpath, "json": jpath}

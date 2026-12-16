@@ -5,6 +5,8 @@ from __future__ import annotations
 import gzip
 import hashlib
 import json
+import os
+import shutil
 from pathlib import Path
 
 import pytest
@@ -13,6 +15,12 @@ from alchemy import config, nigredo
 from alchemy.nigredo.landing import Landing, finish_run, latest_run, read_manifest
 
 REPO = Path(__file__).resolve().parents[1]
+
+
+def _force_remove(func, path, _exc):
+    """rmtree helper: Windows will not delete a read-only file, so make it writable and retry."""
+    os.chmod(path, 0o666)
+    func(path)
 MANIFEST_KEYS = {"run_id", "source", "url", "params", "fetched_at", "status", "sha256", "bytes", "path",
                  "etag", "last_modified"}
 
@@ -52,8 +60,7 @@ def test_snapshot_and_replay_round_trip(cfg, monkeypatch):
     assert gzip.decompress(gz.read_bytes()) == b"new" * 1000
 
     # wipe raw; replay must rebuild it from the snapshot without network
-    import shutil
-    shutil.rmtree(cfg.raw_dir)
+    shutil.rmtree(cfg.raw_dir, onexc=_force_remove)  # replay makes landed files read-only
     res = nigredo.run_replay(cfg, ["fsa"], log=lambda m: None)
     assert res["fsa"]["written"] == 1
     again = nigredo.run_replay(cfg, ["fsa"], log=lambda m: None)
@@ -71,15 +78,14 @@ def test_snapshot_and_replay_round_trip(cfg, monkeypatch):
 
 
 def test_replay_detects_tampering(cfg):
-    land = Landing(cfg.raw_dir, "moj", run_id="20260101T000000Z")
-    land.write("t.xlsx", b"real", url="u", params={}, status=200, etag=None, last_modified=None)
+    land = Landing(cfg.raw_dir, "companies_house", run_id="20260101T000000Z")
+    land.write("t.csv", b"real", url="u", params={}, status=200, etag=None, last_modified=None)
     finish_run(land, {})
-    nigredo.snapshot(cfg, ["moj"], log=lambda m: None)
-    import shutil
-    shutil.rmtree(cfg.raw_dir)
-    (cfg.snapshot_dir / "moj" / "20260101T000000Z" / "t.xlsx.gz").write_bytes(gzip.compress(b"fake"))
+    nigredo.snapshot(cfg, ["companies_house"], log=lambda m: None)
+    shutil.rmtree(cfg.raw_dir, onexc=_force_remove)  # replay makes landed files read-only
+    (cfg.snapshot_dir / "companies_house" / "20260101T000000Z" / "t.csv.gz").write_bytes(gzip.compress(b"fake"))
     with pytest.raises(RuntimeError, match="checksum"):
-        nigredo.run_replay(cfg, ["moj"], log=lambda m: None)
+        nigredo.run_replay(cfg, ["companies_house"], log=lambda m: None)
 
 
 # -- the committed snapshot ----------------------------------------------------------
@@ -90,7 +96,7 @@ SNAP = REPO / "data" / "snapshot"
 @pytest.mark.skipif(not (SNAP / "SNAPSHOT.json").exists(), reason="no committed snapshot")
 def test_committed_snapshot_is_complete_small_and_consistent():
     idx = json.loads((SNAP / "SNAPSHOT.json").read_text())
-    assert set(idx["sources"]) == {"police", "fsa", "companies_house", "ons_prc", "moj"}
+    assert set(idx["sources"]) == {"fsa", "companies_house"}
     total = sum(p.stat().st_size for p in SNAP.rglob("*") if p.is_file())
     assert total < 40_000_000
     for source in idx["sources"]:

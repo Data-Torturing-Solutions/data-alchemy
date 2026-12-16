@@ -3,6 +3,9 @@
 // offline, WorkerScreen shows its built-in fallback instead.
 // precache-manifest.json is written after `slidev build` by scripts/pwa_precache.mjs; its version changes whenever
 // any file changes, which installs a new cache and drops the old one.
+// The browser only installs a new service worker when this file's bytes change, so the build stamps the same
+// version here as well: every deploy that changes the deck changes sw.js and reaches installed copies.
+const BUILD = '__PRECACHE_VERSION__'
 const PREFIX = 'data-alchemy-deck-'
 
 self.addEventListener('install', (event) => {

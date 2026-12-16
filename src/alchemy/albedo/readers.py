@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import csv
-import json
 import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -13,13 +12,21 @@ from typing import Any
 import pyarrow as pa
 
 from alchemy import nigredo
-from alchemy.albedo import xlsx
-from alchemy.albedo.addresses import (find_postcode, house_number, normalise_county, normalise_postcode,
-                                      standardise_address)
-from alchemy.albedo.dates import parse_period, to_date
-from alchemy.albedo.names import (candidate_legal_names, clean_text, legal_form, name_tokens,
-                                  normalise_company_name, split_trading_as)
-from alchemy.albedo.units import area_key, clean_label
+from alchemy.albedo.addresses import (
+    find_postcode,
+    house_number,
+    normalise_county,
+    normalise_postcode,
+    standardise_address,
+)
+from alchemy.albedo.dates import to_date
+from alchemy.albedo.names import (
+    candidate_legal_names,
+    legal_form,
+    name_tokens,
+    normalise_company_name,
+    split_trading_as,
+)
 from alchemy.config import Config
 
 
@@ -35,53 +42,6 @@ def _f(v: Any) -> float | None:
         return float(v) if v not in (None, "") else None
     except ValueError:
         return None
-
-
-# ---------------------------------------------------------------------------------- police
-POLICE_SCHEMA = pa.schema([
-    ("crime_id", pa.int64()), ("persistent_id", pa.string()), ("month", pa.date32()),
-    ("category", pa.string()), ("location_type", pa.string()), ("location_subtype", pa.string()),
-    ("latitude", pa.float64()), ("longitude", pa.float64()), ("street_id", pa.int64()),
-    ("street_name", pa.string()), ("context", pa.string()), ("outcome_category", pa.string()),
-    ("outcome_month", pa.date32()), ("has_location", pa.bool_()), ("neighbourhood", pa.string()),
-    ("polygon_part", pa.string()), ("source_file", pa.string()), ("run_id", pa.string()),
-])
-
-
-def read_police(cfg: Config) -> pa.Table:
-    """Every crime row as landed (one row per crime per polygon call; NOT deduplicated)."""
-    run = _run(cfg, "police")
-    rows: list[dict[str, Any]] = []
-    for rec, path in run.files():
-        kind = rec.get("kind")
-        if kind not in ("crimes_street", "crimes_no_location"):
-            continue
-        params = rec.get("params") or {}
-        for c in json.loads(path.read_text()):
-            loc = c.get("location") or {}
-            street = loc.get("street") or {}
-            outcome = c.get("outcome_status") or {}
-            rows.append({
-                "crime_id": int(c["id"]),
-                "persistent_id": c.get("persistent_id") or None,
-                "month": to_date(c.get("month")),
-                "category": c.get("category"),
-                "location_type": c.get("location_type"),
-                "location_subtype": c.get("location_subtype") or None,
-                "latitude": _f(loc.get("latitude")),
-                "longitude": _f(loc.get("longitude")),
-                "street_id": street.get("id"),
-                "street_name": street.get("name"),
-                "context": c.get("context") or None,
-                "outcome_category": outcome.get("category"),
-                "outcome_month": to_date(outcome.get("date")),
-                "has_location": kind == "crimes_street",
-                "neighbourhood": params.get("neighbourhood"),
-                "polygon_part": params.get("part"),
-                "source_file": Path(rec["path"]).name,
-                "run_id": run.run_id,
-            })
-    return pa.Table.from_pylist(rows, schema=POLICE_SCHEMA)
 
 
 # ------------------------------------------------------------------------------------- fsa
@@ -258,135 +218,3 @@ def read_companies_house(cfg: Config) -> pa.Table:
                     "run_id": run.run_id,
                 }
     return pa.Table.from_pylist(list(rows.values()), schema=CH_SCHEMA)
-
-
-# ------------------------------------------------------------------------------------- ons
-ONS_SCHEMA = pa.schema([
-    ("table_id", pa.string()), ("area_level", pa.string()), ("pfa_code", pa.string()),
-    ("pfa_name", pa.string()), ("area_code", pa.string()), ("area_name", pa.string()),
-    ("area_key", pa.string()), ("csp_code", pa.string()), ("csp_name", pa.string()),
-    ("la_code", pa.string()), ("la_name", pa.string()), ("measure", pa.string()),
-    ("offence_group", pa.string()), ("period_start", pa.date32()), ("period_end", pa.date32()),
-    ("value", pa.float64()), ("marker", pa.string()), ("notes", pa.string()),
-    ("source_file", pa.string()), ("run_id", pa.string()),
-])
-
-# table -> (measure, which "year ending" in the title is the period)
-ONS_TABLES = {
-    "Table P1": ("count", "first"), "Table P2": ("pct_change", "first"),
-    "Table P3": ("rate_per_1000", "first"), "Table P4": ("count", "first"),
-    "Table C2": ("count", "first"), "Table C3": ("pct_change", "last"),
-    "Table C4": ("rate_per_1000", "first"),
-}
-
-
-def _level(code: str | None) -> str:
-    c = (code or "").strip()
-    if c.startswith("K04"):
-        return "england_wales"
-    if c.startswith(("E92", "W92")):
-        return "country"
-    if c.startswith("E12"):
-        return "region"
-    if c.startswith(("E23", "W15")):
-        return "pfa"
-    return "other"
-
-
-def _s(v: Any) -> str | None:
-    if v is None:
-        return None
-    s = clean_label(v)
-    return s or None
-
-
-def read_ons(cfg: Config) -> pa.Table:
-    run = _run(cfg, "ons_prc")
-    out: list[dict[str, Any]] = []
-    for rec, path in run.files():
-        if rec.get("kind") != "xlsx":
-            continue
-        wb = xlsx.open_workbook(path)
-        for sheet, (measure, which) in ONS_TABLES.items():
-            rows = xlsx.read_sheet(wb, sheet)
-            title = clean_label(rows[0][0])
-            ye = re.findall(r"year ending \w+ \d{4}", title, flags=re.I)
-            period = parse_period(ye[0] if which == "first" else ye[-1])
-            h = xlsx.find_header_row(rows, lambda s: s.lower().startswith(("area code", "police force")))
-            csp_table = sheet.startswith("Table C")
-            n_ids = 6 if csp_table else 2
-            for r in xlsx.unpivot(rows, h, n_ids, skip=lambda row: row[0] is None and row[1] is None):
-                ids = r["row"]
-                m, grp = measure, r["column"]
-                if grp.lower().startswith("population"):
-                    m, grp = "population", None
-                elif grp.lower().startswith("household figures"):
-                    m, grp = "households", None
-                elif "(households)" in grp.lower():
-                    m, grp = "rate_per_1000_households", grp.replace("(households)", "").strip()
-                if csp_table:
-                    pfa_code, pfa_name, csp_code, csp_name, la_code, la_name = (_s(x) for x in ids)
-                    level = "csp" if csp_name else _level(pfa_code)
-                    area_code = csp_code if csp_name else pfa_code
-                    area_name = csp_name if csp_name else pfa_name
-                else:
-                    area_code, area_name = _s(ids[0]), _s(ids[1])
-                    level = _level(area_code)
-                    if level == "other" and "transport police" in (area_name or "").lower():
-                        level = "btp"
-                    pfa_code, pfa_name = (area_code, area_name) if level == "pfa" else (None, None)
-                    csp_code = csp_name = la_code = la_name = None
-                out.append({
-                    "table_id": sheet.replace("Table ", ""), "area_level": level,
-                    "pfa_code": pfa_code, "pfa_name": pfa_name, "area_code": area_code,
-                    "area_name": area_name, "area_key": area_key(area_name),
-                    "csp_code": csp_code, "csp_name": csp_name, "la_code": la_code, "la_name": la_name,
-                    "measure": m, "offence_group": grp, "period_start": period.start,
-                    "period_end": period.end, "value": r["value"], "marker": r["marker"],
-                    "notes": ",".join(map(str, r["notes"])) or None,
-                    "source_file": Path(rec["path"]).name, "run_id": run.run_id,
-                })
-        wb.close()
-    return pa.Table.from_pylist(out, schema=ONS_SCHEMA)
-
-
-# ------------------------------------------------------------------------------------- moj
-MOJ_SCHEMA = pa.schema([
-    ("table_id", pa.string()), ("area_name", pa.string()), ("area_key", pa.string()),
-    ("area_level", pa.string()), ("measure", pa.string()), ("year_label", pa.string()),
-    ("period_start", pa.date32()), ("period_end", pa.date32()), ("value", pa.float64()),
-    ("marker", pa.string()), ("notes", pa.string()), ("source_file", pa.string()), ("run_id", pa.string()),
-])
-
-MOJ_MEASURES = {"number of offences": "offences", "rate per 100,000": "rate_per_100k"}
-
-
-def read_moj(cfg: Config) -> tuple[str, pa.Table]:
-    run = _run(cfg, "moj")
-    settings = cfg.source("moj")
-    out: list[dict[str, Any]] = []
-    table = settings.get("table", "Table_4")
-    for rec, path in run.files():
-        if rec.get("kind") != "table_file":
-            continue
-        table = rec.get("table") or table
-        rows = xlsx.read_sheet(path, table)
-        title = " ".join(str(c) for c in rows[1] if c) if len(rows) > 1 else ""
-        m = re.search(r"year ending (\w+)", title, flags=re.I)
-        ye_month = parse_period(f"year ending {m.group(1)} 2000").end.month if m else None
-        h = xlsx.find_header_row(rows, lambda s: s.lower().startswith("police force area"))
-        for r in xlsx.unpivot(rows, h, 1):
-            label = r["column"]
-            measure_txt, _, year = label.partition(":")
-            period = parse_period(year, year_ending_month=ye_month)
-            name = _s(r["row"][0])
-            out.append({
-                "table_id": table, "area_name": name, "area_key": area_key(name),
-                "area_level": "england_wales" if area_key(name) == "england and wales" else "pfa",
-                "measure": MOJ_MEASURES.get(measure_txt.strip().lower(), measure_txt.strip().lower()),
-                "year_label": clean_label(year), "period_start": period.start, "period_end": period.end,
-                "value": r["value"], "marker": r["marker"],
-                "notes": ",".join(map(str, r["notes"])) or None,
-                "source_file": Path(rec["path"]).name, "run_id": run.run_id,
-            })
-    return re.sub(r"[^a-z0-9]+", "_", table.lower()).strip("_"), pa.Table.from_pylist(out, schema=MOJ_SCHEMA)

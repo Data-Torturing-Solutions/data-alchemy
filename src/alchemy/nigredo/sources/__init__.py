@@ -5,4 +5,4 @@
 and ``log``.
 """
 
-SOURCES = ("police", "fsa", "companies_house", "ons_prc", "moj")
+SOURCES = ("fsa", "companies_house")

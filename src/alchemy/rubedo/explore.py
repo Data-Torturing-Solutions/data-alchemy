@@ -17,13 +17,11 @@ import sys
 from alchemy.config import Config
 
 EXAMPLES = [
-    "select * from assay_police_vs_ons",
-    "select month, sum(crimes) as crimes from fct_crime_monthly where in_ons_total group by 1 order by 1",
+    "select postcode, companies, line1_spellings, most_common_line1 from mart_registered_offices limit 10",
     "select company_name, establishments, mean_rating, trading_names from mart_food_hygiene_by_company "
     "order by establishments desc limit 10",
     "select business_name, company_name, match_probability, match_reason from dim_business "
     "where is_linked order by match_probability limit 10",
-    "select * from mart_moj_knife_by_pfa where area_key = 'dorset'",
 ]
 
 

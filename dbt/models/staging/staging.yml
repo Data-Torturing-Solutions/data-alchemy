@@ -1,16 +1,5 @@
 version: 2
 models:
-  - name: stg_police_crimes
-    columns:
-      - name: crime_id
-        data_tests: [unique, not_null]
-      - name: month
-        data_tests: [not_null]
-      - name: police_category
-        data_tests:
-          - not_null
-          - relationships:
-              arguments: {to: ref('police_category_map'), field: police_category}
   - name: stg_fsa_establishments
     columns:
       - name: fhrsid
@@ -32,28 +21,6 @@ models:
         data_tests: [unique, not_null]
       - name: postcode
         data_tests: [valid_uk_postcode]
-  - name: stg_ons_prc
-    columns:
-      - name: area_level
-        data_tests:
-          - accepted_values:
-              arguments:
-                values: [england_wales, country, region, pfa, csp, btp, other]
-      - name: offence_group
-        data_tests:
-          - relationships:
-              arguments: {to: ref('ons_offence_groups'), field: ons_offence_group}
-              config: {where: "measure in ('count', 'pct_change')"}
-      - name: marker
-        data_tests:
-          - accepted_values:
-              arguments: {values: [x, u, z, c, "..", "*", "-", "+"]}
-  - name: stg_moj_table_4
-    columns:
-      - name: measure
-        data_tests:
-          - accepted_values:
-              arguments: {values: [offences, rate_per_100k]}
   - name: stg_entity_links
     columns:
       - name: match_probability

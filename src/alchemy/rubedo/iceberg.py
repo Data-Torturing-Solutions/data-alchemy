@@ -26,7 +26,8 @@ def catalog(warehouse: Path):
     cat = SqlCatalog(
         "alchemy",
         uri=f"sqlite:///{warehouse / 'catalog.db'}",
-        warehouse=warehouse.resolve().as_uri(),
+        # a plain absolute path, not a file:// URI: pyiceberg turns file:///C:/... into /C:/... on Windows
+        warehouse=warehouse.resolve().as_posix(),
     )
     if (NAMESPACE,) not in cat.list_namespaces():
         cat.create_namespace(NAMESPACE)

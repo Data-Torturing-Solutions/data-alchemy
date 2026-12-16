@@ -1,4 +1,4 @@
-"""Assay: test the pipeline's numbers against published official statistics.
+"""Assay: test the pipeline's numbers against what the publishers report, and the links against hand labels.
 
 ``alchemy assay`` writes ``reports/assay.md`` and ``reports/assay.json`` and exits 1 if any
 *error*-severity check fails, unless ``ASSAY_SOFT=1`` (then it only warns). Tolerances live in

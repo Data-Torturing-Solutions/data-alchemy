@@ -188,12 +188,19 @@ def parse_blocks(md: str, figures: dict) -> list[Block]:
                 i += 1
             i += 1
             text = []
+            has_qr = False
             for x in inner:
                 if x.startswith("<") and re.match(r"<(PollFallback|MatchFallback|AssayFallback)", x):
                     text += fallback_text(x, figures)
+                elif x.startswith("<JoinQR"):
+                    has_qr = True  # the join screen's offline fallback: draw the real QR below the screen box
+                elif re.fullmatch(r"</?div[^>]*>", x):
+                    continue
                 elif x:
                     text.append(inline(x))
             blocks.append(Block("screen", "\n".join(text), extra={"widget": a.get("widget", "")}))
+            if has_qr:
+                blocks.append(Block("qr"))
             continue
         if s.startswith("<LiveDemo"):
             a = attrs(s)
