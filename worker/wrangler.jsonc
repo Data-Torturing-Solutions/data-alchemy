@@ -42,7 +42,7 @@
     "PUBLIC_URL": "",
     // optional allow-list of room codes, comma-separated (DEFAULT_ROOM is always allowed), e.g. "GOLD,REHEARSAL".
     // Empty = any code, which lets anyone create rooms; set it for the talk.
-    "ROOM_CODES": "",
+    "ROOM_CODES": "GOLD,REHEARSAL",
     // writes (votes, questions, upvotes) per client IP per minute in one room; a venue may share one NAT address
     "IP_WRITES_PER_MINUTE": "240"
   },
