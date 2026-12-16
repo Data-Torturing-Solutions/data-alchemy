@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Data Alchemy: presenter console</title>
+  <link rel="stylesheet" href="/css/app.css">
+  <script type="module" src="/js/admin.js"></script>
+</head>
+<body class="admin">
+  <header class="bar">
+    <h1>Presenter console</h1>
+    <p class="meta"><span id="conn" class="conn" role="status" aria-live="polite"></span> <span id="audience"></span></p>
+  </header>
+  <main>
+    <form id="login" class="card row wrap">
+      <label for="room">Room</label><input id="room" autocomplete="off" pattern="[A-Za-z0-9-]{3,24}" placeholder="GOLD" size="10">
+      <label for="token">Admin token</label><input id="token" type="password" autocomplete="current-password" size="24">
+      <button type="submit">Connect</button>
+      <p id="login-msg" class="msg" role="status" aria-live="polite"></p>
+    </form>
+    <div id="console" hidden>
+      <section class="card">
+        <h2>Live now</h2>
+        <p id="live-now" class="big"></p>
+        <div class="row wrap"><button type="button" id="clear-live">Clear live activity</button>
+          <button type="button" id="qa-toggle"></button>
+          <button type="button" id="premod-toggle"></button>
+          <button type="button" id="reset-all" class="danger">Reset whole room…</button></div>
+        <p id="sample-note" class="banner" hidden></p>
+      </section>
+      <section class="card"><h2>Activities</h2><div id="activities"></div></section>
+      <section class="card"><h2>Q&amp;A moderation</h2><ol id="questions" class="questions admin-q"></ol></section>
+      <section class="card"><h2>Screens for the deck</h2><ul id="screens" class="mono small"></ul></section>
+    </div>
+  </main>
+</body>
+</html>

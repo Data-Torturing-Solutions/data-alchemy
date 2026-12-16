@@ -1,0 +1,26 @@
+ons_offence_group,comparison_group,is_component_of_total,note
+Total recorded crime (excluding fraud),total,false,"published total; excludes fraud (recorded by Action Fraud)"
+Violence against the person,violence_and_sexual,true,
+Homicide,,false,"part of violence against the person"
+Death or serious injury - unlawful driving,,false,"part of violence against the person"
+Death or serious injury caused by illegal driving,,false,"same as above, label used in Table C2"
+Violence with injury,,false,"part of violence against the person"
+Violence without injury,,false,"part of violence against the person"
+Stalking and harassment,,false,"part of violence against the person"
+Sexual offences,violence_and_sexual,true,
+Robbery,robbery,true,
+Theft offences,,false,"parent of burglary .. other theft"
+Burglary,burglary,true,
+Residential burglary,,false,"part of burglary"
+Non-residential burglary,,false,"part of burglary"
+Vehicle offences,vehicle_offences,true,
+Theft from the person,theft_from_the_person,true,
+Bicycle theft,bicycle_theft,true,
+Shoplifting,shoplifting,true,
+Other theft offences,other_theft,true,"label in Table P1"
+All other theft offences,other_theft,true,"label in Tables C2/P2: same group, different words"
+Criminal damage and arson,criminal_damage_arson,true,
+Drug offences,drugs,true,
+Possession of weapons offences,possession_of_weapons,true,
+Public order offences,public_order,true,
+Miscellaneous crimes against society,other_crime,true,

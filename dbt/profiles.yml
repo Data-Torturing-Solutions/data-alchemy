@@ -1,0 +1,11 @@
+# dbt-duckdb on one laptop: the "warehouse" is a single DuckDB file next to the gold Parquet.
+# ALCHEMY_ROOT is set by `alchemy rubedo` (absolute path of the repo); default: the parent dir.
+alchemy:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('ALCHEMY_ROOT', '..') }}/data/gold/alchemy.duckdb"
+      threads: 2
+      settings:
+        memory_limit: "1GB"

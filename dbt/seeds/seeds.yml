@@ -1,0 +1,20 @@
+version: 2
+seeds:
+  - name: police_category_map
+    description: police.uk crime categories mapped to ONS offence groups (definitional alignment for the assay)
+    config:
+      column_types: {in_ons_total: boolean}
+    columns:
+      - name: police_category
+        data_tests: [unique, not_null]
+      - name: comparison_group
+        data_tests:
+          - relationships:
+              arguments: {to: ref('ons_offence_groups'), field: comparison_group}
+  - name: ons_offence_groups
+    description: ONS offence group labels (as published, after Albedo cleaning) and the comparison group each belongs to
+    config:
+      column_types: {is_component_of_total: boolean}
+    columns:
+      - name: ons_offence_group
+        data_tests: [unique, not_null]

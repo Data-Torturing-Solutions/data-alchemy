@@ -1,0 +1,25 @@
+version: 2
+
+sources:
+  - name: silver
+    description: Silver Parquet written by `alchemy albedo` and `alchemy citrinitas` (data/silver/*.parquet)
+    meta:
+      external_location: "read_parquet('{{ env_var('ALCHEMY_ROOT', '..') }}/data/silver/{name}.parquet')"
+    tables:
+      - name: police_crimes
+        description: police.uk street-level + no-location crimes, one row per crime id (after Citrinitas dedupe)
+        columns:
+          - name: crime_id
+            data_tests: [unique, not_null]
+      - name: fsa_establishments
+        columns:
+          - name: fhrsid
+            data_tests: [unique, not_null]
+      - name: ch_companies
+        columns:
+          - name: company_number
+            data_tests: [unique, not_null]
+      - name: ons_prc
+      - name: moj_table_4
+      - name: entity_links
+      - name: entity_clusters

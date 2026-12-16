@@ -1,0 +1,21 @@
+# BuildKit reads this file for deploy/Dockerfile (context = repo root)
+**/node_modules
+**/.venv
+**/__pycache__
+.git
+.pytest_cache
+.ruff_cache
+data/raw
+data/silver
+data/gold
+data/warehouse
+data/cache
+deck
+worker/node_modules
+worker/.wrangler
+dbt/target
+dbt/logs
+reports/*.md
+reports/*.json
+.env
+**/.dev.vars

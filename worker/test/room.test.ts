@@ -1,0 +1,368 @@
+import { env, runDurableObjectAlarm, runInDurableObject, SELF } from "cloudflare:test";
+import { describe, expect, it } from "vitest";
+import { buildCatalogue } from "../src/content";
+import { roomAllowed } from "../src/index";
+import { cleanText, IP_WRITES_PER_MINUTE, median, QA_MAX, QA_PER_MINUTE, Room } from "../src/room";
+import { Admin, content, firstKey, newRoom, ORIGIN, Participant } from "./helpers";
+
+const POLL = firstKey("poll");
+const MATCH = firstKey("match");
+const ASSAY = firstKey("assay");
+
+describe("admin auth", () => {
+  it("rejects missing, wrong and spoofed credentials and accepts the right token", async () => {
+    const room = newRoom();
+    const anon = new Participant(room);
+    expect((await anon.req("/api/admin/state")).status).toBe(401);
+    expect((await anon.req("/api/admin/state", { headers: { "x-admin": "1" } })).status).toBe(401);
+    expect((await new Admin(room, "wrong").adminState()).status).toBe(401);
+    expect((await new Admin(room, "wrong").action("live", { activity: POLL })).status).toBe(401);
+    const admin = new Admin(room);
+    const ok = await admin.adminState();
+    expect(ok.status).toBe(200);
+    expect(ok.data.activities.length).toBeGreaterThan(0);
+  });
+
+  it("audience cannot reach admin actions by posting to the DO paths", async () => {
+    const p = new Participant(newRoom());
+    const r = await p.req("/api/admin/action", { body: { action: "reset_all" } });
+    expect(r.status).toBe(401);
+  });
+});
+
+describe("voting rules", () => {
+  it("one vote per participant per activity, changeable until close", async () => {
+    const room = newRoom();
+    const admin = new Admin(room);
+    const alice = new Participant(room);
+    const bob = new Participant(room);
+
+    expect((await alice.vote(POLL, 0)).status).toBe(409); // not open yet
+    expect((await admin.action("live", { activity: POLL })).status).toBe(200); // going live opens it
+
+    expect((await alice.vote(POLL, 0)).status).toBe(200);
+    expect(alice.cookie).toMatch(/^da_pid=[a-f0-9]{32}$/);
+    const changed = await alice.vote(POLL, 1);
+    expect(changed.data.changed).toBe(true);
+    expect((await bob.vote(POLL, 1)).status).toBe(200);
+    expect((await bob.vote(POLL, 99)).status).toBe(400);
+    expect((await bob.vote(POLL, "x")).status).toBe(400);
+
+    let s = (await alice.state()).data;
+    expect(s.live.key).toBe(POLL);
+    expect(s.live.total).toBe(2);
+    expect(s.live.counts[0]).toBe(0);
+    expect(s.live.counts[1]).toBe(2);
+    expect(s.me.votes[POLL]).toBe("1");
+
+    await admin.action("close", { activity: POLL });
+    expect((await alice.vote(POLL, 0)).status).toBe(409);
+    s = (await alice.state()).data;
+    expect(s.live.status).toBe("closed");
+    expect(s.live.counts[1]).toBe(2);
+
+    await admin.action("open", { activity: POLL });
+    expect((await alice.vote(POLL, 0)).status).toBe(200);
+  });
+
+  it("validates match and assay inputs", async () => {
+    const room = newRoom();
+    const admin = new Admin(room);
+    const p = new Participant(room);
+    await admin.action("open", { activity: MATCH });
+    await admin.action("open", { activity: ASSAY });
+    expect((await p.vote(MATCH, "maybe")).status).toBe(400);
+    expect((await p.vote(MATCH, "same")).status).toBe(200);
+    const a = content(ASSAY);
+    expect((await p.vote(ASSAY, a.max + 1)).status).toBe(400);
+    expect((await p.vote(ASSAY, a.min - 1)).status).toBe(400);
+    expect((await p.req("/api/vote", { body: { activity: ASSAY, value: "NaN" } })).status).toBe(400);
+    expect((await p.vote(ASSAY, a.min)).status).toBe(200);
+    expect((await p.vote("poll:does-not-exist", 0)).status).toBe(404);
+  });
+
+  it("refuses cross-origin and non-JSON writes", async () => {
+    const p = new Participant(newRoom());
+    expect((await p.req("/api/vote", { body: { activity: POLL, choice: 0 }, headers: { Origin: "https://evil.example" } })).status).toBe(403);
+    expect((await p.req("/api/vote", { body: "activity=x", headers: { "Content-Type": "application/x-www-form-urlencoded" } })).status).toBe(415);
+    expect((await p.req("/api/qa", { body: { text: "x".repeat(5000) } })).status).toBe(413);
+  });
+
+  it("rejects bad room codes", async () => {
+    const res = await SELF.fetch(`${ORIGIN}/api/state?room=${encodeURIComponent("<script>")}`);
+    expect(res.status).toBe(400);
+  });
+});
+
+describe("abuse resistance", () => {
+  it("a write without an issued cookie is refused (428) and never counted", async () => {
+    const room = newRoom();
+    const admin = new Admin(room);
+    await admin.action("live", { activity: POLL });
+    for (let i = 0; i < 5; i++) {
+      const r = await new Participant(room).req("/api/vote", { body: { activity: POLL, choice: 0 }, noCookieFetch: true });
+      expect(r.status).toBe(428);
+      expect(r.headers.get("Set-Cookie")).toMatch(/^da_pid=[a-f0-9]{32};/);
+    }
+    const q = await new Participant(room).req("/api/qa", { body: { text: "cookieless spam" }, noCookieFetch: true });
+    expect(q.status).toBe(428);
+    let s = (await admin.state()).data;
+    expect(s.live.total).toBe(0);
+    expect(s.qa.questions).toHaveLength(0);
+    // a browser that accepted the cookie from the 428 succeeds on its retry
+    const p = new Participant(room);
+    expect((await p.req("/api/vote", { body: { activity: POLL, choice: 0 }, noCookieFetch: true })).status).toBe(428);
+    expect((await p.vote(POLL, 0)).status).toBe(200);
+    s = (await admin.state()).data;
+    expect(s.live.total).toBe(1);
+  });
+
+  it("limits writes per client network in a room", async () => {
+    const stub = env.ROOMS.get(env.ROOMS.idFromName(newRoom()));
+    const res = await runInDurableObject(stub, (i: Room) => {
+      const r = i as any;
+      let ok = 0;
+      for (let k = 0; k < IP_WRITES_PER_MINUTE + 5; k++) if (r.ipAllowed("net-a")) ok++;
+      return { ok, other: r.ipAllowed("net-b") };
+    });
+    expect(res.ok).toBe(IP_WRITES_PER_MINUTE);
+    expect(res.other).toBe(true);
+  });
+
+  it("pre-moderation keeps new questions hidden until approved", async () => {
+    const room = newRoom();
+    const admin = new Admin(room);
+    const p = new Participant(room);
+    await admin.action("qa_premod_on");
+    const q = await p.req("/api/qa", { body: { text: "is this moderated?" } });
+    expect(q.status).toBe(201);
+    expect(q.data.pending).toBe(true);
+    let s = (await p.state()).data;
+    expect(s.qa.premod).toBe(true);
+    expect(s.qa.questions).toHaveLength(0);
+    expect((await admin.adminState()).data.allQuestions[0].hidden).toBe(true);
+    await admin.action("unhide", { question: q.data.id });
+    s = (await p.state()).data;
+    expect(s.qa.questions[0].text).toBe("is this moderated?");
+    await admin.action("qa_premod_off");
+    expect((await p.req("/api/qa", { body: { text: "straight through" } })).data.pending).toBe(false);
+  });
+
+  it("reading a room never creates storage; only a write does", async () => {
+    const room = newRoom();
+    await new Participant(room).state();
+    const stub = env.ROOMS.get(env.ROOMS.idFromName(room));
+    const tables = () => runInDurableObject(stub, (_i: Room, state) =>
+      state.storage.sql.exec<{ n: number }>("SELECT COUNT(*) AS n FROM sqlite_master").one().n);
+    expect(await tables()).toBe(0);
+    expect(await runInDurableObject(stub, (_i: Room, state) => state.storage.getAlarm())).toBeNull();
+    await new Participant(room).req("/api/qa", { body: { text: "now it exists" } });
+    expect(await tables()).toBeGreaterThan(0);
+    expect(await runInDurableObject(stub, (_i: Room, state) => state.storage.getAlarm())).not.toBeNull();
+  });
+
+  it("optional room allow-list", () => {
+    const base = { DEFAULT_ROOM: "GOLD" } as unknown as Env;
+    expect(roomAllowed("ANY-ROOM", { ...base, ROOM_CODES: "" } as Env)).toBe(true);
+    expect(roomAllowed("GOLD", { ...base, ROOM_CODES: "REHEARSAL" } as Env)).toBe(true);
+    expect(roomAllowed("REHEARSAL", { ...base, ROOM_CODES: "rehearsal, other" } as Env)).toBe(true);
+    expect(roomAllowed("JUNK1", { ...base, ROOM_CODES: "REHEARSAL" } as Env)).toBe(false);
+  });
+});
+
+describe("reveal flow", () => {
+  it("hides the truth until reveal, then shows truth + matcher probability and closes voting", async () => {
+    const room = newRoom();
+    const admin = new Admin(room);
+    const p = new Participant(room);
+    await admin.action("live", { activity: MATCH });
+    await p.vote(MATCH, "different");
+    let s = (await p.state()).data;
+    expect(s.live.truth).toBeUndefined();
+    expect(s.live.matcher_probability).toBeUndefined();
+    expect(s.latest.match.truth).toBeUndefined();
+    // admin always sees the answer
+    const as = (await admin.adminState()).data;
+    expect(as.activities.find((a: any) => a.key === MATCH).truth).toBe(content(MATCH).truth);
+
+    await admin.action("reveal", { activity: MATCH });
+    s = (await p.state()).data;
+    expect(s.live.revealed).toBe(true);
+    expect(s.live.status).toBe("closed");
+    expect(s.live.truth).toBe(content(MATCH).truth);
+    expect(s.live.matcher_probability).toBe(content(MATCH).matcher_probability);
+    expect(s.live.counts.different).toBe(1);
+    expect((await p.vote(MATCH, "same")).status).toBe(409);
+
+    await admin.action("reset", { activity: MATCH });
+    s = (await p.state()).data;
+    expect(s.live.total).toBe(0);
+    expect(s.live.revealed).toBe(false);
+    expect(s.live.status).toBe("idle");
+  });
+
+  it("assay reveal shows official, pipeline and crowd median", async () => {
+    const room = newRoom();
+    const admin = new Admin(room);
+    const a = content(ASSAY);
+    await admin.action("live", { activity: ASSAY });
+    const span = a.max - a.min;
+    const guesses = [a.min + span * 0.1, a.min + span * 0.2, a.min + span * 0.9];
+    for (const g of guesses) expect((await new Participant(room).vote(ASSAY, g)).status).toBe(200);
+    let s = (await admin.state()).data;
+    expect(s.live.official).toBeUndefined();
+    expect(s.live.median).toBeUndefined();
+    expect(s.live.bins.reduce((x: number, y: number) => x + y, 0)).toBe(3);
+    await admin.action("reveal", { activity: ASSAY });
+    s = (await admin.state()).data;
+    expect(s.live.median).toBeCloseTo(guesses[1]);
+    expect(s.live.official.value).toBe(a.official.value);
+    expect(s.live.pipeline.value).toBe(a.pipeline.value);
+  });
+});
+
+describe("Q&A", () => {
+  it("dedupes upvotes per participant and orders by votes", async () => {
+    const room = newRoom();
+    const asker = new Participant(room);
+    const v1 = new Participant(room);
+    const v2 = new Participant(room);
+    const q1 = await asker.req("/api/qa", { body: { text: "  How do you   match without a common ID? " } });
+    expect(q1.status).toBe(201);
+    const q2 = await asker.req("/api/qa", { body: { text: "Does Iceberg need a server?" } });
+    const id2 = q2.data.id;
+
+    expect((await v1.req("/api/qa/upvote", { body: { id: id2 } })).data.votes).toBe(1);
+    const again = await v1.req("/api/qa/upvote", { body: { id: id2 } });
+    expect(again.data.votes).toBe(1);
+    expect(again.data.changed).toBe(false);
+    expect((await v2.req("/api/qa/upvote", { body: { id: id2 } })).data.votes).toBe(2);
+    expect((await v2.req("/api/qa/unvote", { body: { id: id2 } })).data.votes).toBe(1);
+
+    const s = (await v1.state()).data;
+    expect(s.qa.questions[0].id).toBe(id2);
+    expect(s.qa.questions[1].text).toBe("How do you match without a common ID?");
+    expect(s.me.upvoted).toEqual([id2]);
+    expect(s.qa.questions[0].pid).toBeUndefined(); // participant ids never leave the DO
+  });
+
+  it("enforces length limits and a per-minute rate limit", async () => {
+    const p = new Participant(newRoom());
+    expect((await p.req("/api/qa", { body: { text: "ab" } })).status).toBe(400);
+    expect((await p.req("/api/qa", { body: { text: "x".repeat(QA_MAX + 1) } })).status).toBe(400);
+    for (let i = 0; i < QA_PER_MINUTE; i++) expect((await p.req("/api/qa", { body: { text: `question number ${i}` } })).status).toBe(201);
+    const limited = await p.req("/api/qa", { body: { text: "one too many" } });
+    expect(limited.status).toBe(429);
+  });
+
+  it("stores markup as inert text and lets admin hide / mark answered", async () => {
+    const room = newRoom();
+    const admin = new Admin(room);
+    const p = new Participant(room);
+    const evil = '<img src=x onerror="alert(1)">';
+    const { data } = await p.req("/api/qa", { body: { text: evil } });
+    let s = (await p.state()).data;
+    expect(s.qa.questions[0].text).toBe(evil); // JSON only; every client renders with textContent
+    await admin.action("answered", { question: data.id });
+    s = (await p.state()).data;
+    expect(s.qa.questions[0].answered).toBe(true);
+    await admin.action("hide", { question: data.id });
+    s = (await p.state()).data;
+    expect(s.qa.questions).toHaveLength(0);
+    expect((await p.req("/api/qa/upvote", { body: { id: data.id } })).status).toBe(404);
+    const as = (await admin.adminState()).data;
+    expect(as.allQuestions[0].hidden).toBe(true);
+    await admin.action("qa_close");
+    expect((await p.req("/api/qa", { body: { text: "closed now?" } })).status).toBe(409);
+  });
+});
+
+describe("websockets", () => {
+  async function connect(room: string, role = "audience") {
+    const res = await SELF.fetch(`${ORIGIN}/api/ws?room=${room}&role=${role}`, { headers: { Upgrade: "websocket" } });
+    expect(res.status).toBe(101);
+    const ws = res.webSocket!;
+    const messages: any[] = [];
+    const waiters: Array<() => void> = [];
+    ws.addEventListener("message", (e) => {
+      messages.push(JSON.parse(e.data as string));
+      waiters.splice(0).forEach((w) => w());
+    });
+    ws.accept();
+    const waitFor = async (pred: (m: any) => boolean, ms = 3000) => {
+      const deadline = Date.now() + ms;
+      while (Date.now() < deadline) {
+        const hit = messages.find(pred);
+        if (hit) return hit;
+        await new Promise<void>((r) => { waiters.push(r); setTimeout(r, 50); });
+      }
+      throw new Error("timed out waiting for websocket message");
+    };
+    return { ws, messages, waitFor };
+  }
+
+  it("broadcasts state changes to every connected client", async () => {
+    const room = newRoom();
+    const admin = new Admin(room);
+    const a = await connect(room);
+    const screen = await connect(room, "screen");
+    await a.waitFor((m) => m.type === "state");
+    await screen.waitFor((m) => m.type === "state" && m.state.audience === 1);
+
+    await admin.action("live", { activity: POLL });
+    await new Participant(room).vote(POLL, 0);
+    const m = await screen.waitFor((m) => m.state?.live?.key === POLL && m.state.live.total === 1);
+    expect(m.state.live.counts[0]).toBe(1);
+    await a.waitFor((m) => m.state?.live?.total === 1);
+
+    // explicit refresh request
+    a.ws.send("state");
+    await a.waitFor((m) => m.state?.rev >= 2);
+    a.ws.close(1000);
+    screen.ws.close(1000);
+  });
+});
+
+describe("expiry and helpers", () => {
+  it("the alarm deletes all room data", async () => {
+    const room = newRoom();
+    const p = new Participant(room);
+    await p.req("/api/qa", { body: { text: "will this be deleted?" } });
+    const stub = env.ROOMS.get(env.ROOMS.idFromName(room));
+    const alarm = await runInDurableObject(stub, (_i: Room, state) => state.storage.getAlarm());
+    expect(alarm).toBeGreaterThan(Date.now() + 6 * 86_400_000);
+    expect(await runDurableObjectAlarm(stub)).toBe(true);
+    const s = (await p.state()).data;
+    expect(s.qa.questions).toHaveLength(0);
+    expect(s.rev).toBe(0);
+    // the expired room holds nothing at all, not even empty tables
+    expect(await runInDurableObject(stub, (_i: Room, state) =>
+      state.storage.sql.exec<{ n: number }>("SELECT COUNT(*) AS n FROM sqlite_master").one().n)).toBe(0);
+  });
+
+  it("serves a locally generated QR code and the screen page", async () => {
+    const qr = await SELF.fetch(`${ORIGIN}/api/qr.svg?room=GOLD`);
+    expect(qr.headers.get("Content-Type")).toBe("image/svg+xml");
+    const svg = await qr.text();
+    expect(svg).toContain("<svg");
+    expect(svg).toContain("https://alchemy.test/?room=GOLD");
+    const screen = await SELF.fetch(`${ORIGIN}/screen/poll?room=GOLD`);
+    expect(screen.status).toBe(200);
+    expect(await screen.text()).toContain("screen.js");
+    expect((await SELF.fetch(`${ORIGIN}/screen/nope`)).status).toBe(404);
+  });
+
+  it("median, text cleaning and catalogue validation", () => {
+    expect(median([])).toBeNull();
+    expect(median([1, 2, 3])).toBe(2);
+    expect(median([1, 2, 3, 10])).toBe(2.5);
+    expect(cleanText(" a‮ b\n\tc ")).toBe("a b c");
+    const c = buildCatalogue({
+      polls: [{ id: "ok", question: "q", options: ["a", "b"] }, { id: "bad", question: "q", options: ["one"] }],
+      match: [{ id: "m", left: {}, right: {}, truth: "maybe" }],
+      assay: [{ id: "a", question: "q", unit: "u", official: { value: 1, url: "javascript:alert(1)" }, pipeline: { value: 2 }, min: 0, max: 10 }],
+    });
+    expect([...c.activities.keys()]).toEqual(["poll:ok", "assay:a"]);
+    expect((c.activities.get("assay:a")!.content as any).official.url).toBe("");
+  });
+});

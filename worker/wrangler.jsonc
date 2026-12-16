@@ -1,0 +1,35 @@
+// Cloudflare Worker for audience interactivity during "Data Alchemy: Turning Lead into Gold".
+// Free-plan friendly: SQLite-backed Durable Objects (new_sqlite_classes) + static assets.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "data-alchemy-audience",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none",
+    // the Worker handles the JSON API, websockets and the /screen/<widget> routes
+    "run_worker_first": ["/api/*", "/screen/*", "/screen"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "ROOMS", "class_name": "Room" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  "vars": {
+    // room used when no ?room= is given (the code on the join slide)
+    "DEFAULT_ROOM": "GOLD",
+    // room data (votes, questions) is deleted this many days after the last write
+    "ROOM_TTL_DAYS": "7",
+    // optional: absolute URL printed on the join screen / QR code, e.g. "https://alchemy.example.org"
+    "PUBLIC_URL": "",
+    // optional allow-list of room codes, comma-separated (DEFAULT_ROOM is always allowed), e.g. "GOLD,REHEARSAL".
+    // Empty = any code, which lets anyone create rooms; set it for the talk.
+    "ROOM_CODES": "",
+    // writes (votes, questions, upvotes) per client IP per minute in one room; a venue may share one NAT address
+    "IP_WRITES_PER_MINUTE": "240"
+  },
+  "observability": { "enabled": true }
+  // ADMIN_TOKEN is a secret: `npx wrangler secret put ADMIN_TOKEN` (local dev: .dev.vars)
+}

@@ -1,0 +1,825 @@
+{
+  "police_dedupe": {
+    "landed_rows": 78352,
+    "unique_crimes": 78352,
+    "crimes_seen_in_more_than_one_call": 0,
+    "duplicate_rows_removed": 0,
+    "rows_sharing_persistent_id_same_month": 360,
+    "persistent_id_groups": 174,
+    "rows_if_persistent_id_groups_collapsed": 78166,
+    "no_location_crimes": 216
+  },
+  "model": {
+    "probability_two_random_records_match": 3.4024992482161068e-06,
+    "scored_pairs": 7915,
+    "parameters": {
+      "name": [
+        {
+          "level": "Exact match on name",
+          "m": 0.58,
+          "u": 1.919448427299931e-06
+        },
+        {
+          "level": "name equal ignoring spaces",
+          "m": 0.05,
+          "u": 0.0010416666666666675
+        },
+        {
+          "level": "all tokens of the shorter name in the longer (>= 2 tokens)",
+          "m": 0.12,
+          "u": 2.399310534124914e-06
+        },
+        {
+          "level": "one-word name contained in the other (word >= 6 letters)",
+          "m": 0.04,
+          "u": 2.399310534124914e-06
+        },
+        {
+          "level": "name edit similarity >= 0.85",
+          "m": 0.06,
+          "u": 9.597242136499656e-07
+        },
+        {
+          "level": "name token Jaccard >= 0.5",
+          "m": 0.07,
+          "u": 7.677793709199725e-06
+        },
+        {
+          "level": "All other comparisons",
+          "m": 0.08,
+          "u": 0.9999846444125816
+        }
+      ],
+      "postcode": [
+        {
+          "level": "Exact match on postcode",
+          "m": 0.45,
+          "u": 0.00038875582481462346
+        },
+        {
+          "level": "Exact match on postcode_sector",
+          "m": 0.12,
+          "u": 0.009137066432891352
+        },
+        {
+          "level": "Exact match on postcode_district",
+          "m": 0.08,
+          "u": 0.020131811706507616
+        },
+        {
+          "level": "All other comparisons",
+          "m": 0.35,
+          "u": 0.9703423660357864
+        }
+      ],
+      "house_number": [
+        {
+          "level": "Exact match on house_number",
+          "m": 0.6,
+          "u": 0.0072853358267103005
+        },
+        {
+          "level": "All other comparisons",
+          "m": 0.4,
+          "u": 0.9927146641732897
+        }
+      ]
+    }
+  },
+  "links": {
+    "threshold": 0.5,
+    "links": 1006,
+    "companies_linked": 959,
+    "ambiguous_establishments": 15,
+    "seconds": 6.1
+  },
+  "clusters": {
+    "records": 74666,
+    "clusters": 73660,
+    "multi_record_clusters": 959,
+    "largest_cluster": 4
+  },
+  "evaluation": {
+    "holdout": {
+      "labelled_pairs": 50,
+      "tp": 31,
+      "fp": 0,
+      "fn": 10,
+      "tn": 9,
+      "positives": 41,
+      "predicted_links": 31,
+      "unsure": 10,
+      "predicted_unsure": 1,
+      "precision": 1.0,
+      "precision_unsure_as_wrong": 0.96875,
+      "recall": 0.7560975609756098,
+      "f1": 0.8611111111111112,
+      "errors": [
+        {
+          "type": "false_negative",
+          "fhrsid": "583427",
+          "company_number": "08187743"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "342542",
+          "company_number": "12237439"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "1680960",
+          "company_number": "11393929"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "1487740",
+          "company_number": "16851129"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "1530773",
+          "company_number": "08714144"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "992889",
+          "company_number": "10561006"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "494919",
+          "company_number": "04444236"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "1765664",
+          "company_number": "14640638"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "2010072",
+          "company_number": "12484603"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "1352142",
+          "company_number": "13401110"
+        }
+      ],
+      "threshold": 0.5
+    },
+    "dev": {
+      "labelled_pairs": 135,
+      "tp": 94,
+      "fp": 0,
+      "fn": 20,
+      "tn": 21,
+      "positives": 114,
+      "predicted_links": 94,
+      "unsure": 23,
+      "predicted_unsure": 2,
+      "precision": 1.0,
+      "precision_unsure_as_wrong": 0.9791666666666666,
+      "recall": 0.8245614035087719,
+      "f1": 0.9038461538461539,
+      "errors": [
+        {
+          "type": "false_negative",
+          "fhrsid": "1962866",
+          "company_number": "17320951"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "1351800",
+          "company_number": "14155097"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "1353388",
+          "company_number": "13083953"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "1730763",
+          "company_number": "15267357"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "342273",
+          "company_number": "16824569"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "1602561",
+          "company_number": "13873953"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "1155820",
+          "company_number": "02252051"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "1344826",
+          "company_number": "04561048"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "992048",
+          "company_number": "06143749"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "1353105",
+          "company_number": "09536732"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "1675300",
+          "company_number": "15044813"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "1353273",
+          "company_number": "08578461"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "494587",
+          "company_number": "06502166"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "1952809",
+          "company_number": "00754594"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "1606417",
+          "company_number": "03465868"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "1756362",
+          "company_number": "13263714"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "1708960",
+          "company_number": "16607356"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "1906117",
+          "company_number": "12995404"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "995201",
+          "company_number": "16739308"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "1598505",
+          "company_number": "14791394"
+        }
+      ],
+      "threshold": 0.5
+    },
+    "all": {
+      "labelled_pairs": 185,
+      "tp": 125,
+      "fp": 0,
+      "fn": 30,
+      "tn": 30,
+      "positives": 155,
+      "predicted_links": 125,
+      "unsure": 33,
+      "predicted_unsure": 3,
+      "precision": 1.0,
+      "precision_unsure_as_wrong": 0.9765625,
+      "recall": 0.8064516129032258,
+      "f1": 0.8928571428571428,
+      "errors": [
+        {
+          "type": "false_negative",
+          "fhrsid": "1962866",
+          "company_number": "17320951"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "1351800",
+          "company_number": "14155097"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "1353388",
+          "company_number": "13083953"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "1730763",
+          "company_number": "15267357"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "342273",
+          "company_number": "16824569"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "1602561",
+          "company_number": "13873953"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "1155820",
+          "company_number": "02252051"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "1344826",
+          "company_number": "04561048"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "992048",
+          "company_number": "06143749"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "1353105",
+          "company_number": "09536732"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "1675300",
+          "company_number": "15044813"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "1353273",
+          "company_number": "08578461"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "494587",
+          "company_number": "06502166"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "1952809",
+          "company_number": "00754594"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "1606417",
+          "company_number": "03465868"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "1756362",
+          "company_number": "13263714"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "1708960",
+          "company_number": "16607356"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "1906117",
+          "company_number": "12995404"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "995201",
+          "company_number": "16739308"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "1598505",
+          "company_number": "14791394"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "583427",
+          "company_number": "08187743"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "342542",
+          "company_number": "12237439"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "1680960",
+          "company_number": "11393929"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "1487740",
+          "company_number": "16851129"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "1530773",
+          "company_number": "08714144"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "992889",
+          "company_number": "10561006"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "494919",
+          "company_number": "04444236"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "1765664",
+          "company_number": "14640638"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "2010072",
+          "company_number": "12484603"
+        },
+        {
+          "type": "false_negative",
+          "fhrsid": "1352142",
+          "company_number": "13401110"
+        }
+      ],
+      "threshold": 0.5
+    }
+  },
+  "evaluation_weighted": {
+    "bands": [
+      {
+        "band": "0-0.01",
+        "population": 5027,
+        "predicted": 0,
+        "labelled_same": 0,
+        "labelled_different": 8,
+        "tp": 0,
+        "fp": 0
+      },
+      {
+        "band": "0.01-0.1",
+        "population": 1088,
+        "predicted": 0,
+        "labelled_same": 2,
+        "labelled_different": 10,
+        "tp": 0,
+        "fp": 0
+      },
+      {
+        "band": "0.1-0.5",
+        "population": 714,
+        "predicted": 0,
+        "labelled_same": 24,
+        "labelled_different": 4,
+        "tp": 0,
+        "fp": 0
+      },
+      {
+        "band": "0.5-0.9",
+        "population": 259,
+        "predicted": 253,
+        "labelled_same": 34,
+        "labelled_different": 1,
+        "tp": 34,
+        "fp": 0
+      },
+      {
+        "band": "0.9-1",
+        "population": 827,
+        "predicted": 753,
+        "labelled_same": 95,
+        "labelled_different": 7,
+        "tp": 91,
+        "fp": 0
+      }
+    ],
+    "estimated_true_pairs": 1815.2,
+    "estimated_true_pairs_found": 989.4,
+    "weighted_recall": 0.5450779429667694,
+    "weighted_precision": 1.0,
+    "every_band_labelled": true,
+    "note": "labelled pairs re-weighted by candidate-table population per matcher-probability band; unsure excluded; does not measure true links lost by blocking",
+    "threshold": 0.5
+  },
+  "evaluation_sweep": [
+    {
+      "threshold": 0.05,
+      "labelled_pairs": 50,
+      "tp": 41,
+      "fp": 2,
+      "fn": 0,
+      "tn": 7,
+      "positives": 41,
+      "predicted_links": 43,
+      "unsure": 10,
+      "predicted_unsure": 6,
+      "precision": 0.9534883720930233,
+      "precision_unsure_as_wrong": 0.8367346938775511,
+      "recall": 1.0,
+      "f1": 0.9761904761904763,
+      "weighted_recall": 0.9181358500919803,
+      "weighted_precision": 0.9282530120481928
+    },
+    {
+      "threshold": 0.1,
+      "labelled_pairs": 50,
+      "tp": 40,
+      "fp": 1,
+      "fn": 1,
+      "tn": 8,
+      "positives": 41,
+      "predicted_links": 41,
+      "unsure": 10,
+      "predicted_unsure": 2,
+      "precision": 0.975609756097561,
+      "precision_unsure_as_wrong": 0.9302325581395349,
+      "recall": 0.975609756097561,
+      "f1": 0.975609756097561,
+      "weighted_recall": 0.8681866742425798,
+      "weighted_precision": 0.9736175882744837
+    },
+    {
+      "threshold": 0.2,
+      "labelled_pairs": 50,
+      "tp": 32,
+      "fp": 1,
+      "fn": 9,
+      "tn": 8,
+      "positives": 41,
+      "predicted_links": 33,
+      "unsure": 10,
+      "predicted_unsure": 1,
+      "precision": 0.9696969696969697,
+      "precision_unsure_as_wrong": 0.9411764705882353,
+      "recall": 0.7804878048780488,
+      "f1": 0.8648648648648648,
+      "weighted_recall": 0.7136564114584965,
+      "weighted_precision": 0.9704821991888237
+    },
+    {
+      "threshold": 0.3,
+      "labelled_pairs": 50,
+      "tp": 31,
+      "fp": 1,
+      "fn": 10,
+      "tn": 8,
+      "positives": 41,
+      "predicted_links": 32,
+      "unsure": 10,
+      "predicted_unsure": 1,
+      "precision": 0.96875,
+      "precision_unsure_as_wrong": 0.9393939393939394,
+      "recall": 0.7560975609756098,
+      "f1": 0.8493150684931506,
+      "weighted_recall": 0.5731743543820572,
+      "weighted_precision": 0.988792827409542
+    },
+    {
+      "threshold": 0.5,
+      "labelled_pairs": 50,
+      "tp": 31,
+      "fp": 0,
+      "fn": 10,
+      "tn": 9,
+      "positives": 41,
+      "predicted_links": 31,
+      "unsure": 10,
+      "predicted_unsure": 1,
+      "precision": 1.0,
+      "precision_unsure_as_wrong": 0.96875,
+      "recall": 0.7560975609756098,
+      "f1": 0.8611111111111112,
+      "weighted_recall": 0.5450779429667694,
+      "weighted_precision": 1.0
+    },
+    {
+      "threshold": 0.8,
+      "labelled_pairs": 50,
+      "tp": 26,
+      "fp": 0,
+      "fn": 15,
+      "tn": 9,
+      "positives": 41,
+      "predicted_links": 26,
+      "unsure": 10,
+      "predicted_unsure": 0,
+      "precision": 1.0,
+      "precision_unsure_as_wrong": 1.0,
+      "recall": 0.6341463414634146,
+      "f1": 0.7761194029850745,
+      "weighted_recall": 0.4920803982971479,
+      "weighted_precision": 1.0
+    },
+    {
+      "threshold": 0.9,
+      "labelled_pairs": 50,
+      "tp": 25,
+      "fp": 0,
+      "fn": 16,
+      "tn": 9,
+      "positives": 41,
+      "predicted_links": 25,
+      "unsure": 10,
+      "predicted_unsure": 0,
+      "precision": 1.0,
+      "precision_unsure_as_wrong": 1.0,
+      "recall": 0.6097560975609756,
+      "f1": 0.7575757575757575,
+      "weighted_recall": 0.40646897998468257,
+      "weighted_precision": 1.0
+    },
+    {
+      "threshold": 0.95,
+      "labelled_pairs": 50,
+      "tp": 24,
+      "fp": 0,
+      "fn": 17,
+      "tn": 9,
+      "positives": 41,
+      "predicted_links": 24,
+      "unsure": 10,
+      "predicted_unsure": 0,
+      "precision": 1.0,
+      "precision_unsure_as_wrong": 1.0,
+      "recall": 0.5853658536585366,
+      "f1": 0.7384615384615384,
+      "weighted_recall": 0.3171351382298072,
+      "weighted_precision": 1.0
+    },
+    {
+      "threshold": 0.99,
+      "labelled_pairs": 50,
+      "tp": 24,
+      "fp": 0,
+      "fn": 17,
+      "tn": 9,
+      "positives": 41,
+      "predicted_links": 24,
+      "unsure": 10,
+      "predicted_unsure": 0,
+      "precision": 1.0,
+      "precision_unsure_as_wrong": 1.0,
+      "recall": 0.5853658536585366,
+      "f1": 0.7384615384615384,
+      "weighted_recall": 0.2858682936156009,
+      "weighted_precision": 1.0
+    }
+  ],
+  "evaluation_sweep_dev": [
+    {
+      "threshold": 0.05,
+      "labelled_pairs": 135,
+      "tp": 108,
+      "fp": 1,
+      "fn": 6,
+      "tn": 20,
+      "positives": 114,
+      "predicted_links": 109,
+      "unsure": 23,
+      "predicted_unsure": 7,
+      "precision": 0.9908256880733946,
+      "precision_unsure_as_wrong": 0.9310344827586207,
+      "recall": 0.9473684210526315,
+      "f1": 0.9686098654708519
+    },
+    {
+      "threshold": 0.1,
+      "labelled_pairs": 135,
+      "tp": 108,
+      "fp": 1,
+      "fn": 6,
+      "tn": 20,
+      "positives": 114,
+      "predicted_links": 109,
+      "unsure": 23,
+      "predicted_unsure": 5,
+      "precision": 0.9908256880733946,
+      "precision_unsure_as_wrong": 0.9473684210526315,
+      "recall": 0.9473684210526315,
+      "f1": 0.9686098654708519
+    },
+    {
+      "threshold": 0.2,
+      "labelled_pairs": 135,
+      "tp": 105,
+      "fp": 1,
+      "fn": 9,
+      "tn": 20,
+      "positives": 114,
+      "predicted_links": 106,
+      "unsure": 23,
+      "predicted_unsure": 5,
+      "precision": 0.9905660377358491,
+      "precision_unsure_as_wrong": 0.9459459459459459,
+      "recall": 0.9210526315789473,
+      "f1": 0.9545454545454546
+    },
+    {
+      "threshold": 0.3,
+      "labelled_pairs": 135,
+      "tp": 96,
+      "fp": 0,
+      "fn": 18,
+      "tn": 21,
+      "positives": 114,
+      "predicted_links": 96,
+      "unsure": 23,
+      "predicted_unsure": 2,
+      "precision": 1.0,
+      "precision_unsure_as_wrong": 0.9795918367346939,
+      "recall": 0.8421052631578947,
+      "f1": 0.9142857142857143
+    },
+    {
+      "threshold": 0.5,
+      "labelled_pairs": 135,
+      "tp": 94,
+      "fp": 0,
+      "fn": 20,
+      "tn": 21,
+      "positives": 114,
+      "predicted_links": 94,
+      "unsure": 23,
+      "predicted_unsure": 2,
+      "precision": 1.0,
+      "precision_unsure_as_wrong": 0.9791666666666666,
+      "recall": 0.8245614035087719,
+      "f1": 0.9038461538461539
+    },
+    {
+      "threshold": 0.8,
+      "labelled_pairs": 135,
+      "tp": 86,
+      "fp": 0,
+      "fn": 28,
+      "tn": 21,
+      "positives": 114,
+      "predicted_links": 86,
+      "unsure": 23,
+      "predicted_unsure": 2,
+      "precision": 1.0,
+      "precision_unsure_as_wrong": 0.9772727272727273,
+      "recall": 0.7543859649122807,
+      "f1": 0.86
+    },
+    {
+      "threshold": 0.9,
+      "labelled_pairs": 135,
+      "tp": 66,
+      "fp": 0,
+      "fn": 48,
+      "tn": 21,
+      "positives": 114,
+      "predicted_links": 66,
+      "unsure": 23,
+      "predicted_unsure": 2,
+      "precision": 1.0,
+      "precision_unsure_as_wrong": 0.9705882352941176,
+      "recall": 0.5789473684210527,
+      "f1": 0.7333333333333334
+    },
+    {
+      "threshold": 0.95,
+      "labelled_pairs": 135,
+      "tp": 47,
+      "fp": 0,
+      "fn": 67,
+      "tn": 21,
+      "positives": 114,
+      "predicted_links": 47,
+      "unsure": 23,
+      "predicted_unsure": 2,
+      "precision": 1.0,
+      "precision_unsure_as_wrong": 0.9591836734693877,
+      "recall": 0.41228070175438597,
+      "f1": 0.5838509316770186
+    },
+    {
+      "threshold": 0.99,
+      "labelled_pairs": 135,
+      "tp": 40,
+      "fp": 0,
+      "fn": 74,
+      "tn": 21,
+      "positives": 114,
+      "predicted_links": 40,
+      "unsure": 23,
+      "predicted_unsure": 0,
+      "precision": 1.0,
+      "precision_unsure_as_wrong": 1.0,
+      "recall": 0.3508771929824561,
+      "f1": 0.5194805194805194
+    }
+  ],
+  "seconds": 6.8
+}

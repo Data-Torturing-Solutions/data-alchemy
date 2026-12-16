@@ -1,0 +1,15 @@
+police_category,police_category_label,comparison_group,in_ons_total,note
+anti-social-behaviour,Anti-social behaviour,,false,"ASB incidents are not notifiable crimes; not in police recorded crime"
+bicycle-theft,Bicycle theft,bicycle_theft,true,
+burglary,Burglary,burglary,true,
+criminal-damage-arson,Criminal damage and arson,criminal_damage_arson,true,
+drugs,Drugs,drugs,true,
+other-theft,Other theft,other_theft,true,
+possession-of-weapons,Possession of weapons,possession_of_weapons,true,
+public-order,Public order,public_order,true,
+robbery,Robbery,robbery,true,
+shoplifting,Shoplifting,shoplifting,true,
+theft-from-the-person,Theft from the person,theft_from_the_person,true,
+vehicle-crime,Vehicle crime,vehicle_offences,true,
+violent-crime,Violence and sexual offences,violence_and_sexual,true,"police.uk merges violence against the person and sexual offences"
+other-crime,Other crime,other_crime,true,"ONS: miscellaneous crimes against society"

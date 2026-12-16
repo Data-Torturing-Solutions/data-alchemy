@@ -1,0 +1,44 @@
+#cloud-config
+# Data Alchemy on a small Ubuntu VM (2 vCPU / 4 GB; tested target: Ubuntu 24.04 LTS).
+# Creates user `alchemy`, installs uv, clones the repo, runs `make setup && make replay`
+# (offline, from the committed snapshot), and serves the gold tables read-only on 127.0.0.1:8080
+# (reach it with an SSH tunnel: ssh -L 8080:127.0.0.1:8080 alchemy@<vm>).
+# Progress: sudo tail -f /var/log/cloud-init-output.log ; result: /home/alchemy/data-alchemy/reports/assay.md
+
+package_update: true
+packages: [git, make, curl, ca-certificates]
+
+users:
+  - default
+  - name: alchemy
+    shell: /bin/bash
+    lock_passwd: true
+    # ssh_authorized_keys:
+    #   - ssh-ed25519 AAAA... you@laptop
+
+write_files:
+  - path: /etc/systemd/system/alchemy-explore.service
+    permissions: "0644"
+    content: |
+      [Unit]
+      Description=Data Alchemy read-only explore endpoint
+      After=network-online.target
+
+      [Service]
+      User=alchemy
+      WorkingDirectory=/home/alchemy/data-alchemy
+      ExecStart=/home/alchemy/data-alchemy/.venv/bin/python deploy/serve.py --host 127.0.0.1 --port 8080
+      Restart=on-failure
+      MemoryMax=1G
+
+      [Install]
+      WantedBy=multi-user.target
+
+runcmd:
+  - [sudo, -u, alchemy, -H, bash, -lc, "curl -LsSf https://astral.sh/uv/install.sh | sh"]
+  - [sudo, -u, alchemy, -H, bash, -lc, "git clone --depth 1 https://github.com/Data-Torturing-Solutions/data-alchemy.git ~/data-alchemy"]
+  - [sudo, -u, alchemy, -H, bash, -lc, "cd ~/data-alchemy && export PATH=$HOME/.local/bin:$PATH && make setup && make replay && make assay"]
+  - [systemctl, daemon-reload]
+  - [systemctl, enable, --now, alchemy-explore.service]
+
+final_message: "data-alchemy ready after $UPTIME s: see /home/alchemy/data-alchemy/reports/assay.md"

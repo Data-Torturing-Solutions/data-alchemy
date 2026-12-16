@@ -1,0 +1,688 @@
+{
+  "version": 1,
+  "generated_at": "2026-12-16T13:04:12+00:00",
+  "area": "Dorset",
+  "pfa_code": "E23000039",
+  "ons_period": [
+    "2025-07-01",
+    "2026-06-30"
+  ],
+  "provenance": {
+    "months_landed": 16,
+    "first_month": "2025-07",
+    "last_month": "2026-10",
+    "ons_label": "year ending June 2026",
+    "ons_prev_label": "year ending June 2025",
+    "neighbourhoods": 21,
+    "force_name": "Dorset Police",
+    "moj_publication": "Knife and Offensive Weapon Sentencing Statistics: April to June 2026",
+    "coverage_check": {
+      "month": "2026-03",
+      "checked_at": "2026-12-16T12:52:03+00:00",
+      "police_run": "20261216T112437Z",
+      "neighbourhood_polygons": 21,
+      "tiles": 16,
+      "tile_crimes": 6319,
+      "inside_polygon_union": 4552,
+      "inside_union_not_landed": 0,
+      "landed": 4552,
+      "landed_not_in_tiles": 0,
+      "outside_every_polygon": 1767,
+      "note": "crimes outside every polygon are in the force's bounding box but not in any neighbourhood: some belong to neighbouring forces, so they are not counted as misses"
+    },
+    "moj_table": "Table 4"
+  },
+  "soft": false,
+  "verdict": {
+    "passed": true,
+    "counts": {
+      "error": {
+        "pass": 6,
+        "fail": 0
+      },
+      "warn": {
+        "pass": 12,
+        "fail": 3
+      },
+      "info": {
+        "pass": 1,
+        "fail": 2
+      }
+    },
+    "failed_errors": [],
+    "failed_warnings": [
+      "group_drugs",
+      "gaps_not_all_one_direction",
+      "moj_rate_consistent_with_count"
+    ]
+  },
+  "reconciliation": [
+    {
+      "step": "every police.uk row landed (16 months, incl. anti-social behaviour and no-location crimes)",
+      "value": 78352
+    },
+    {
+      "step": "minus months outside the ONS year",
+      "value": -22429
+    },
+    {
+      "step": "minus anti-social behaviour (not recorded crime)",
+      "value": -14479
+    },
+    {
+      "step": "= police.uk, aligned to ONS definitions",
+      "value": 41444
+    },
+    {
+      "step": "ONS police recorded crime (excl. fraud)",
+      "value": 46919.0
+    },
+    {
+      "step": "remaining gap (police.uk - ONS)",
+      "value": -5475.0
+    }
+  ],
+  "groups": [
+    {
+      "comparison_group": "violence_and_sexual",
+      "ons_offence_groups": "Sexual offences + Violence against the person",
+      "period_start": "2025-07-01",
+      "period_end": "2026-06-30",
+      "ons_count": 20443.0,
+      "raw_all_rows": null,
+      "period_aligned": null,
+      "police_uk_aligned": 18529,
+      "difference": -1914.0,
+      "pct_difference": -9.36
+    },
+    {
+      "comparison_group": "shoplifting",
+      "ons_offence_groups": "Shoplifting",
+      "period_start": "2025-07-01",
+      "period_end": "2026-06-30",
+      "ons_count": 4902.0,
+      "raw_all_rows": null,
+      "period_aligned": null,
+      "police_uk_aligned": 4532,
+      "difference": -370.0,
+      "pct_difference": -7.55
+    },
+    {
+      "comparison_group": "criminal_damage_arson",
+      "ons_offence_groups": "Criminal damage and arson",
+      "period_start": "2025-07-01",
+      "period_end": "2026-06-30",
+      "ons_count": 4699.0,
+      "raw_all_rows": null,
+      "period_aligned": null,
+      "police_uk_aligned": 4046,
+      "difference": -653.0,
+      "pct_difference": -13.9
+    },
+    {
+      "comparison_group": "other_theft",
+      "ons_offence_groups": "Other theft offences",
+      "period_start": "2025-07-01",
+      "period_end": "2026-06-30",
+      "ons_count": 4075.0,
+      "raw_all_rows": null,
+      "period_aligned": null,
+      "police_uk_aligned": 3449,
+      "difference": -626.0,
+      "pct_difference": -15.36
+    },
+    {
+      "comparison_group": "vehicle_offences",
+      "ons_offence_groups": "Vehicle offences",
+      "period_start": "2025-07-01",
+      "period_end": "2026-06-30",
+      "ons_count": 3391.0,
+      "raw_all_rows": null,
+      "period_aligned": null,
+      "police_uk_aligned": 2922,
+      "difference": -469.0,
+      "pct_difference": -13.83
+    },
+    {
+      "comparison_group": "public_order",
+      "ons_offence_groups": "Public order offences",
+      "period_start": "2025-07-01",
+      "period_end": "2026-06-30",
+      "ons_count": 3125.0,
+      "raw_all_rows": null,
+      "period_aligned": null,
+      "police_uk_aligned": 2657,
+      "difference": -468.0,
+      "pct_difference": -14.98
+    },
+    {
+      "comparison_group": "burglary",
+      "ons_offence_groups": "Burglary",
+      "period_start": "2025-07-01",
+      "period_end": "2026-06-30",
+      "ons_count": 2333.0,
+      "raw_all_rows": null,
+      "period_aligned": null,
+      "police_uk_aligned": 2045,
+      "difference": -288.0,
+      "pct_difference": -12.34
+    },
+    {
+      "comparison_group": "drugs",
+      "ons_offence_groups": "Drug offences",
+      "period_start": "2025-07-01",
+      "period_end": "2026-06-30",
+      "ons_count": 1502.0,
+      "raw_all_rows": null,
+      "period_aligned": null,
+      "police_uk_aligned": 1179,
+      "difference": -323.0,
+      "pct_difference": -21.5
+    },
+    {
+      "comparison_group": "bicycle_theft",
+      "ons_offence_groups": "Bicycle theft",
+      "period_start": "2025-07-01",
+      "period_end": "2026-06-30",
+      "ons_count": 649.0,
+      "raw_all_rows": null,
+      "period_aligned": null,
+      "police_uk_aligned": 536,
+      "difference": -113.0,
+      "pct_difference": -17.41
+    },
+    {
+      "comparison_group": "other_crime",
+      "ons_offence_groups": "Miscellaneous crimes against society",
+      "period_start": "2025-07-01",
+      "period_end": "2026-06-30",
+      "ons_count": 642.0,
+      "raw_all_rows": null,
+      "period_aligned": null,
+      "police_uk_aligned": 550,
+      "difference": -92.0,
+      "pct_difference": -14.33
+    },
+    {
+      "comparison_group": "robbery",
+      "ons_offence_groups": "Robbery",
+      "period_start": "2025-07-01",
+      "period_end": "2026-06-30",
+      "ons_count": 461.0,
+      "raw_all_rows": null,
+      "period_aligned": null,
+      "police_uk_aligned": 421,
+      "difference": -40.0,
+      "pct_difference": -8.68
+    },
+    {
+      "comparison_group": "possession_of_weapons",
+      "ons_offence_groups": "Possession of weapons offences",
+      "period_start": "2025-07-01",
+      "period_end": "2026-06-30",
+      "ons_count": 416.0,
+      "raw_all_rows": null,
+      "period_aligned": null,
+      "police_uk_aligned": 343,
+      "difference": -73.0,
+      "pct_difference": -17.55
+    },
+    {
+      "comparison_group": "theft_from_the_person",
+      "ons_offence_groups": "Theft from the person",
+      "period_start": "2025-07-01",
+      "period_end": "2026-06-30",
+      "ons_count": 281.0,
+      "raw_all_rows": null,
+      "period_aligned": null,
+      "police_uk_aligned": 235,
+      "difference": -46.0,
+      "pct_difference": -16.37
+    }
+  ],
+  "persistent_id_groups": {
+    "rows": 360,
+    "groups": 174,
+    "would_remove": 186
+  },
+  "checks": [
+    {
+      "id": "police_months_cover_ons_year",
+      "title": "police.uk has every month of the ONS reference year",
+      "severity": "error",
+      "status": "pass",
+      "ours": 12,
+      "official": 12,
+      "difference": null,
+      "pct_difference": null,
+      "tolerance": "all months present",
+      "explanation": "ONS figures are for Jul 2025 to Jun 2026; we landed police.uk months 2025-07..2026-06",
+      "details": {}
+    },
+    {
+      "id": "police_crime_ids_unique",
+      "title": "each police.uk crime counted once (after Citrinitas dedupe)",
+      "severity": "error",
+      "status": "pass",
+      "ours": 0,
+      "official": 0,
+      "difference": null,
+      "pct_difference": null,
+      "tolerance": "0 duplicate ids",
+      "explanation": "overlapping neighbourhood polygons can return the same crime twice",
+      "details": {}
+    },
+    {
+      "id": "ons_csp_sum_equals_force_total",
+      "title": "ONS: community safety partnerships add up to the force total",
+      "severity": "error",
+      "status": "pass",
+      "ours": 46919.0,
+      "official": 46919.0,
+      "difference": 0.0,
+      "pct_difference": null,
+      "tolerance": "exact",
+      "explanation": "Table C2: Bournemouth 18071, Dorset 19274, Poole 9122, Unassigned Dorset 452 (incl. 'Unassigned', offences without a CSP)",
+      "details": {}
+    },
+    {
+      "id": "ons_p1_equals_c2",
+      "title": "ONS: force total in Table P1 equals the force row of Table C2",
+      "severity": "error",
+      "status": "pass",
+      "ours": 46919.0,
+      "official": 46919.0,
+      "difference": null,
+      "pct_difference": null,
+      "tolerance": "exact",
+      "explanation": "two tables in the same workbook must agree",
+      "details": {}
+    },
+    {
+      "id": "ons_pct_change_consistent",
+      "title": "ONS: published % change equals (this year - last year) / last year",
+      "severity": "error",
+      "status": "pass",
+      "ours": -6.9861,
+      "official": -6.9861,
+      "difference": null,
+      "pct_difference": null,
+      "tolerance": "\u00b10.05 percentage points",
+      "explanation": "P1 46,919 (year ending June 2026) vs P4 50,443 (year ending June 2025)",
+      "details": {}
+    },
+    {
+      "id": "naive_total",
+      "title": "naive: every police.uk row we landed vs the ONS total",
+      "severity": "info",
+      "status": "fail",
+      "ours": 78352,
+      "official": 46919.0,
+      "difference": 31433.0,
+      "pct_difference": 66.99,
+      "tolerance": "\u00b15.0%",
+      "explanation": "mixes 16 months with a 12-month figure and counts anti-social behaviour, which is not recorded crime: this is the comparison you should NOT publish",
+      "details": {}
+    },
+    {
+      "id": "period_aligned_total",
+      "title": "same 12 months as ONS, still including anti-social behaviour",
+      "severity": "info",
+      "status": "fail",
+      "ours": 55923,
+      "official": 46919.0,
+      "difference": 9004.0,
+      "pct_difference": 19.19,
+      "tolerance": "\u00b15.0%",
+      "explanation": "right period, wrong definition",
+      "details": {}
+    },
+    {
+      "id": "aligned_total",
+      "title": "aligned: police.uk crimes in the ONS year, ASB excluded, vs ONS total (excl. fraud)",
+      "severity": "error",
+      "status": "pass",
+      "ours": 41444,
+      "official": 46919.0,
+      "difference": -5475.0,
+      "pct_difference": -11.67,
+      "tolerance": "\u00b115.0%",
+      "explanation": "the reconciled comparison; see the gap analysis for what remains",
+      "details": {}
+    },
+    {
+      "id": "group_violence_and_sexual",
+      "title": "offence group: violence and sexual",
+      "severity": "warn",
+      "status": "pass",
+      "ours": 18529,
+      "official": 20443.0,
+      "difference": -1914.0,
+      "pct_difference": -9.36,
+      "tolerance": "\u00b120.0%",
+      "explanation": "ONS: Sexual offences + Violence against the person",
+      "details": {}
+    },
+    {
+      "id": "group_shoplifting",
+      "title": "offence group: shoplifting",
+      "severity": "warn",
+      "status": "pass",
+      "ours": 4532,
+      "official": 4902.0,
+      "difference": -370.0,
+      "pct_difference": -7.55,
+      "tolerance": "\u00b120.0%",
+      "explanation": "ONS: Shoplifting",
+      "details": {}
+    },
+    {
+      "id": "group_criminal_damage_arson",
+      "title": "offence group: criminal damage arson",
+      "severity": "warn",
+      "status": "pass",
+      "ours": 4046,
+      "official": 4699.0,
+      "difference": -653.0,
+      "pct_difference": -13.9,
+      "tolerance": "\u00b120.0%",
+      "explanation": "ONS: Criminal damage and arson",
+      "details": {}
+    },
+    {
+      "id": "group_other_theft",
+      "title": "offence group: other theft",
+      "severity": "warn",
+      "status": "pass",
+      "ours": 3449,
+      "official": 4075.0,
+      "difference": -626.0,
+      "pct_difference": -15.36,
+      "tolerance": "\u00b120.0%",
+      "explanation": "ONS: Other theft offences",
+      "details": {}
+    },
+    {
+      "id": "group_vehicle_offences",
+      "title": "offence group: vehicle offences",
+      "severity": "warn",
+      "status": "pass",
+      "ours": 2922,
+      "official": 3391.0,
+      "difference": -469.0,
+      "pct_difference": -13.83,
+      "tolerance": "\u00b120.0%",
+      "explanation": "ONS: Vehicle offences",
+      "details": {}
+    },
+    {
+      "id": "group_public_order",
+      "title": "offence group: public order",
+      "severity": "warn",
+      "status": "pass",
+      "ours": 2657,
+      "official": 3125.0,
+      "difference": -468.0,
+      "pct_difference": -14.98,
+      "tolerance": "\u00b120.0%",
+      "explanation": "ONS: Public order offences",
+      "details": {}
+    },
+    {
+      "id": "group_burglary",
+      "title": "offence group: burglary",
+      "severity": "warn",
+      "status": "pass",
+      "ours": 2045,
+      "official": 2333.0,
+      "difference": -288.0,
+      "pct_difference": -12.34,
+      "tolerance": "\u00b120.0%",
+      "explanation": "ONS: Burglary",
+      "details": {}
+    },
+    {
+      "id": "group_drugs",
+      "title": "offence group: drugs",
+      "severity": "warn",
+      "status": "fail",
+      "ours": 1179,
+      "official": 1502.0,
+      "difference": -323.0,
+      "pct_difference": -21.5,
+      "tolerance": "\u00b120.0%",
+      "explanation": "ONS: Drug offences",
+      "details": {}
+    },
+    {
+      "id": "group_bicycle_theft",
+      "title": "offence group: bicycle theft",
+      "severity": "warn",
+      "status": "pass",
+      "ours": 536,
+      "official": 649.0,
+      "difference": -113.0,
+      "pct_difference": -17.41,
+      "tolerance": "\u00b120.0%",
+      "explanation": "ONS: Bicycle theft",
+      "details": {}
+    },
+    {
+      "id": "group_other_crime",
+      "title": "offence group: other crime",
+      "severity": "warn",
+      "status": "pass",
+      "ours": 550,
+      "official": 642.0,
+      "difference": -92.0,
+      "pct_difference": -14.33,
+      "tolerance": "\u00b120.0%",
+      "explanation": "ONS: Miscellaneous crimes against society",
+      "details": {}
+    },
+    {
+      "id": "group_robbery",
+      "title": "offence group: robbery",
+      "severity": "warn",
+      "status": "pass",
+      "ours": 421,
+      "official": 461.0,
+      "difference": -40.0,
+      "pct_difference": -8.68,
+      "tolerance": "\u00b120.0%",
+      "explanation": "ONS: Robbery",
+      "details": {}
+    },
+    {
+      "id": "group_possession_of_weapons",
+      "title": "offence group: possession of weapons",
+      "severity": "warn",
+      "status": "pass",
+      "ours": 343,
+      "official": 416.0,
+      "difference": -73.0,
+      "pct_difference": -17.55,
+      "tolerance": "\u00b120.0%",
+      "explanation": "ONS: Possession of weapons offences",
+      "details": {}
+    },
+    {
+      "id": "group_theft_from_the_person",
+      "title": "offence group: theft from the person",
+      "severity": "warn",
+      "status": "pass",
+      "ours": 235,
+      "official": 281.0,
+      "difference": -46.0,
+      "pct_difference": -16.37,
+      "tolerance": "\u00b120.0%",
+      "explanation": "ONS: Theft from the person",
+      "details": {}
+    },
+    {
+      "id": "gaps_not_all_one_direction",
+      "title": "differences point both ways (no systematic bias)",
+      "severity": "warn",
+      "status": "fail",
+      "ours": 13,
+      "official": 13,
+      "difference": null,
+      "pct_difference": null,
+      "tolerance": "some groups above and some below ONS",
+      "explanation": "police.uk is below ONS in 13 of 13 offence groups: the remaining gap is systematic (coverage or timing), not noise in one category",
+      "details": {}
+    },
+    {
+      "id": "moj_rate_consistent_with_count",
+      "title": "MoJ Table_4: count / rate implies a stable population for the force area",
+      "severity": "warn",
+      "status": "fail",
+      "ours": 1,
+      "official": 0,
+      "difference": null,
+      "pct_difference": null,
+      "tolerance": "each year within \u00b115.0% of the median implied population (706,667)",
+      "explanation": "years whose published rate does not fit the published count: 2020: 226 offences at 16 per 100,000 implies 1,412,500 people",
+      "details": {
+        "years": [
+          [
+            "2016",
+            181.0,
+            26.0,
+            696154.0
+          ],
+          [
+            "2017",
+            216.0,
+            31.0,
+            696774.0
+          ],
+          [
+            "2018",
+            220.0,
+            32.0,
+            687500.0
+          ],
+          [
+            "2019",
+            219.0,
+            32.0,
+            684375.0
+          ],
+          [
+            "2020",
+            226.0,
+            16.0,
+            1412500.0
+          ],
+          [
+            "2021",
+            212.0,
+            30.0,
+            706667.0
+          ],
+          [
+            "2022",
+            197.0,
+            28.0,
+            703571.0
+          ],
+          [
+            "2023",
+            191.0,
+            27.0,
+            707407.0
+          ],
+          [
+            "2024",
+            232.0,
+            32.0,
+            725000.0
+          ],
+          [
+            "2025",
+            216.0,
+            30.0,
+            720000.0
+          ],
+          [
+            "2026",
+            227.0,
+            31.0,
+            732258.0
+          ]
+        ],
+        "outliers": [
+          {
+            "year_ending_june": "2020",
+            "offences": 226.0,
+            "rate_per_100k": 16.0,
+            "implied_population": 1412500.0,
+            "pct_from_median": 99.88
+          }
+        ]
+      }
+    },
+    {
+      "id": "moj_vs_recorded_weapons",
+      "title": "context only: MoJ cautions/sentences vs recorded weapons offences",
+      "severity": "info",
+      "status": "pass",
+      "ours": 343,
+      "official": 227.0,
+      "difference": null,
+      "pct_difference": null,
+      "tolerance": null,
+      "explanation": "MoJ: 227 knife/offensive weapon offences resulting in a caution or sentence (year ending June 2026); ONS recorded possession of weapons offences 416; police.uk 343. Not comparable: sentencing outcomes (incl. threatening offences, dealt with months later) vs offences recorded",
+      "details": {}
+    }
+  ],
+  "documented_differences": [
+    {
+      "topic": "Anti-social behaviour",
+      "text": "police.uk publishes ASB incidents alongside crimes (category `anti-social-behaviour`); they are not notifiable offences and are not in police recorded crime. Removed in the aligned comparison."
+    },
+    {
+      "topic": "Fraud",
+      "text": "ONS sub-national figures exclude fraud (workbook note 2: fraud is recorded by Action Fraud, not by forces). police.uk street-level data has no fraud category either, so both sides exclude it."
+    },
+    {
+      "topic": "Period",
+      "text": "ONS reports a year ending June 2026; police.uk is monthly. We landed 16 months (2025-07 to 2026-10) and keep only the ones inside the ONS year."
+    },
+    {
+      "topic": "Categories",
+      "text": "police.uk merges violence against the person and sexual offences into `violent-crime`; ONS reports them separately. ONS parent groups (e.g. 'Theft offences') would double count. The mapping is the dbt seed `police_category_map` / `ons_offence_groups`."
+    },
+    {
+      "topic": "British Transport Police",
+      "text": "BTP is its own force on police.uk and its own row in ONS Table P1, so neither side's force figure includes it."
+    },
+    {
+      "topic": "Location anonymisation",
+      "text": "police.uk moves each crime to a nearby anonymous map point. That changes where a crime is, not whether it is counted, but a crime snapped outside the 21 neighbourhood polygons we query would be missed. Crimes with no location are fetched separately (`crimes-no-location`) and included."
+    }
+  ],
+  "hypotheses": [
+    "Timing and revisions: police.uk is published monthly from each force's extract, while the ONS figures come from Home Office data returns compiled later; crimes recorded or reclassified after the police.uk extract would appear only in ONS. (Plausible, not verified: we have no force-level extract to test it.)",
+    "Polygon coverage: we query the 21 neighbourhood polygons. Tested for 2026-03 (`make assay-coverage`, 2026-12-16): 16 rectangular tiles over the polygons' bounding box returned 6,319 crimes; 4,552 lie inside the polygons and 0 of those were missing from what we landed (0 landed crimes were not in the tiles), so gaps between polygons do not explain the difference for that month. Crimes snapped outside every polygon (1,767 tile crimes, some belonging to neighbouring forces) are not tested: whether any of them are this force's crimes is unverified. One month only.",
+    "Offences per crime: ONS counts offences; police.uk publishes street-level crime records. Several offences in one incident could appear as one police.uk record. (Not verified.)"
+  ],
+  "sources": [
+    {
+      "title": "police.uk street-level crime, Dorset Police",
+      "url": "https://data.police.uk/",
+      "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+    },
+    {
+      "title": "ONS, Crime in England and Wales: Police Force Area data tables, year ending June 2026 (Tables P1, P2, P4, C2)",
+      "url": "https://www.ons.gov.uk/peoplepopulationandcommunity/crimeandjustice/datasets/policeforceareadatatables",
+      "attribution": "Source: Office for National Statistics licensed under the Open Government Licence v3.0."
+    },
+    {
+      "title": "Ministry of Justice, Knife and Offensive Weapon Sentencing Statistics: April to June 2026 (Table 4)",
+      "url": "https://www.gov.uk/government/statistics/knife-and-offensive-weapon-sentencing-statistics-april-to-june-2026",
+      "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+    }
+  ]
+}

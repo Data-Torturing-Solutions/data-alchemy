@@ -1,0 +1,5 @@
+dist/
+scripts/screenshots/
+.wrangler/
+.dev.vars
+node_modules/

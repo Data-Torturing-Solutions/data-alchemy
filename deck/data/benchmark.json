@@ -1,0 +1,16 @@
+{
+  "measured_at": "2026-12-16T12:07:19+00:00",
+  "command": "taskset -c 0,1 make replay",
+  "cpus": 2,
+  "wall_seconds": 23.0,
+  "peak_rss_mb": 454,
+  "python": "3.13.18",
+  "platform": "Linux x86_64",
+  "bytes": {
+    "snapshot": 11022101,
+    "raw": 72669406,
+    "silver": 13416065,
+    "gold": 5408039,
+    "warehouse": 2071216
+  }
+}

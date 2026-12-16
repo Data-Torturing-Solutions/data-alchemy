@@ -1,0 +1,25 @@
+{
+  "name": "data-alchemy-deck",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Slidev deck for 'Data Alchemy: Turning Lead into Gold'",
+  "scripts": {
+    "figures": "cd .. && uv run --frozen python deck/scripts/figures.py",
+    "dev": "slidev slides.md --open false",
+    "build": "slidev build slides.md --out dist/site",
+    "screenshots": "node scripts/screenshots.mjs",
+    "export:pdf": "slidev export slides.md --output dist/data-alchemy.pdf --timeout 60000",
+    "export:pptx": "npm run build && node scripts/screenshots.mjs && cd .. && uv run --frozen --with python-pptx==1.0.2 --with segno==1.6.6 python deck/scripts/build_pptx.py",
+    "check": "npm run build && node scripts/screenshots.mjs"
+  },
+  "dependencies": {
+    "@slidev/cli": "^53.5.0",
+    "@slidev/theme-default": "latest",
+    "qrcode": "^1.5.4",
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "playwright-chromium": "1.63.0"
+  }
+}

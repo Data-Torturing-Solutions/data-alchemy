@@ -1,0 +1,52 @@
+version: 2
+models:
+  - name: fct_crime_monthly
+    description: police.uk crimes per month and category, flagged with the ONS alignment
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [month, police_category]}
+    columns:
+      - name: month
+        data_tests: [not_null]
+      - name: crimes
+        data_tests:
+          - not_null
+          - value_between:
+              arguments: {min_value: 1, max_value: 1000000}
+  - name: dim_business
+    columns:
+      - name: fhrsid
+        data_tests: [unique, not_null]
+      - name: company_number
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_ch_companies'), field: company_number}
+      - name: match_probability
+        data_tests:
+          - value_between:
+              arguments: {min_value: 0, max_value: 1}
+  - name: mart_food_hygiene_by_company
+    columns:
+      - name: company_number
+        data_tests: [unique, not_null]
+      - name: mean_rating
+        data_tests:
+          - value_between:
+              arguments: {min_value: 0, max_value: 5}
+  - name: assay_police_vs_ons
+    columns:
+      - name: comparison_group
+        data_tests:
+          - unique
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [total, violence_and_sexual, robbery, burglary, vehicle_offences, theft_from_the_person,
+                         bicycle_theft, shoplifting, other_theft, criminal_damage_arson, drugs,
+                         possession_of_weapons, public_order, other_crime]
+      - name: ons_count
+        data_tests: [not_null]
+  - name: mart_moj_knife_by_pfa
+    columns:
+      - name: area_key
+        data_tests: [not_null]

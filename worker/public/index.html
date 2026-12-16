@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#16181d">
+  <title>Data Alchemy: join in</title>
+  <link rel="stylesheet" href="/css/app.css">
+  <script type="module" src="/js/audience.js"></script>
+</head>
+<body class="audience">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="bar">
+    <h1><span class="lead">Pb</span> Data Alchemy <span class="gold">Au</span></h1>
+    <p class="meta">Room <strong id="room-code">…</strong> <span id="conn" class="conn" role="status" aria-live="polite">connecting…</span></p>
+  </header>
+  <div id="sample" class="banner" hidden></div>
+  <main id="main">
+    <section id="live" class="card" aria-live="polite" aria-labelledby="live-title">
+      <h2 id="live-title">Loading…</h2>
+      <noscript><p>This page needs JavaScript for live voting.</p></noscript>
+    </section>
+    <section id="qa" class="card" aria-labelledby="qa-title">
+      <h2 id="qa-title">Ask a question</h2>
+      <form id="qa-form">
+        <label for="qa-text">Your question (anonymous)</label>
+        <textarea id="qa-text" name="text" rows="3" maxlength="280" required minlength="3" aria-describedby="qa-count"></textarea>
+        <div class="row"><span id="qa-count" class="muted">0 / 280</span><button type="submit">Send</button></div>
+        <p id="qa-msg" class="msg" role="status" aria-live="polite"></p>
+      </form>
+      <h3>Top questions</h3>
+      <ol id="qa-list" class="questions"></ol>
+    </section>
+  </main>
+  <footer class="foot">
+    <p>No login, no tracking: a random anonymous id in a cookie stops double-voting. Room data is deleted automatically after a few days.</p>
+    <p>Data: <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Contains public sector information licensed under the Open Government Licence v3.0.</a></p>
+  </footer>
+</body>
+</html>

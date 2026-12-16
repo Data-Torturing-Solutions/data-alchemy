@@ -1,0 +1,20 @@
+# docker compose -f deploy/docker-compose.yml up --build      -> http://localhost:8080
+services:
+  alchemy:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: data-alchemy
+    ports:
+      - "127.0.0.1:8080:8080"
+    restart: unless-stopped
+    # fits the 2 vCPU / 4 GB VM with room to spare (a full replay peaks well under 1 GB)
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 2g
+  # To refresh the data, rebuild: the image runs `make replay` at build time and the server only reads /app.
+  #   git pull && docker compose -f deploy/docker-compose.yml up -d --build
+  # (There is deliberately no "replay in place" service: /app belongs to root and the server runs as a
+  # non-root user with no write access, and a second container would not share the first one's files.)
