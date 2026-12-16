@@ -189,7 +189,7 @@ No shared ID between the two registers: FHRSID vs company number.
 <!--
 [3:00, 60 s] The same business, spelled by two publishers: Ltd vs LIMITED, ampersands, brackets, a curly apostrophe. There is no common key between the food hygiene register and the company register, so joining them is a matching problem, not a join.
 
-And addresses are worse. One office building near Poole is the registered office of %{office1_n} companies. Each of them typed that address into a form. Hold that thought: you'll guess how many ways they wrote it.
+And addresses are worse. One office building near Poole is the registered office of %{office1_n} companies: it is UK Postbox's Dorset virtual-office address (I use them myself), so companies rent it as their official address and have the post forwarded. Each of them typed that address into a form. Hold that thought: you'll guess how many ways they wrote it.
 
 Even the post town at that single postcode comes in several spellings.
 -->
@@ -276,56 +276,6 @@ The bit that matters for this talk: DuckDB itself stays MIT-licensed, under the 
 
 ---
 layout: two-cols-header
-stage: nigredo
----
-
-# Postgres is OLTP. This talk is OLAP.
-
-Same SQL, opposite jobs.
-
-::left::
-
-| | **OLTP**: Postgres, MySQL | **OLAP**: DuckDB, Athena |
-|---|---|---|
-| one query touches | a few rows, by key | millions of rows, few columns |
-| typical work | insert an order, update a balance | count companies per postcode |
-| stored as | rows | columns |
-| load | many small concurrent writes | few big reads, batch loads |
-| in this talk | each audience room (SQLite) | the whole pipeline |
-
-### ACID: one transaction, one database
-
-**A**tomic: all of it or none. **C**onsistent: constraints hold before and after. **I**solated: no one sees half-done work. **D**urable: committed means it survives a crash.
-
-::right::
-
-### CAP: once data lives on more than one machine
-
-The network *will* split. While it is split, each node must pick one:
-
-- **Consistency**: refuse to answer until it can be sure. Postgres with a synchronous replica, Spanner, a Cloudflare Durable Object.
-- **Availability**: answer now, maybe with stale data. Async read replicas, Cassandra, DynamoDB's default reads.
-
-Partition tolerance isn't optional, so the real choice is C or A.
-
-::bottom::
-
-<p class="punchline">DuckDB is ACID too, but it lives in one process, so CAP never comes up. Iceberg commits by swapping one pointer in the catalog.</p>
-
-<!--
-[6:00, 75 s] A detour for anyone who lives in Postgres. Postgres, MySQL, SQL Server are OLTP: online transaction processing. Lots of small reads and writes by key: insert this order, update that balance. They store rows together because you usually want the whole row.
-
-What this talk does is OLAP: analytics. A few big queries that scan millions of rows but only a handful of columns. That's why the tools here store columns together.
-
-ACID is the promise an OLTP database makes about one transaction: all or nothing, constraints hold, concurrent transactions don't see each other's half-finished work, and a commit survives a crash.
-
-CAP is what happens when you spread data over several machines. Networks partition; it isn't optional. During a partition a node either refuses to answer until it's sure (consistency) or answers with what it has (availability). Postgres with a synchronous replica picks consistency: the primary waits. Cassandra and DynamoDB's default reads pick availability. The audience app you voted on picks consistency: each room is one Durable Object in one place.
-
-Our stack mostly dodges CAP: DuckDB runs in one process, and Iceberg makes a commit atomic by swapping one pointer in the catalog.
--->
-
----
-layout: two-cols-header
 class: tech-aside
 stage: nigredo
 ---
@@ -365,7 +315,7 @@ limit 3;
 ```
 
 <!--
-[7:15, 45 s] Aside one of four, same format each time: what it is, why it's here, a tiny demo.
+[6:00, 45 s] Aside one of four, same format each time: what it is, why it's here, a tiny demo.
 
 DuckDB is SQLite for analytics: a library inside your process, no server, but columnar and vectorised. It reads Parquet, CSV and Iceberg where they sit.
 
@@ -405,7 +355,7 @@ Measured on a clean replay pinned to %{bench_cpus} CPUs (%{bench_platform}, %{be
 <p class="small muted">It fits a 2 vCPU / 4 GB VM. The only bill is the laptop you already have.</p>
 
 <!--
-[8:00, 45 s] For whoever signs the invoices: the whole pipeline, from the committed snapshot to tested gold tables, took %{bench_seconds} on two CPUs with a peak of %{bench_peak_mb}. Every layer of data together is %{bench_disk_mb}.
+[6:45, 45 s] For whoever signs the invoices: the whole pipeline, from the committed snapshot to tested gold tables, took %{bench_seconds} on two CPUs with a peak of %{bench_peak_mb}. Every layer of data together is %{bench_disk_mb}.
 
 Everything in the stack is open source. I'm not quoting a cloud warehouse price: I didn't measure one. If your data fits on a laptop, start here and move to a warehouse when you outgrow it, because Parquet and Iceberg are open formats.
 
@@ -425,7 +375,7 @@ stage: nigredo
 Fetch politely. Land it raw. Never touch it again. Replay forever.
 
 <!--
-[8:45, 15 s] Nigredo: the blackening. Breaking the material down. For us: getting the data off the web and into a landing zone we never modify.
+[7:30, 15 s] Nigredo: the blackening. Breaking the material down. For us: getting the data off the web and into a landing zone we never modify.
 -->
 
 ---
@@ -447,7 +397,7 @@ class: acquire
 <p class="punchline">Bulk first. An API to find and check the bulk. Scrape only what has no other door.</p>
 
 <!--
-[9:00, 90 s] Before any code: how do you get the data at all? Three ways, and they're not equal.
+[7:45, 90 s] Before any code: how do you get the data at all? Three ways, and they're not equal.
 
 Bulk download: the publisher gives you the whole thing as a file per release. Companies House does this monthly, %{ch_parts} zips. You get everything, it's cheap per record, and it changes shape rarely. It's only as fresh as the last release.
 
@@ -500,7 +450,7 @@ def _send(self, method, url, **kw):
 <div class="cite">Budgets: alchemy.toml [http.rate_per_s]. Tests: tests/test_nigredo_polite.py (429 + Retry-After, 304, robots.txt).</div>
 
 <!--
-[10:30, 60 s] Whichever way you fetch, be a polite client, not a for-loop with requests.get.
+[9:15, 60 s] Whichever way you fetch, be a polite client, not a for-loop with requests.get.
 
 Identify yourself with a User-Agent that links to the repo. Never a personal email. Check robots.txt. Rate-limit per host: one download a second from Companies House, two calls a second to the FSA API. Retry on 429 and 5xx with backoff and jitter, and if the server sends Retry-After, do what it says.
 
@@ -552,7 +502,7 @@ data/snapshot/  (committed, gzipped, %{snapshot_mb})
 <LiveDemo cmd="make replay" rec="replay" note="~%{bench_seconds}: snapshot -> raw -> silver -> gold -> assay" />
 
 <!--
-[11:30, 75 s] Every file lands read-only under the source and a run id, and gets a manifest line: URL, time, status, sha256, size, ETag. Downstream stages only read the landing zone, never the network.
+[10:15, 75 s] Every file lands read-only under the source and a run id, and gets a manifest line: URL, time, status, sha256, size, ETag. Downstream stages only read the landing zone, never the network.
 
 The snapshot of the real run is committed: %{snapshot_files} files, %{snapshot_mb} gzipped. That's what makes this replayable on a train, on a conference wifi, or in five years when the API has changed.
 
@@ -574,7 +524,7 @@ stage: albedo
 Wash it: one way to write a name, an address, a postcode, a date.
 
 <!--
-[12:45, 15 s] Albedo, the whitening. Washing. Here it means normalising: one representation for each kind of value.
+[11:30, 15 s] Albedo, the whitening. Washing. Here it means normalising: one representation for each kind of value.
 -->
 
 ---
@@ -588,7 +538,7 @@ stage: albedo
 </WorkerScreen>
 
 <!--
-[13:00, 60 s] Back to that building near Poole. %{office1_n} companies give it as their registered office, and every one of them typed the address into a form. How many different ways is the first line of the address written?
+[11:45, 60 s] Back to that building near Poole. %{office1_n} companies give it as their registered office, and every one of them typed the address into a form. How many different ways is the first line of the address written?
 
 PRESENTER: /admin, Go live assay:a2, give 30 seconds, Reveal. The answer is %{spellings} different first lines. Even ignoring case, punctuation and spacing it's still %{spellings_squashed}. Comment on the crowd median.
 -->
@@ -628,7 +578,7 @@ Key on **postcode + building number**. And a postcode shared by %{office1_n} com
 <div class="cite">data/silver/ch_companies.parquet, Companies House BasicCompanyData %{ch_product_date}. src/alchemy/albedo/addresses.py.</div>
 
 <!--
-[14:00, 75 s] Here they are. The most popular spelling is used by %{sp1_n} companies; then it falls away fast, and %{sp_once} spellings are used by exactly one company. Typos in the road name, the house name with or without the unit number, the town or not.
+[12:45, 75 s] Here they are. The most popular spelling is used by %{sp1_n} companies; then it falls away fast, and %{sp_once} spellings are used by exactly one company. Typos in the road name, the house name with or without the unit number, the town or not.
 
 Normalising does what it can: upper case, drop punctuation, squash spaces. That takes %{spellings} down to %{spellings_squashed}. The rest are genuinely different strings for the same place.
 
@@ -676,7 +626,7 @@ Postcodes are validated, never guessed: invalid ones keep the raw value and a `p
 <div class="cite">src/alchemy/albedo/names.py, addresses.py. Silver: %{rows_fsa_establishments} FSA establishments, %{rows_ch_companies} companies (data/silver/*.parquet).</div>
 
 <!--
-[15:15, 60 s] Before and after, from the real silver tables.
+[14:00, 60 s] Before and after, from the real silver tables.
 
 Names: normalise case, drop the legal form, drop punctuation and ampersands, fold curly quotes. After that, the pairs from the lead slide are equal strings. But note: normalisation alone doesn't link them, it just makes the comparison fair. Linking is the next stage.
 
@@ -727,7 +677,7 @@ where path_in_schema = 'incorporation_date';
 ```
 
 <!--
-[16:15, 45 s] Aside two: Parquet. Albedo writes everything as Parquet, so this is a good moment.
+[15:00, 45 s] Aside two: Parquet. Albedo writes everything as Parquet, so this is a good moment.
 
 It's a columnar file: each column stored and compressed together, the schema inside the file, and min/max statistics for each column.
 
@@ -747,7 +697,7 @@ stage: citrinitas
 Find the same thing under different names, with no common ID.
 
 <!--
-[17:00, 15 s] Citrinitas, the yellowing. The dawning. For us: working out which records are the same real-world thing.
+[15:45, 15 s] Citrinitas, the yellowing. The dawning. For us: working out which records are the same real-world thing.
 -->
 
 ---
@@ -783,7 +733,7 @@ Splink adds up the evidence from name, postcode and house number and turns the t
 <div class="cite">src/alchemy/citrinitas/link.py; parameters in data/silver/_citrinitas.json. Splink (MIT) on DuckDB.</div>
 
 <!--
-[17:15, 90 s] No shared ID, names that differ, an address written %{spellings} ways. So how do you find the same business?
+[16:00, 90 s] No shared ID, names that differ, an address written %{spellings} ways. So how do you find the same business?
 
 First, don't compare everything. Every food business against every company is %{all_pairs} pairs. Instead, only score pairs that share something cheap: a postcode, a normalised name, or a postcode sector and first word. That's %{scored_pairs} pairs. The name-only rule is there because a company's registered office is often its accountant, not the café.
 
@@ -826,7 +776,7 @@ My labelled pairs lean towards high scores. Weighted to the real mix of candidat
 </div>
 
 <!--
-[18:45, 75 s] The threshold is a product decision, not a technical one. Here are three on pairs I labelled by hand and kept out of tuning.
+[17:30, 75 s] The threshold is a product decision, not a technical one. Here are three on pairs I labelled by hand and kept out of tuning.
 
 At 0.1, precision and recall are both %{sweep_01_r}. At 0.5, precision %{sweep_05_p}, recall %{sweep_05_r}. I ship 0.5 because a wrong link is worse for this use than a missing one. That's a choice, and the table shows its price.
 
@@ -846,7 +796,7 @@ stage: rubedo
 Model it for analysis: Parquet, Iceberg, DuckDB and dbt. On one laptop.
 
 <!--
-[20:00, 15 s] Rubedo, the reddening. The stone is nearly made. For us: modelled, tested, versioned tables.
+[18:45, 15 s] Rubedo, the reddening. The stone is nearly made. For us: modelled, tested, versioned tables.
 -->
 
 ---
@@ -902,7 +852,7 @@ uv run dbt build --profiles-dir . \
 ```
 
 <!--
-[20:15, 45 s] Aside three: dbt. A model is just a select statement in a file. ref() says which model it reads from, and from those refs dbt builds the dependency graph and the run order.
+[19:00, 45 s] Aside three: dbt. A model is just a select statement in a file. ref() says which model it reads from, and from those refs dbt builds the dependency graph and the run order.
 
 Tests sit in YAML beside the model: this mart's company number must be unique and not null.
 
@@ -939,7 +889,7 @@ flowchart LR
 <p class="small">silver Parquet &rarr; <code>stg_*</code> views &rarr; <code>int_*</code> &rarr; gold marts (cylinders; also written to Iceberg). Tests: <code>unique</code>, <code>not_null</code>, custom <code>valid_uk_postcode</code>, <code>value_between</code>, <code>unique_combination</code>; last build <strong>%{dbt_status}</strong>.</p>
 
 <!--
-[21:00, 60 s] dbt-duckdb. Staging views over the silver Parquet, an intermediate model for the links, marts at the end. %{dbt_models} models and %{dbt_tests} tests, all passing in the last build.
+[19:45, 60 s] dbt-duckdb. Staging views over the silver Parquet, an intermediate model for the links, marts at the end. %{dbt_models} models and %{dbt_tests} tests, all passing in the last build.
 
 The new mart is mart_registered_offices: one row per postcode, how many companies use it and how many ways its first line is written. The long-tail slide in the assay comes straight from it, and a test checks it adds back up to the silver table.
 
@@ -994,7 +944,7 @@ for s in t.snapshots():
 ```
 
 <!--
-[22:00, 45 s] Last aside: Iceberg. A table format, not a database. The data is plain Parquet. Next to it, metadata: a JSON file per commit and Avro manifests saying which Parquet files make up each snapshot. A catalog, here a SQLite file, points at the current metadata file. A commit writes new files and then swaps that one pointer, which is why it's atomic.
+[20:45, 45 s] Last aside: Iceberg. A table format, not a database. The data is plain Parquet. Next to it, metadata: a JSON file per commit and Avro manifests saying which Parquet files make up each snapshot. A catalog, here a SQLite file, points at the current metadata file. A commit writes new files and then swaps that one pointer, which is why it's atomic.
 
 That gives us history: every pipeline run is a snapshot we can read back. And because it's an open spec, DuckDB, Spark, Trino and Athena can all read the same table.
 
@@ -1037,7 +987,7 @@ from iceberg_scan(
 <LiveDemo cmd='make explore SQL="select * from mart_registered_offices limit 5"' rec="explore" />
 
 <!--
-[22:45, 90 s] Gold marts are also written as Apache Iceberg tables: Parquet files plus metadata, with a SQLite catalog. No server.
+[21:30, 90 s] Gold marts are also written as Apache Iceberg tables: Parquet files plus metadata, with a SQLite catalog. No server.
 
 Every run is a snapshot, tagged with the matcher threshold that produced it. Here I ran the matcher at %{tt1_threshold}, then at %{tt2_threshold}, then at %{tt1_threshold} again: %{tt1_rows}, %{tt2_rows}, %{tt3_rows} companies with food hygiene ratings. Iceberg keeps every version, and DuckDB can read any of them.
 
@@ -1059,7 +1009,7 @@ stage: assay
 Is it gold? Test the numbers against what the publishers say.
 
 <!--
-[24:15, 15 s] The assay. Alchemists famously skipped this step. Assayers were the people who tested whether the gold was gold.
+[23:00, 15 s] The assay. Alchemists famously skipped this step. Assayers were the people who tested whether the gold was gold.
 -->
 
 ---
@@ -1087,7 +1037,7 @@ stage: assay
 
 ### why it matters
 
-- a map of "where the companies are" is mostly a map of where their post goes: a few office buildings (#2 is `C/O SG ACCOUNTING`)
+- a map of "where the companies are" is mostly a map of where their post goes: #1 is a virtual-office address, #2 is `C/O SG ACCOUNTING`
 - a shared postcode in the head is weak evidence of a match; Splink's term-frequency adjustment discounts it
 - the head is easy to eyeball and the least typical: test the tail too
 - registered office is where the post goes, not where the business is
@@ -1095,11 +1045,11 @@ stage: assay
 <div class="cite">gold: mart_registered_offices (dbt). Companies House BasicCompanyData %{ch_product_date}. OGL v3.0.</div>
 
 <!--
-[24:30, 75 s] Before the checks, the shape of the data, because it changes what "correct" means.
+[23:15, 75 s] Before the checks, the shape of the data, because it changes what "correct" means.
 
 %{ch_valid} companies with a valid postcode sit at %{offices_n} postcodes. The top five are office buildings: %{office1_n} companies at one, %{office2_n} at the next. %{offices_100} postcodes with a hundred or more companies hold %{offices_100_share} of everything. Then the long tail: %{offices_single} postcodes hold exactly one company, and the median holds %{offices_median}.
 
-Three consequences. A map of where Dorset's companies are is mostly a map of where their post goes: a handful of office buildings, and the second one is literally care of an accountant. A shared postcode at the head is almost no evidence that two records match, which is why the matcher discounts common postcodes. And the head is the part you look at, but the tail is where most of your records live: sample from it when you check by hand.
+Three consequences. A map of where Dorset's companies are is mostly a map of where their post goes: the top one is a virtual-office address (UK Postbox), and the second is literally care of an accountant. A shared postcode at the head is almost no evidence that two records match, which is why the matcher discounts common postcodes. And the head is the part you look at, but the tail is where most of your records live: sample from it when you check by hand.
 -->
 
 ---
@@ -1140,7 +1090,7 @@ stage: assay
 <LiveDemo cmd="make assay" rec="assay" note="writes reports/assay.md; exit 0 = no error check failed" />
 
 <!--
-[25:45, 90 s] The assay report. Error-severity checks fail the build; warnings are flagged but don't.
+[24:30, 90 s] The assay report. Error-severity checks fail the build; warnings are flagged but don't.
 
 First, reconcile with the publishers' own numbers. The FSA API told us how many establishments each council's file holds: silver has exactly that many. The Companies House filter counted the rows it kept: silver has exactly that many companies. And our new mart adds back up to silver, so the long tail you just saw doesn't lose or double count anything.
 
@@ -1148,52 +1098,7 @@ Then the links, measured on hand labels the model never saw: precision %{holdout
 
 Warnings: a handful of postcodes we can't repair, and source freshness. And for context, not as a check: only %{link_rate_pct} of food businesses link to a company, because many of them aren't companies at all.
 
-LIVE DEMO: `make assay`. Show the PASS line. Optional: `make demo-assay-fail` raises the recall bar to 0.8 in a temporary config and shows exit code 1.
--->
-
----
-stage: assay
----
-
-# When the assay fails
-
-<div class="da-wideleft">
-<div>
-
-1. **Don't tune the tolerance until it passes.** Read which check failed and its severity.
-2. **Suspect yourself first**: a parser that dropped rows, a filter that let other areas in, a join that loses rows.
-3. **Then check the publisher against itself**: the API's count against its own file. Report what's wrong; don't silently fix it.
-4. **If the gap is real and explained, write it down** next to the tolerance, in version control, and keep the check.
-5. **Publish the number with its caveats**: the head and the tail, the link rate and why.
-
-### the one we watch: recall %{assay_recall}
-
-It passes the %{min_recall} bar, but %{holdout_fn} of %{holdout_pos} true links in the holdout are missed. Raising the bar means labelling more pairs, not quietly lowering the threshold.
-
-</div>
-<div>
-
-<WorkerScreen widget="poll" height="300px">
-<PollFallback id="assay-fails" />
-</WorkerScreen>
-
-<LiveDemo cmd="make demo-assay-fail" rec="demo-assay-fail" note="optional, only if ahead: recall bar 0.8 -> exit 1" />
-
-</div>
-</div>
-
-<!--
-[27:15, 60 s] What to do when the assay fails. This is the slide I'd like you to photograph.
-
-PRESENTER: Go live poll:assay-fails while I talk. "Your link recall drops below the bar you set."
-
-One: don't move the tolerance until it passes. Two: suspect your own pipeline first. Three: check the publisher against itself. Four: if the gap is real and explained, write the explanation next to the tolerance, in the open. Five: publish the number with its caveats.
-
-The check I watch is recall. It passes, but we still miss %{holdout_fn} of %{holdout_pos} true links in the holdout. If I want a higher bar, the honest fix is more labels, not a quieter threshold.
-
-Skip the `make demo-assay-fail` box unless you are ahead of time; it is also a good Q&A answer.
-
-Read the poll result. Close.
+LIVE DEMO: `make assay`. Show the PASS line.
 -->
 
 ---
@@ -1228,7 +1133,7 @@ Reconcile with the publisher's own counts, check your tables add up, set toleran
 </div>
 
 <!--
-[28:15, 60 s] Four things to take home.
+[26:00, 60 s] Four things to take home.
 
 Get the data the cheapest honest way: bulk first, an API to check it, scraping last, and keep the raw files so you can replay. Match with a model you can explain, and don't trust address text. Run it on open formats on the hardware you have. And always assay: reconcile with the publisher, and look at the tail as well as the head.
 -->
@@ -1265,7 +1170,7 @@ Ask on your phone at <strong class="gold">%{worker_join_display}</strong> (same 
 </WorkerScreen>
 
 <!--
-[29:15, Q&A, about 2 min] Thank you. The repo has the code, the committed snapshot and this deck, and the make targets replay everything you saw.
+[27:00, Q&A, about 2 min] Thank you. The repo has the code, the committed snapshot and this deck, and the make targets replay everything you saw.
 
 PRESENTER: /screen/qa shows the top questions by upvotes. Take them from the top. Mark answered in /admin.
 
