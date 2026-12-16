@@ -111,6 +111,13 @@ function qa(s) {
   ];
 }
 
+/** "devdottalk.assizedata.co.uk/privacy": same host as the join URL, scheme dropped. */
+function privacyUrl() {
+  let origin = location.origin;
+  try { origin = new URL(joinUrl).origin; } catch { /* keep the page's own origin */ }
+  return `${origin.replace(/^https?:\/\//, "")}/privacy`;
+}
+
 function join(s) {
   const code = s.room || roomCode;
   return [h("div", { class: "join" },
@@ -120,7 +127,8 @@ function join(s) {
       // host and "/?room=" on separate unbreakable chunks, so a long host never splits mid-word
       h("p", { class: "join-url" }, ...joinUrl.replace(/^https?:\/\//, "").split(/(?=\/)/).map((part, i) => h("span", { class: i ? "join-path" : "join-host" }, part))),
       h("p", { class: "join-code" }, "Room ", h("strong", {}, code)),
-      h("p", { class: "join-count" }, `${s.audience} connected`)))];
+      h("p", { class: "join-count" }, `${s.audience} connected`),
+      h("p", { class: "join-privacy" }, `Privacy: ${privacyUrl()}`)))];
 }
 
 const WIDGETS = { poll, match, assay, qa, join };

@@ -1,7 +1,7 @@
 // One Durable Object instance per room code. SQLite-backed storage, WebSocket Hibernation API.
 import { DurableObject } from "cloudflare:workers";
 import { catalogue as defaultCatalogue, type AssayContent, type Catalogue, type Kind, type MatchContent, type PollContent } from "./content";
-import { json, problem } from "./http";
+import { hashPid, json, problem } from "./http";
 
 export const QA_MIN = 3;
 export const QA_MAX = 280;
@@ -13,8 +13,13 @@ export const ROOM_MAX_QUESTIONS = 500;
 export const ROOM_MAX_VOTES_PER_ACTIVITY = 5000;
 export const ROOM_MAX_UPVOTES = 20000;
 // Writes per (hashed) client IP per minute in one room. Generous because a whole venue can share one NAT
-// address; override with the IP_WRITES_PER_MINUTE var. Counted in memory: resets if the object is evicted.
+// address; override with the IP_WRITES_PER_MINUTE var. Counted in memory only: resets if the object is evicted.
 export const IP_WRITES_PER_MINUTE = 240;
+/** Window of the per-network limit; entries older than this are dropped by a sweep at most one window later. */
+export const IP_WINDOW_MS = 60_000;
+/** Hard cap on a room's life: it is deleted no later than this many days after its first write, however busy it
+ *  stays (override with the ROOM_MAX_DAYS var; never less than ROOM_TTL_DAYS). public/privacy.html states it. */
+export const ROOM_MAX_DAYS = 14;
 const BROADCAST_DEBOUNCE_MS = 400; // coalesce vote bursts: one broadcast per 400 ms at most
 
 type Status = "idle" | "open" | "closed";
@@ -54,7 +59,11 @@ export class Room extends DurableObject<Env> {
   private ready = false;
   /** Room code from the Worker's x-room header (kept in memory: reading a room never writes). */
   private roomName = "";
+  /** hashed network address -> recent write times. Memory only, never written to storage (see PRIVACY.md). */
   private ipWindow = new Map<string, number[]>();
+  /** Random key for hashing network addresses: generated per object instance, held in memory only, never stored. */
+  private ipKey = crypto.getRandomValues(new Uint8Array(16));
+  private ipSweepTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -115,15 +124,22 @@ export class Room extends DurableObject<Env> {
     );
   }
 
-  /** Every write: bump revision, push the room's expiry forward, schedule a (debounced) broadcast. */
+  /** Every write: bump revision, push the room's expiry forward (up to the hard cap), schedule a broadcast. */
   private async changed(room: string) {
     this.setMeta("rev", String(this.rev() + 1));
     if (room) this.setMeta("room", room);
-    const ttlMs = Math.max(1, Number(this.env.ROOM_TTL_DAYS) || 7) * 86_400_000;
+    const now = Date.now();
+    // first write since the room was created (or last deleted by its alarm); reset_all keeps it, so a reset
+    // cannot extend the cap
+    let first = Number(this.getMeta("first_write"));
+    if (!Number.isFinite(first) || first <= 0) { first = now; this.setMeta("first_write", String(now)); }
+    const ttlDays = Math.max(1, Number(this.env.ROOM_TTL_DAYS) || 7);
+    const maxDays = Math.max(ttlDays, Number(this.env.ROOM_MAX_DAYS) || ROOM_MAX_DAYS);
+    // ROOM_TTL_DAYS after the last write, but never later than ROOM_MAX_DAYS after the first one
+    const target = Math.min(now + ttlDays * 86_400_000, first + maxDays * 86_400_000);
     const current = await this.ctx.storage.getAlarm();
-    const target = Date.now() + ttlMs;
-    // avoid an alarm write on every single vote: only move it if it is more than an hour stale
-    if (current === null || current < target - 3_600_000) await this.ctx.storage.setAlarm(target);
+    // avoid an alarm write on every single vote: only move it if it is more than an hour stale (or too late)
+    if (current === null || current > target || current < target - 3_600_000) await this.ctx.storage.setAlarm(target);
     this.scheduleBroadcast();
   }
 
@@ -136,18 +152,37 @@ export class Room extends DurableObject<Env> {
     this.ready = false; // tables are recreated only by the next write
   }
 
+  /** Keyed one-way hash of a client IP. The key is random per instance and never stored, so the hash cannot be
+   *  recomputed from a known IP once this instance is gone. */
+  async ipHash(ip: string): Promise<string> {
+    const d = await crypto.subtle.digest("SHA-256", new Uint8Array([...this.ipKey, ...new TextEncoder().encode(ip)]));
+    return [...new Uint8Array(d)].slice(0, 16).map((x) => x.toString(16).padStart(2, "0")).join("");
+  }
+
   /** Sliding one-minute window of writes per hashed client IP (in memory). */
-  private ipAllowed(iph: string): boolean {
+  private ipAllowed(iph: string, now = Date.now()): boolean {
     const limit = Math.max(1, Number(this.env.IP_WRITES_PER_MINUTE) || IP_WRITES_PER_MINUTE);
-    const now = Date.now();
-    const recent = (this.ipWindow.get(iph) ?? []).filter((t) => t > now - 60_000);
-    if (recent.length >= limit) { this.ipWindow.set(iph, recent); return false; }
-    recent.push(now);
+    const recent = (this.ipWindow.get(iph) ?? []).filter((t) => t > now - IP_WINDOW_MS);
+    const ok = recent.length < limit;
+    if (ok) recent.push(now);
     this.ipWindow.set(iph, recent);
-    if (this.ipWindow.size > 5000) { // forget idle clients
-      for (const [k, v] of this.ipWindow) if (!v.length || v[v.length - 1] < now - 60_000) this.ipWindow.delete(k);
-    }
-    return true;
+    this.scheduleIpSweep();
+    return ok;
+  }
+
+  /** Forget every network whose last write is older than the window. */
+  sweepIpWindow(now = Date.now()) {
+    for (const [k, v] of this.ipWindow) if (!v.length || v[v.length - 1] <= now - IP_WINDOW_MS) this.ipWindow.delete(k);
+  }
+
+  /** While anything is held, sweep once per window, so no entry outlives its last write by more than ~2 minutes. */
+  private scheduleIpSweep() {
+    if (this.ipSweepTimer) return;
+    this.ipSweepTimer = setTimeout(() => {
+      this.ipSweepTimer = null;
+      this.sweepIpWindow();
+      if (this.ipWindow.size) this.scheduleIpSweep();
+    }, IP_WINDOW_MS + 1_000);
   }
 
   // ---------- views ----------
@@ -245,6 +280,15 @@ export class Room extends DurableObject<Env> {
     return { votes, upvoted, asked };
   }
 
+  /** Everything stored against one hashed participant id (for access requests). */
+  private participantData(pid: string) {
+    return {
+      votes: this.rows("SELECT activity, choice, value, updated_at FROM votes WHERE pid = ? ORDER BY activity", pid),
+      questions: this.rows("SELECT id, text, created_at, hidden, answered FROM questions WHERE pid = ? ORDER BY id", pid),
+      upvoted: this.rows<{ question: number }>("SELECT question FROM upvotes WHERE pid = ? ORDER BY question", pid).map((r) => r.question),
+    };
+  }
+
   adminState() {
     return {
       ...this.publicState(),
@@ -295,7 +339,7 @@ export class Room extends DurableObject<Env> {
     const pid = request.headers.get("x-pid") ?? "";
     const room = request.headers.get("x-room") ?? "";
     if (room) this.roomName = room;
-    const iph = request.headers.get("x-iph") ?? "unknown";
+    const ip = request.headers.get("x-ip") ?? "unknown";
     const isAdmin = request.headers.get("x-admin") === "1";
     const path = url.pathname;
     const method = request.method;
@@ -324,7 +368,7 @@ export class Room extends DurableObject<Env> {
 
     if (method !== "POST") return problem(404, "not found");
     if (!/^[a-f0-9]{32}$/.test(pid)) return problem(400, "missing participant id");
-    if (!this.ipAllowed(iph)) return problem(429, "too many requests from your network: try again in a minute", { "Retry-After": "60" });
+    if (!this.ipAllowed(await this.ipHash(ip))) return problem(429, "too many requests from your network: try again in a minute", { "Retry-After": "60" });
     const body = await readJson(request);
     if (path === "/api/vote") return this.vote(pid, body, room);
     if (path === "/api/qa") return this.ask(pid, body, room);
@@ -410,8 +454,23 @@ export class Room extends DurableObject<Env> {
   }
 
   private async adminAction(body: Record<string, unknown>, room: string): Promise<Response> {
-    this.ensureSchema();
     const action = String(body.action ?? "");
+    // Data protection requests: the participant sends us the value of their da_pid cookie; we hash it the same
+    // way the Worker does and find (read-only, so no storage is created) or erase everything stored against it.
+    if (action === "participant_data" || action === "erase_participant") {
+      const cookie = String(body.cookie ?? "").trim().toLowerCase();
+      if (!/^[a-f0-9]{32}$/.test(cookie)) return problem(400, "cookie must be the 32-character da_pid value");
+      const pid = await hashPid(cookie);
+      if (action === "participant_data" || !this.ready) return json({ ok: true, data: this.participantData(pid) });
+      this.sql.exec("DELETE FROM upvotes WHERE question IN (SELECT id FROM questions WHERE pid = ?)", pid);
+      this.sql.exec("DELETE FROM questions WHERE pid = ?", pid);
+      this.sql.exec("DELETE FROM upvotes WHERE pid = ?", pid);
+      this.sql.exec("DELETE FROM votes WHERE pid = ?", pid);
+      this.setMeta("rev", String(this.rev() + 1)); // not changed(): an erasure must not extend the room's life
+      this.scheduleBroadcast();
+      return json({ ok: true, data: this.participantData(pid), state: this.adminState() });
+    }
+    this.ensureSchema();
     const key = body.activity == null ? null : String(body.activity);
     const needActivity = () => (key && this.catalogue.activities.has(key) ? key : null);
     switch (action) {
@@ -444,16 +503,20 @@ export class Room extends DurableObject<Env> {
       case "qa_close": this.setMeta("qa_closed", "1"); break;
       case "qa_premod_on": this.setMeta("qa_premod", "1"); break;
       case "qa_premod_off": this.setMeta("qa_premod", null); break;
-      case "hide": case "unhide": case "answered": case "unanswered": {
+      case "hide": case "unhide": case "answered": case "unanswered": case "delete": {
         const id = Number(body.question);
         if (!Number.isInteger(id) || !this.rows("SELECT id FROM questions WHERE id = ?", id).length) return problem(404, "unknown question");
-        if (action === "hide" || action === "unhide") this.sql.exec("UPDATE questions SET hidden = ? WHERE id = ?", action === "hide" ? 1 : 0, id);
+        if (action === "delete") {
+          // removes the question for good: its text, its hashed participant id and its upvotes
+          this.sql.exec("DELETE FROM upvotes WHERE question = ?", id);
+          this.sql.exec("DELETE FROM questions WHERE id = ?", id);
+        } else if (action === "hide" || action === "unhide") this.sql.exec("UPDATE questions SET hidden = ? WHERE id = ?", action === "hide" ? 1 : 0, id);
         else this.sql.exec("UPDATE questions SET answered = ? WHERE id = ?", action === "answered" ? 1 : 0, id);
         break;
       }
       case "reset_all": {
         this.ensureSchema();
-        this.sql.exec("DELETE FROM votes; DELETE FROM upvotes; DELETE FROM questions; DELETE FROM activity_state; DELETE FROM meta WHERE k <> 'rev' AND k <> 'room';");
+        this.sql.exec("DELETE FROM votes; DELETE FROM upvotes; DELETE FROM questions; DELETE FROM activity_state; DELETE FROM meta WHERE k NOT IN ('rev', 'room', 'first_write');");
         break;
       }
       default:

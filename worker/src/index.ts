@@ -1,5 +1,5 @@
 // Worker entry: routing, participant cookie, admin auth, then hand off to the room's Durable Object.
-import { json, problem } from "./http";
+import { hashPid, json, problem } from "./http";
 import { qrSvg } from "./qr";
 
 export { Room } from "./room";
@@ -10,6 +10,18 @@ const COOKIE = "da_pid";
 const MAX_BODY = 4096;
 /** CSP for /screen/*: same-origin everything, but any page may frame it (the other pages send frame-ancestors 'none'). */
 const SCREEN_CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors *";
+
+/** Room data lives ROOM_TTL_DAYS (default 7) after the last write; the participant cookie lives no longer than that. */
+export function ttlDays(env: Env): number {
+  return Math.max(1, Number(env.ROOM_TTL_DAYS) || 7);
+}
+export function cookieMaxAge(env: Env): number {
+  return ttlDays(env) * 86_400;
+}
+
+/** (Not exported: the main module may only export handlers and classes.) CSP for /privacy: the same strict policy as the other non-screen pages (public/_headers), stated here too because
+ *  the Worker serves the page itself (run_worker_first), so it is set even if _headers changes. */
+const PAGE_CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 
 export function roomFrom(url: URL, env: Env): string | null {
   const room = (url.searchParams.get("room") || env.DEFAULT_ROOM || "GOLD").trim().toUpperCase();
@@ -40,12 +52,6 @@ function randomId(): string {
   const b = new Uint8Array(16);
   crypto.getRandomValues(b);
   return [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
-}
-
-/** The DO only ever sees a hash of the cookie value, so stored data cannot be replayed as a cookie. */
-async function hashPid(pid: string, salt = "data-alchemy"): Promise<string> {
-  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${salt}:${pid}`));
-  return [...new Uint8Array(d)].slice(0, 16).map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 
 async function tokenMatches(given: string, expected: string): Promise<boolean> {
@@ -86,6 +92,19 @@ export default {
       return res;
     }
 
+    // Privacy notice: a static page, served through the Worker so its headers are pinned (and testable).
+    if (path === "/privacy" || path === "/privacy/" || path === "/privacy.html") {
+      const asset = await env.ASSETS.fetch(new Request(new URL("/privacy", url), { method: request.method === "HEAD" ? "HEAD" : "GET" }));
+      if (!asset.ok) return asset;
+      const res = new Response(asset.body, asset);
+      res.headers.set("Content-Security-Policy", PAGE_CSP);
+      res.headers.set("X-Frame-Options", "DENY");
+      res.headers.set("X-Content-Type-Options", "nosniff");
+      res.headers.set("Referrer-Policy", "no-referrer");
+      res.headers.set("Cache-Control", "public, max-age=300");
+      return res;
+    }
+
     if (!path.startsWith("/api/")) return new Response("Not found", { status: 404 });
 
     if (path === "/api/health") return json({ ok: true });
@@ -114,10 +133,12 @@ export default {
     const headers = new Headers(request.headers);
     headers.delete("x-admin");
     headers.delete("x-pid");
-    headers.delete("x-iph");
+    headers.delete("x-ip");
     headers.set("x-room", room);
-    // per-network write limit in the DO: only a salted hash of the client IP leaves the Worker, never stored
-    headers.set("x-iph", await hashPid(request.headers.get("CF-Connecting-IP") ?? "unknown", "data-alchemy-ip"));
+    // per-network write limit in the DO: it hashes the address with a random in-memory key and never stores it.
+    // Passed only with audience writes (vote, ask, upvote, remove upvote); reads, websockets and admin calls never
+    // send the address to the room.
+    if (request.method === "POST" && AUDIENCE_WRITES.has(path)) headers.set("x-ip", request.headers.get("CF-Connecting-IP") ?? "unknown");
 
     if (path.startsWith("/api/admin")) {
       const ok = await isAdmin(request, env);
@@ -131,7 +152,7 @@ export default {
     if (!pid || !/^[a-f0-9]{32}$/.test(pid)) {
       pid = randomId();
       const secure = url.protocol === "https:" ? "; Secure" : "";
-      setCookie = `${COOKIE}=${pid}; Path=/; Max-Age=${60 * 60 * 24 * 30}; HttpOnly; SameSite=Lax${secure}`;
+      setCookie = `${COOKIE}=${pid}; Path=/; Max-Age=${cookieMaxAge(env)}; HttpOnly; SameSite=Lax${secure}`;
       // A write must carry a cookie we issued earlier: otherwise every cookieless request would be a new voter.
       // Hand out the cookie and ask the client to retry (the audience page does, once).
       if (request.method === "POST" && AUDIENCE_WRITES.has(path)) {

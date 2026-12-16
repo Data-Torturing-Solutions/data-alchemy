@@ -78,7 +78,9 @@ function render(s) {
     h("span", { class: "qtext" }, q.text),
     h("span", { class: "row" },
       h("button", { type: "button", onclick: () => action(q.answered ? "unanswered" : "answered", { question: q.id }) }, q.answered ? "Unmark" : "Answered"),
-      h("button", { type: "button", class: q.hidden ? "" : "danger", onclick: () => action(q.hidden ? "unhide" : "hide", { question: q.id }) }, q.hidden ? "Unhide" : "Hide"))))
+      h("button", { type: "button", class: q.hidden ? "" : "danger", onclick: () => action(q.hidden ? "unhide" : "hide", { question: q.id }) }, q.hidden ? "Unhide" : "Hide"),
+      // Hide keeps the text until the room is deleted; Delete removes it (and its upvotes) for good
+      h("button", { type: "button", class: "danger", onclick: () => confirm("Delete this question for good?") && action("delete", { question: q.id }) }, "Delete"))))
     : [h("li", { class: "muted" }, "No questions yet.")]));
 
   const q = roomCode ? `?room=${encodeURIComponent(roomCode)}` : "";

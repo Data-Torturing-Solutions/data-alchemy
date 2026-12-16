@@ -26,8 +26,9 @@
       <h2 id="qa-title">Ask a question</h2>
       <form id="qa-form">
         <label for="qa-text">Your question (anonymous)</label>
-        <textarea id="qa-text" name="text" rows="3" maxlength="280" required minlength="3" aria-describedby="qa-count"></textarea>
+        <textarea id="qa-text" name="text" rows="3" maxlength="280" required minlength="3" aria-describedby="qa-count qa-note"></textarea>
         <div class="row"><span id="qa-count" class="muted">0 / 280</span><button type="submit">Send</button></div>
+        <p id="qa-note" class="qa-note">Your question is shown on screen. Don't include personal details. <a href="/privacy">Privacy</a></p>
         <p id="qa-msg" class="msg" role="status" aria-live="polite"></p>
       </form>
       <h3>Top questions</h3>
@@ -35,9 +36,10 @@
     </section>
   </main>
   <footer class="foot">
-    <p>No login, no tracking: a random anonymous id in a cookie stops double-voting. Room data is deleted automatically after a few days.</p>
+    <p>No login, no tracking: a random anonymous id in a cookie stops double-voting. Room data is deleted automatically 7 days after the room was last used. <a href="/privacy">Privacy</a></p>
     <p>Data: <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Contains public sector information licensed under the Open Government Licence v3.0.</a></p>
     <p class="brand-foot"><img src="/img/assize-logo-dark.svg" alt="" width="28" height="28"><a href="https://assizedata.co.uk"><span class="name">Assize Data</span> <span class="sep" aria-hidden="true">·</span> assizedata.co.uk</a></p>
+    <p class="company">Assize Data Ltd is a private limited company registered in England and Wales, company number 17510115. Registered office: c/o IWN Accountancy, The Echo Building, 18 Albert Road, Bournemouth BH1 1BZ.</p>
   </footer>
 </body>
 </html>

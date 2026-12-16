@@ -19,8 +19,9 @@
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "none",
-    // the Worker handles the JSON API, websockets and the /screen/<widget> routes
-    "run_worker_first": ["/api/*", "/screen/*", "/screen"]
+    // the Worker handles the JSON API, websockets and the /screen/<widget> routes,
+    // and /privacy (static page, but the Worker pins its security headers)
+    "run_worker_first": ["/api/*", "/screen/*", "/screen", "/privacy", "/privacy/", "/privacy.html"]
   },
   "durable_objects": {
     "bindings": [{ "name": "ROOMS", "class_name": "Room" }]
@@ -29,8 +30,12 @@
   "vars": {
     // room used when no ?room= is given (the code on the join slide)
     "DEFAULT_ROOM": "GOLD",
-    // room data (votes, questions) is deleted this many days after the last write
+    // room data (votes, questions) is deleted this many days after the last write; the participant cookie lasts
+    // this long too. public/privacy.html states 7 days and a test pins it: change both together.
     "ROOM_TTL_DAYS": "7",
+    // hard cap: a room is deleted no later than this many days after its first write, even if people keep using
+    // it (so the public GOLD code cannot keep old answers alive). public/privacy.html states 14 days; a test pins it.
+    "ROOM_MAX_DAYS": "14",
     // optional: absolute URL printed on the join screen / QR code. Empty = the host the screen was loaded from,
     // so https://devdottalk.assizedata.co.uk/screen/join shows https://devdottalk.assizedata.co.uk/?room=GOLD.
     // Set it to "https://devdottalk.assizedata.co.uk" only if the deck embeds the workers.dev URL instead.
@@ -41,6 +46,9 @@
     // writes (votes, questions, upvotes) per client IP per minute in one room; a venue may share one NAT address
     "IP_WRITES_PER_MINUTE": "240"
   },
-  "observability": { "enabled": true }
+  // Privacy (see PRIVACY.md and /privacy): Workers Logs stay OFF, so Cloudflare stores no per-request invocation logs
+  // (URL, headers, IP) for this Worker. For live debugging use `npx wrangler tail` (streamed, nothing stored).
+  // If you turn this on, update public/privacy.html and PRIVACY.md first (Free plan keeps logs 3 days, Paid 7).
+  "observability": { "enabled": false }
   // ADMIN_TOKEN is a secret: `npx wrangler secret put ADMIN_TOKEN` (local dev: .dev.vars)
 }

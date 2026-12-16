@@ -1,8 +1,9 @@
 import { env, runDurableObjectAlarm, runInDurableObject, SELF } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
 import { buildCatalogue } from "../src/content";
-import { roomAllowed } from "../src/index";
-import { cleanText, IP_WRITES_PER_MINUTE, median, QA_MAX, QA_PER_MINUTE, Room } from "../src/room";
+import { cookieMaxAge, roomAllowed } from "../src/index";
+import { cleanText, IP_WINDOW_MS, IP_WRITES_PER_MINUTE, median, QA_MAX, QA_PER_MINUTE, Room, ROOM_MAX_DAYS } from "../src/room";
+import wranglerConfig from "../wrangler.jsonc?raw";
 import { Admin, content, firstKey, newRoom, ORIGIN, Participant } from "./helpers";
 
 const POLL = firstKey("poll");
@@ -275,6 +276,27 @@ describe("Q&A", () => {
     await admin.action("qa_close");
     expect((await p.req("/api/qa", { body: { text: "closed now?" } })).status).toBe(409);
   });
+
+  it("admin can delete a question for good, with its upvotes (hide only hides)", async () => {
+    const room = newRoom();
+    const admin = new Admin(room);
+    const p = new Participant(room);
+    const other = new Participant(room);
+    const { data } = await p.req("/api/qa", { body: { text: "my name is Jane Doe from Acme" } });
+    const keep = (await p.req("/api/qa", { body: { text: "a question to keep" } })).data;
+    await other.req("/api/qa/upvote", { body: { id: data.id } });
+    await admin.action("hide", { question: data.id });
+    expect((await admin.adminState()).data.allQuestions.map((q: any) => q.id)).toContain(data.id); // hidden is kept
+    expect((await admin.action("delete", { question: data.id })).status).toBe(200);
+    expect((await admin.adminState()).data.allQuestions.map((q: any) => q.id)).toEqual([keep.id]);
+    const rows = await runInDurableObject(env.ROOMS.get(env.ROOMS.idFromName(room)), (_i: Room, st) => ({
+      q: st.storage.sql.exec("SELECT * FROM questions WHERE text LIKE '%Jane%'").toArray().length,
+      u: st.storage.sql.exec("SELECT * FROM upvotes WHERE question = ?", data.id).toArray().length,
+    }));
+    expect(rows).toEqual({ q: 0, u: 0 });
+    expect((await p.state()).data.me.asked).toEqual([keep.id]);
+    expect((await admin.action("delete", { question: data.id })).status).toBe(404);
+  });
 });
 
 describe("websockets", () => {
@@ -388,5 +410,180 @@ describe("expiry and helpers", () => {
     });
     expect([...c.activities.keys()]).toEqual(["poll:ok", "assay:a"]);
     expect((c.activities.get("assay:a")!.content as any).official.url).toBe("");
+  });
+});
+
+describe("privacy notice and the facts it states", () => {
+  const page = async (path: string) => {
+    const r = await SELF.fetch(`${ORIGIN}${path}`);
+    return { status: r.status, headers: r.headers, text: await r.text() };
+  };
+
+  it("/privacy is served with the controller details, the strict CSP and no framing", async () => {
+    const p = await page("/privacy");
+    expect(p.status).toBe(200);
+    expect(p.headers.get("Content-Type")).toContain("text/html");
+    for (const fact of [
+      "Assize Data Ltd", "17510115", "ZC270117", "dataprotection@assizedata.co.uk",
+      "c/o IWN Accountancy, The Echo Building, 18 Albert Road, Bournemouth BH1 1BZ",
+      "https://assizedata.co.uk/legal/privacy/", "https://assizedata.co.uk/legal/data-protection/",
+      "https://assizedata.co.uk/legal/cookies/", "ico.org.uk/make-a-complaint", "0303 123 1113",
+      "legitimate interests", "da_pid", "Last updated 16 December 2026",
+    ]) expect(p.text).toContain(fact);
+    expect(p.headers.get("Content-Security-Policy")).toContain("script-src 'self'");
+    expect(p.headers.get("Content-Security-Policy")).toContain("frame-ancestors 'none'");
+    // static page, no scripts at all
+    expect(p.text).not.toMatch(/<script/i);
+  });
+
+  it("the audience page and the console link to /privacy, with the Q&A warning and company footer", async () => {
+    // the Worker never sees "/" (static asset), so read the assets directly
+    const asset = async (path: string) => (await env.ASSETS.fetch(new Request(`${ORIGIN}${path}`))).text();
+    const aud = { text: await asset("/") };
+    expect(aud.text).toContain('href="/privacy"');
+    expect(aud.text).toContain("Your question is shown on screen. Don't include personal details.");
+    expect(aud.text).toContain("company number 17510115");
+    expect(await asset("/admin")).toContain('href="/privacy"');
+    expect(await asset("/js/screen.js")).toContain("Privacy: ${privacyUrl()}");
+  });
+
+  it("retention stated in the notice matches the code: 7 days for rooms and for the cookie", async () => {
+    expect(env.ROOM_TTL_DAYS).toBe("7");
+    const text = (await page("/privacy")).text;
+    expect(text).toContain("7 days after the room was last used");
+    expect(text).toContain("expires 7 days after it was set");
+    // the cookie: random id, HttpOnly, SameSite=Lax, Secure on https, lives exactly ROOM_TTL_DAYS
+    expect(cookieMaxAge(env)).toBe(7 * 86_400);
+    const r = await SELF.fetch(`https://devdottalk.assizedata.co.uk/api/state?room=${newRoom()}`);
+    const c = r.headers.get("Set-Cookie") ?? "";
+    expect(c).toMatch(/^da_pid=[a-f0-9]{32}; Path=\/; Max-Age=604800; HttpOnly; SameSite=Lax; Secure$/);
+    // the alarm that deletes the room is set ROOM_TTL_DAYS after a write (moved only when >1 h stale)
+    const room = newRoom();
+    await new Participant(room).req("/api/qa", { body: { text: "when is this deleted?" } });
+    const alarm = await runInDurableObject(env.ROOMS.get(env.ROOMS.idFromName(room)), (_i: Room, st) => st.storage.getAlarm());
+    expect(alarm).toBeGreaterThan(Date.now() + 7 * 86_400_000 - 3_700_000);
+    expect(alarm).toBeLessThanOrEqual(Date.now() + 7 * 86_400_000);
+  });
+
+  it("stores only a hash of the cookie id, and no IP address, in the room's database", async () => {
+    const room = newRoom();
+    const admin = new Admin(room);
+    await admin.action("live", { activity: POLL });
+    const p = new Participant(room);
+    const ip = "203.0.113.77";
+    expect((await p.req("/api/vote", { body: { activity: POLL, choice: 0 }, headers: { "CF-Connecting-IP": ip } })).status).toBe(200);
+    expect((await p.req("/api/qa", { body: { text: "what is stored about me?" }, headers: { "CF-Connecting-IP": ip } })).status).toBe(201);
+    const pid = p.cookie!.split("=")[1];
+    const dump = await runInDurableObject(env.ROOMS.get(env.ROOMS.idFromName(room)), (_i: Room, st) => {
+      const out: unknown[] = [];
+      const tables = st.storage.sql.exec<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%'").toArray();
+      for (const t of tables) out.push(t.name, st.storage.sql.exec(`SELECT * FROM "${t.name}"`).toArray());
+      return JSON.stringify(out);
+    });
+    expect(dump).toContain("what is stored about me?");
+    expect(dump).not.toContain(pid);
+    expect(dump).not.toContain(ip);
+    // the schema has no column for an IP, a name or an email
+    expect(dump).not.toMatch(/"(ip|name|email)"/);
+  });
+
+  it("the per-network counter is memory-only, keyed by a per-instance random key, and swept within two windows", async () => {
+    const stub = env.ROOMS.get(env.ROOMS.idFromName(newRoom()));
+    const res = await runInDurableObject(stub, async (i: Room) => {
+      const r = i as any;
+      const h1 = await r.ipHash("203.0.113.5");
+      const t0 = 1_000_000;
+      r.ipAllowed(h1, t0);
+      r.ipAllowed("other", t0 + IP_WINDOW_MS - 1);
+      r.sweepIpWindow(t0 + IP_WINDOW_MS); // h1's last write is a full window old: forgotten
+      const afterFirst = [...r.ipWindow.keys()];
+      r.sweepIpWindow(t0 + 2 * IP_WINDOW_MS);
+      return { h1, again: await r.ipHash("203.0.113.5"), afterFirst, afterSecond: r.ipWindow.size, timer: r.ipSweepTimer !== null };
+    });
+    expect(res.h1).toMatch(/^[a-f0-9]{32}$/);
+    expect(res.again).toBe(res.h1); // stable within an instance, so the limit works
+    expect(res.afterFirst).toEqual(["other"]);
+    expect(res.afterSecond).toBe(0);
+    expect(res.timer).toBe(true); // a sweep is scheduled while anything is held
+    // a different instance (another room) has a different random key, so hashes cannot be linked or precomputed
+    const other = await runInDurableObject(env.ROOMS.get(env.ROOMS.idFromName(newRoom())), (i: Room) => (i as any).ipHash("203.0.113.5"));
+    expect(other).not.toBe(res.h1);
+  });
+
+  it("a room is deleted no later than ROOM_MAX_DAYS (14) after its first write, however busy it stays", async () => {
+    expect(env.ROOM_MAX_DAYS).toBe("14");
+    expect(ROOM_MAX_DAYS).toBe(14);
+    const text = (await page("/privacy")).text;
+    expect(text).toContain("never more than 14 days after it was first used");
+    expect(text).toContain("no more than 14 days after it was first used");
+    const room = newRoom();
+    const admin = new Admin(room);
+    const p = new Participant(room);
+    await p.req("/api/qa", { body: { text: "first write" } });
+    const stub = env.ROOMS.get(env.ROOMS.idFromName(room));
+    // pretend the room was first used 13 days ago (alarm still pending)
+    const first = Date.now() - 13 * 86_400_000;
+    await runInDurableObject(stub, (_i: Room, st) => {
+      st.storage.sql.exec("UPDATE meta SET v = ? WHERE k = 'first_write'", String(first));
+    });
+    await p.req("/api/qa", { body: { text: "a stranger keeps the room busy" } });
+    await admin.action("reset_all"); // a reset cannot restart the clock either
+    await p.req("/api/qa", { body: { text: "and again after a reset" } });
+    const res = await runInDurableObject(stub, async (_i: Room, st) => ({
+      alarm: await st.storage.getAlarm(),
+      first: st.storage.sql.exec<{ v: string }>("SELECT v FROM meta WHERE k = 'first_write'").one().v,
+    }));
+    expect(Number(res.first)).toBe(first);
+    expect(res.alarm).toBe(first + 14 * 86_400_000); // ~1 day away, not 7
+  });
+
+  it("the notice states who can read questions and the transfer safeguard", async () => {
+    const text = (await page("/privacy")).text.replace(/\s+/g, " ");
+    expect(text).toContain("anyone who opens the room's page");
+    expect(text).toContain("including in the United States");
+    expect(text).toContain("International Data Transfer Addendum");
+    expect(text).not.toContain("Votes cannot be linked to you");
+    expect(text).not.toContain("device identifiers");
+  });
+
+  it("access and erasure by cookie value: copy, then delete everything stored against it", async () => {
+    const room = newRoom();
+    const admin = new Admin(room);
+    await admin.action("live", { activity: POLL });
+    const p = new Participant(room);
+    const other = new Participant(room);
+    await p.vote(POLL, 1);
+    const mine = (await p.req("/api/qa", { body: { text: "please forget me" } })).data;
+    const theirs = (await other.req("/api/qa", { body: { text: "someone else's" } })).data;
+    await p.req("/api/qa/upvote", { body: { id: theirs.id } });
+    await other.req("/api/qa/upvote", { body: { id: mine.id } });
+    await other.vote(POLL, 0);
+    const cookie = p.cookie!.split("=")[1];
+    expect((await admin.action("participant_data", { cookie: "nope" })).status).toBe(400);
+    const copy = (await admin.action("participant_data", { cookie })).data.data;
+    expect(copy.votes).toHaveLength(1);
+    expect(copy.questions.map((q: any) => q.text)).toEqual(["please forget me"]);
+    expect(copy.upvoted).toEqual([theirs.id]);
+    const alarmBefore = await runInDurableObject(env.ROOMS.get(env.ROOMS.idFromName(room)), (_i: Room, st) => st.storage.getAlarm());
+    const erased = (await admin.action("erase_participant", { cookie })).data.data;
+    expect(erased).toEqual({ votes: [], questions: [], upvoted: [] });
+    const as = (await admin.adminState()).data;
+    expect(as.allQuestions.map((q: any) => q.id)).toEqual([theirs.id]);
+    expect(as.allQuestions[0].votes).toBe(0);
+    expect(as.activities.find((a: any) => a.key === POLL).total).toBe(1); // the other person's vote stays
+    const alarmAfter = await runInDurableObject(env.ROOMS.get(env.ROOMS.idFromName(room)), (_i: Room, st) => st.storage.getAlarm());
+    expect(alarmAfter).toBe(alarmBefore); // erasure does not extend the room's life
+    // reading an unused room for a request creates no storage
+    const emptyRoom = newRoom();
+    const empty = new Admin(emptyRoom);
+    expect((await empty.action("participant_data", { cookie })).data.data).toEqual({ votes: [], questions: [], upvoted: [] });
+    expect((await empty.action("erase_participant", { cookie })).status).toBe(200);
+    expect(await runInDurableObject(env.ROOMS.get(env.ROOMS.idFromName(emptyRoom)), (_i: Room, st) =>
+      st.storage.sql.exec<{ n: number }>("SELECT COUNT(*) AS n FROM sqlite_master WHERE name = 'meta'").one().n)).toBe(0);
+  });
+
+  it("Workers Logs (stored request logs) are switched off in wrangler.jsonc", () => {
+    const cfg = wranglerConfig.replace(/^\s*\/\/.*$/gm, "");
+    expect(cfg).toMatch(/"observability":\s*\{\s*"enabled":\s*false\s*\}/);
   });
 });

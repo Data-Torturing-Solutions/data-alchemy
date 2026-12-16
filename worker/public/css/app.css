@@ -176,3 +176,33 @@ input[type="range"] { padding: 0; min-height: 40px; accent-color: var(--gold); b
 .screen-status { position: fixed; left: 1vw; bottom: 1vh; margin: 0; font-size: 12px; color: var(--muted); }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* privacy notice (/privacy) and the privacy links on the other pages */
+.doc main { max-width: 760px; }
+.doc .bar .meta a { color: var(--text); }
+.prose { line-height: 1.55; }
+.prose h2 { font-size: 1.5rem; }
+.prose h3 { margin: 28px 0 8px; font-size: 1.2rem; font-weight: 600; color: var(--gold); text-transform: none; letter-spacing: 0.01em; }
+.prose h4 { margin: 18px 0 6px; font-size: 1.05rem; font-weight: 600; }
+.prose p, .prose ul { margin: 0 0 12px; }
+.prose ul { padding-left: 1.2em; }
+.prose li { margin: 4px 0; }
+.prose code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; padding: 0 4px; border-radius: 4px; background: var(--field); }
+.prose a { overflow-wrap: anywhere; }
+.lede { font-size: 1.05em; }
+.callout { padding: 12px 14px; border-radius: 10px; background: var(--panel2); border-left: 4px solid var(--gold); }
+.warn { padding: 12px 14px; border-radius: 10px; background: #33290f; color: #f3dfa6; border: 1px solid var(--gold-dark); }
+.warn a { color: #f3dfa6; }
+.facts { display: grid; grid-template-columns: 1fr; gap: 2px 14px; margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); }
+.facts dt { font-weight: 600; color: var(--muted); font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 6px; }
+.facts dt:first-child { margin-top: 0; }
+.facts dd { margin: 0; }
+@media (min-width: 640px) {
+  .facts { grid-template-columns: 7.5em 1fr; gap: 8px 14px; }
+  .facts dt { margin-top: 2px; }
+}
+.foot .company { margin: 12px 0 0; }
+.foot .links a { margin-right: 4px; }
+.qa-note { margin: 8px 0 0; font-size: 0.9em; color: var(--muted); }
+.qa-note a { color: var(--text); }
+.join-privacy { margin-top: 0.8em !important; font-size: 0.5em; color: var(--muted); }
