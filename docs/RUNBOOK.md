@@ -58,7 +58,10 @@ To use newer source data first: `make live` (polite fetch, about 10 minutes), ch
       rehearsal with a localhost override, open the deck once with `?worker=default`. `make deck-pdf deck-pptx`
       exports with the real QR; neither should print a localhost warning.
 - [ ] In `/admin`: `reset_all` on room GOLD so earlier test votes are gone.
-- [ ] Copy `deck/dist/data-alchemy.pdf` and `.pptx` to a USB stick and to the phone. Print the PDF notes page if
+- [ ] `make deck-demos` (about 4 minutes) after the last change to the pipeline: records every live demo as a real
+      run into `deck/public/demos/*.cast` and renders `deck/dist/demos/*.mp4`. Then `make deck-pptx` and
+      `make deck-deploy` so the PPTX and the web deck carry the new recordings.
+- [ ] Copy `deck/dist/data-alchemy.pdf`, `.pptx` and `deck/dist/demos/*.mp4` to a USB stick and to the phone. Print the PDF notes page if
       you like paper.
 - [ ] Full rehearsal against the timings below, including every live demo.
 
@@ -150,7 +153,11 @@ again. If still broken, open the deck with `?worker=http://127.0.0.1:9` (an abso
 fallbacks show, and use hands. The override is remembered in localStorage: switch back with
 `?worker=default` (back to https://devdottalk.assizedata.co.uk). `wrangler tail` from the worker directory shows errors, but do not debug on stage.
 
-**A demo command fails.**
+**A demo command fails.** Every LIVE DEMO box has a **▶ recording** button: it replays the real run of that
+command, typed and timed as it happened, inside the deck (offline too: the installed deck caches the recordings).
+Space pauses, `.` and `,` step, Esc closes and you are back on the slide. In the PPTX, the demo slides' notes say
+which video slide (36-40) has the run; type its number then Enter, and the demo slide's number then Enter to come
+back. The same videos are in `deck/dist/demos/` (`demo-time-travel.mp4` too, for Q&A).
 - `make replay` fails: say so, and show the result from the last run (`reports/assay.md`, the gold tables are still
   there). Do not run `make clean`.
 - `make explore` fails (DuckDB file locked): close other DuckDB sessions, or show the result table on slide 31.

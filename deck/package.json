@@ -6,6 +6,7 @@
   "description": "Slidev deck for 'Data Alchemy: Turning Lead into Gold'",
   "scripts": {
     "figures": "cd .. && uv run --frozen python deck/scripts/figures.py",
+    "demos": "cd .. && uv run --frozen python deck/scripts/record_demos.py && cd deck && node scripts/render_demos.mjs",
     "dev": "slidev slides.md --open false",
     "build": "slidev build slides.md --out dist/site && node scripts/pwa_precache.mjs",
     "screenshots": "node scripts/screenshots.mjs",
@@ -20,6 +21,7 @@
     "@fontsource-variable/jost": "^5.3.1",
     "@slidev/cli": "^53.5.0",
     "@slidev/theme-default": "latest",
+    "asciinema-player": "^3.19.0",
     "qrcode": "^1.5.4",
     "vue": "^3.5.0"
   },

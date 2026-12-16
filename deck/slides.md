@@ -549,7 +549,7 @@ data/snapshot/  (committed, gzipped, %{snapshot_mb})
 </div>
 </div>
 
-<LiveDemo cmd="make replay" note="~%{bench_seconds}: snapshot -> raw -> silver -> gold -> assay" />
+<LiveDemo cmd="make replay" rec="replay" note="~%{bench_seconds}: snapshot -> raw -> silver -> gold -> assay" />
 
 <!--
 [11:30, 75 s] Every file lands read-only under the source and a run id, and gets a manifest line: URL, time, status, sha256, size, ETag. Downstream stages only read the landing zone, never the network.
@@ -1071,8 +1071,8 @@ from iceberg_scan(
 -- %{tt2_rows}
 ```
 
-<LiveDemo cmd="make history" note="snapshots per run + time travel" />
-<LiveDemo cmd='make explore SQL="select * from mart_registered_offices limit 5"' />
+<LiveDemo cmd="make history" rec="history" note="snapshots per run + time travel" />
+<LiveDemo cmd='make explore SQL="select * from mart_registered_offices limit 5"' rec="explore" />
 
 <!--
 [23:15, 90 s] Gold marts are also written as Apache Iceberg tables: Parquet files plus metadata, with a SQLite catalog. No server.
@@ -1175,7 +1175,7 @@ stage: assay
 </div>
 </div>
 
-<LiveDemo cmd="make assay" note="writes reports/assay.md; exit 0 = no error check failed" />
+<LiveDemo cmd="make assay" rec="assay" note="writes reports/assay.md; exit 0 = no error check failed" />
 
 <!--
 [26:15, 90 s] The assay report. Error-severity checks fail the build; warnings are flagged but don't.
@@ -1215,7 +1215,7 @@ It passes the %{min_recall} bar, but %{holdout_fn} of %{holdout_pos} true links 
 <PollFallback id="assay-fails" />
 </WorkerScreen>
 
-<LiveDemo cmd="make demo-assay-fail" note="optional, only if ahead: recall bar 0.8 -> exit 1" />
+<LiveDemo cmd="make demo-assay-fail" rec="demo-assay-fail" note="optional, only if ahead: recall bar 0.8 -> exit 1" />
 
 </div>
 </div>

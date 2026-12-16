@@ -10,7 +10,7 @@ RUN   := $(UV) run --frozen
 NPM   ?= npm
 
 .DEFAULT_GOAL := help
-.PHONY: help setup replay live nigredo-live nigredo-replay snapshot albedo citrinitas rubedo history assay deck-figures deck-benchmark deck-build deck-refresh demo-time-travel demo-assay-fail docker-build docker-run \
+.PHONY: help setup replay live nigredo-live nigredo-replay snapshot albedo citrinitas rubedo history assay deck-figures deck-benchmark deck-build deck-refresh demo-time-travel demo-assay-fail deck-demos docker-build docker-run \
         test explore export-worker-content deck deck-pdf deck-pptx worker-dev worker-deploy deck-deploy clean
 
 help: ## list targets
@@ -110,6 +110,10 @@ demo-time-travel: ## Iceberg runs at threshold 0.9 then the default, then `make 
 	ALCHEMY_DBT_QUIET=1 $(RUN) alchemy citrinitas
 	ALCHEMY_DBT_QUIET=1 $(RUN) alchemy rubedo
 	$(RUN) alchemy rubedo --history $(HISTORY_ARGS)
+
+deck-demos: ## record every live demo as a real run (deck/public/demos/*.cast) and render MP4s (deck/dist/demos/), the on-stage fallback
+	$(RUN) python deck/scripts/record_demos.py
+	cd deck && node scripts/render_demos.mjs
 
 demo-assay-fail: ## assay demanding 0.8 link recall in a throwaway config: shows exit 1
 	@sed 's/^min_link_recall = .*/min_link_recall = 0.80  # demo-assay-fail/' alchemy.toml > .alchemy.demo-fail.toml

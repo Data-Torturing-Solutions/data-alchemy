@@ -42,6 +42,7 @@ from pptx.util import Emu, Inches, Pt
 
 DECK = Path(__file__).resolve().parents[1]
 OUT = DECK / "dist" / "data-alchemy.pptx"
+DEMOS = DECK / "dist" / "demos"  # recorded demo runs (scripts/record_demos.py, scripts/render_demos.mjs)
 
 W, H = 13.333, 7.5
 MARGIN = 0.55
@@ -204,7 +205,7 @@ def parse_blocks(md: str, figures: dict) -> list[Block]:
             continue
         if s.startswith("<LiveDemo"):
             a = attrs(s)
-            blocks.append(Block("live", a.get("cmd", ""), extra={"note": a.get("note", "")}))
+            blocks.append(Block("live", a.get("cmd", ""), extra={"note": a.get("note", ""), "rec": a.get("rec", "")}))
             i += 1
             continue
         if s.startswith("<JoinQR"):
@@ -639,6 +640,7 @@ def build(slides: list[dict], figures: dict) -> Presentation:
         qr_path = Path(tempfile.mkdtemp()) / "join-qr.png"
         segno.make(join, error="m").save(str(qr_path), scale=10, border=2, dark="#12203c", light="#ffffff")
 
+    recordings = []  # (slide object, slide no, recording name, command): appended as video slides at the end
     for s in slides:
         fm = s["frontmatter"] or {}
         layout, cls, stage = fm.get("layout", "default"), fm.get("class", ""), fm.get("stage")
@@ -650,6 +652,8 @@ def build(slides: list[dict], figures: dict) -> Presentation:
         ctx = {"fg": fg, "section": section, "no": s["no"], "worker": worker, "room": room,
                "qr": str(qr_path) if qr_path else None, "join": join}
         blocks = parse_blocks(s["content"], figures)
+        recordings += [(slide, s["no"], b.extra["rec"], b.text) for b in blocks
+                       if b.kind == "live" and b.extra.get("rec") and (DEMOS / f"{b.extra['rec']}.mp4").exists()]
         cites = [b for b in blocks if b.kind == "cite"]
         blocks = [b for b in blocks if b.kind != "cite"]
         title = next((b for b in blocks if b.kind == "h1"), None)
@@ -717,7 +721,32 @@ def build(slides: list[dict], figures: dict) -> Presentation:
                 if name != stage:
                     r.fill.fore_color.brightness = -0.6
         slide.notes_slide.notes_text_frame.text = (s.get("note") or "").strip()
+    add_recordings(prs, blank, recordings, len(slides))
     return prs
+
+
+def add_recordings(prs, blank, recordings, n_slides: int) -> None:
+    """One slide per recorded demo run (dist/demos/*.mp4 from scripts/render_demos.mjs) after the last slide,
+    so the PPTX alone can show every demo if the laptop or the pipeline fails. The demo slide's notes point at it."""
+    for k, (demo_slide, no, rec, cmd) in enumerate(recordings):
+        at = n_slides + k + 1
+        tf = demo_slide.notes_slide.notes_text_frame
+        tf.text = tf.text + f"\n\nIf the demo fails: type {at} then Enter for the recorded run of `{cmd}`; {no} then Enter to come back."
+        slide = prs.slides.add_slide(blank)
+        slide.background.fill.solid()
+        slide.background.fill.fore_color.rgb = C["bg"]
+        add_text(slide, MARGIN, 0.25, W - 2 * MARGIN, 0.5, f"Recorded run: $ {cmd}", size=22, color=C["gold"],
+                 font=MONO, bold=True)
+        add_text(slide, MARGIN, 0.72, W - 2 * MARGIN, 0.3,
+                 f"A real run from the committed snapshot, for slide {no}. Click the video to play.", size=11,
+                 color=C["muted"])
+        vh = H - 1.25 - 0.25
+        vw = vh * 16 / 9
+        poster = DEMOS / f"{rec}.png"
+        slide.shapes.add_movie(str(DEMOS / f"{rec}.mp4"), Inches((W - vw) / 2), Inches(1.15), Inches(vw), Inches(vh),
+                               poster_frame_image=str(poster) if poster.exists() else None, mime_type="video/mp4")
+        slide.notes_slide.notes_text_frame.text = (
+            f"Fallback for slide {no}: the recorded run of `{cmd}`. Click the video to play; type {no} then Enter to go back.")
 
 
 def main() -> int:
@@ -732,7 +761,7 @@ def main() -> int:
     OUT.parent.mkdir(parents=True, exist_ok=True)
     prs.save(OUT)
     missing_notes = [s["no"] for s in slides if not (s.get("note") or "").strip()]
-    print(f"build_pptx: wrote {OUT.relative_to(DECK.parent)} ({len(slides)} slides)")
+    print(f"build_pptx: wrote {OUT.relative_to(DECK.parent)} ({len(slides)} slides + {len(prs.slides) - len(slides)} recorded demo runs)")
     if missing_notes:
         print(f"build_pptx: slides without speaker notes: {missing_notes}", file=sys.stderr)
         return 1
