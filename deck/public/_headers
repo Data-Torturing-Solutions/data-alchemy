@@ -1,0 +1,11 @@
+# Cloudflare static-assets headers for the deck Worker (deck/wrangler.jsonc).
+# The service worker and its file list must always be revalidated so a new deploy reaches installed copies.
+/sw.js
+  Cache-Control: no-cache
+/precache-manifest.json
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache
+  Content-Type: application/manifest+json
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

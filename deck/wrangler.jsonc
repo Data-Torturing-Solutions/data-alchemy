@@ -1,0 +1,20 @@
+// The deck as a static-assets-only Cloudflare Worker (no Worker code runs, so requests are free and unmetered).
+// `npm run deploy` (or `make deck-deploy`) builds dist/site, removes Slidev's _redirects (Cloudflare rejects its
+// "/* /index.html 200" as a loop; not_found_handling below does the same job) and deploys.
+{
+  "$schema": "../worker/node_modules/wrangler/config-schema.json",
+  "name": "data-alchemy-deck",
+  "compatibility_date": "2026-12-01",
+  // Custom Domain on the assizedata.co.uk zone (same account); wrangler creates the DNS record and certificate.
+  "routes": [{ "pattern": "devdottalk-deck.assizedata.co.uk", "custom_domain": true }],
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist/site",
+    // every slide route (/1, /2, /presenter/3 ...) is the Slidev app shell
+    "not_found_handling": "single-page-application",
+    "html_handling": "auto-trailing-slash"
+  },
+  // the deck sets no cookies and has no server code; keep request logs off, like the audience Worker
+  "observability": { "enabled": false }
+}

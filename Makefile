@@ -11,7 +11,7 @@ NPM   ?= npm
 
 .DEFAULT_GOAL := help
 .PHONY: help setup replay live nigredo-live nigredo-replay snapshot albedo citrinitas rubedo history assay assay-coverage deck-figures deck-benchmark deck-build deck-refresh demo-time-travel demo-assay-fail docker-build docker-run \
-        test explore export-worker-content deck deck-pdf deck-pptx worker-dev worker-deploy clean
+        test explore export-worker-content deck deck-pdf deck-pptx worker-dev worker-deploy deck-deploy clean
 
 help: ## list targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  %-22s %s\n", $$1, $$2}'
@@ -132,6 +132,10 @@ worker-dev: ## run the audience worker locally
 
 worker-deploy: ## deploy the audience worker
 	cd worker && $(NPM) install && npx wrangler deploy
+
+deck-deploy: ## build the deck (installable PWA, works offline) and deploy it as a static-assets Worker (deck/wrangler.jsonc)
+	( cd worker && ( [ -d node_modules ] || $(NPM) install ) )
+	$(DECK_NPM) $(NPM) run deploy
 
 clean: ## remove generated data (keeps data/snapshot)
 	rm -rf data/raw data/silver data/gold data/warehouse data/cache
